@@ -1,0 +1,36 @@
+# Color Grading with LUTs
+
+*Leia em português: [README.md](README.md)*
+
+A color grading tool that copies the look of a reference image and generates a **3D LUT in .cube format**, ready for DaVinci Resolve, Premiere, After Effects, Nuke or OBS. The preview runs in WebGL2 on images and videos, right in the browser.
+
+**[Open the tool](https://anac-borba.github.io/Gerador-de-LUT/)** (interface in Portuguese)
+
+![Color Grading with LUTs screen](docs/tela.png)
+
+## What it does
+
+- **Look transfer.** You pick a reference image (a film frame, for example) and the footage to grade. The tool copies the contrast curve and the color of the shadows, midtones and highlights.
+- **Real-time preview.** The LUT becomes a 3D texture applied in a shader, using the hardware's own trilinear interpolation, on video too.
+- **Controls.** Intensity, how much of the contrast to copy, and LUT size (17³, 33³ or 65³).
+- **Export.** Download the LUT as .cube or the graded image as PNG. You can also open an existing .cube LUT and apply it.
+
+## How it works
+
+The math is in [`lut.js`](lut.js), with no libraries:
+
+1. **Lab space.** The colors of both images are converted from sRGB to Lab, which separates lightness (L) from color (a, b).
+2. **Contrast.** Lightness is transferred by histogram matching: a pixel at the 30th percentile of the footage moves to the value at the 30th percentile of the reference.
+3. **Color by range.** For shadows, midtones and highlights (with Gaussian weights), the app measures the average color of each image and shifts the footage toward the reference. This is what reproduces a look such as *teal and orange*: blue-green shadows and warm highlights.
+4. **LUT.** The color function is evaluated at every point of an N×N×N grid and written in .cube format (red varying fastest), with the intensity blending the result with the identity.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000   # opens at http://localhost:8000
+npm test                      # 7 tests: conversions, transfer, LUT and .cube format (Node 22)
+```
+
+## License
+
+MIT

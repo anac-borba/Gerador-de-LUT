@@ -2,7 +2,7 @@
 
 Ferramenta de correção de cor que copia o visual de uma imagem de referência e gera uma **LUT 3D no formato .cube**, pronta para usar no DaVinci Resolve, Premiere, After Effects, Nuke ou OBS. A prévia roda em WebGL2 sobre imagens e vídeos, direto no navegador.
 
-**[Abrir a ferramenta](https://anac-borba.github.io/color-grading-lut/)**
+**[Abrir a ferramenta](https://anac-borba.github.io/Gerador-de-LUT/)**
 
 ![Tela do Color Grading com LUT](docs/tela.png)
 

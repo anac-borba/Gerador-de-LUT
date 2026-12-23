@@ -1,6 +1,6 @@
 {
   "name": "cor-cinema",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Color science for film tools: camera log curves (ARRI LogC3/LogC4, Sony S-Log3, V-Log, RED Log3G10), ACES, 3D LUTs (.cube, .3dl, tetrahedral), ASC CDL, ΔE2000, shot detection and palettes. Validated against OpenColorIO.",
   "keywords": [
     "color",
@@ -58,5 +58,8 @@
   },
   "type": "module",
   "module": "dist/index.mjs",
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
 }

@@ -28,6 +28,7 @@ jobs:
       - name: Compara com o OpenColorIO instalado agora
         working-directory: pacote
         run: |
-          pip install opencolorio
+          pip install opencolorio opentimelineio otio-cmx3600-adapter
           python validacao/gerar_referencia.py validacao/referencia-ocio.json
+          python validacao/gerar_config_ocio.py validacao/referencia-config.json
           npm test

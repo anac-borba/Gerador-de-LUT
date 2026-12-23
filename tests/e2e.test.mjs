@@ -40,6 +40,14 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     const cinza = await p.evaluate(() => { const c = document.querySelector('#tela'), g = c.getContext('webgl2'), px = new Uint8Array(4); g.readPixels(Math.floor(c.width * 0.8), Math.floor(c.height / 2), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return Math.max(px[0], px[1], px[2]) - Math.min(px[0], px[1], px[2]); });
     assert.ok(cinza <= 2, `pixel com cor: ${cinza}`);
     await p.selectOption('#pbModo', '');
+    await p.setInputFiles('#fOcio', 'pacote/validacao/studio-config.ocio');
+    await p.waitForFunction(() => document.querySelectorAll('#entrada optgroup[data-ocio] option').length > 40);
+    await p.selectOption('#entrada', 'ocio:ARRI LogC4');
+    await p.selectOption('#saida', 'ocio:sRGB - Display');
+    await p.waitForFunction(() => document.querySelector('#resumo').textContent.includes('ARRI LogC4 → sRGB - Display'));
+    assert.ok(!(await p.isDisabled('#baixarCube')));
+    await p.selectOption('#entrada', 'arri-logc4-awg4');
+    await p.selectOption('#saida', 'srgb');
     await p.selectOption('#pelicula', 'negativo500t');
     await p.waitForFunction(() => document.querySelector('#resumo').textContent.includes('500T'));
     await p.selectOption('#visualizar', 'falsaCor');
@@ -61,6 +69,9 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     assert.equal(projeto.referencias.length, 1);
     await p.click('#lm-idioma');
     assert.equal(await p.textContent('[data-t="exportar"]'), 'Export');
+    await p.setInputFiles('#fAlvo', 'tests/fixture.exr');
+    await p.waitForFunction(() => /EXR (lido|read)/.test(document.querySelector('#ocioInfo').textContent));
+    assert.equal(await p.inputValue('#entrada'), 'acescct');
     assert.deepEqual(erros, []);
   } finally {
     await b.close();

@@ -15,13 +15,15 @@
   <aside>
     <h2 data-t="imagens"></h2>
     <label class="zona" id="zRef"><span class="mini" id="mRef"></span><div><b data-t="referencia"></b><small data-t="referenciaDica"></small></div><input type="file" accept="image/*" hidden id="fRef"></label>
-    <label class="zona" id="zAlvo"><span class="mini" id="mAlvo"></span><div><b data-t="material"></b><small data-t="materialDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fAlvo"></label>
+    <label class="zona" id="zAlvo"><span class="mini" id="mAlvo"></span><div><b data-t="material"></b><small data-t="materialDica"></small></div><input type="file" accept="image/*,video/*,.exr" hidden id="fAlvo"></label>
     <div class="dupla"><button id="exemplo" data-t="exemplo"></button><button id="exemploLog" data-t="exemploLog"></button></div>
     <p class="dica"><a href="composicao.html" data-t="irComposicao"></a></p>
 
     <h2 data-t="cor"></h2>
     <div class="campo"><label for="entrada" data-t="entrada"></label><select id="entrada"></select></div>
     <div class="campo"><label for="saida" data-t="saida"></label><select id="saida"></select></div>
+    <div class="linha-ocio"><button class="pequeno" id="abrirOcio" data-t="abrirOcio"></button><input type="file" accept=".ocio" hidden id="fOcio"></div>
+    <p class="dica" id="ocioInfo"></p>
     <div class="campo"><label for="altas" data-t="altas"></label><select id="altas"><option value="suave" data-t="altasSuave"></option><option value="cortar" data-t="altasCortar"></option></select></div>
     <p class="dica" data-t="corDica"></p>
 
@@ -53,10 +55,11 @@
     <div id="paleta" data-t-title="paleta"></div>
 
     <h2 data-t="exportar"></h2>
-    <div class="tripla">
+    <div class="tripla quadrupla">
       <button class="primario" id="baixarCube" disabled>.cube</button>
       <button id="baixar3dl" disabled>.3dl</button>
       <button id="baixarCdl" disabled>CDL .cc</button>
+      <button id="baixarCcc" disabled>.ccc</button>
     </div>
     <p class="dica" id="cdlInfo"></p>
     <div class="coluna">

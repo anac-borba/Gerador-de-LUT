@@ -17,6 +17,12 @@ Ferramenta de correção de cor que copia o visual de uma imagem de referência 
 
 ## Como funciona
 
+```mermaid
+flowchart LR
+  ref["Referência"] & mat["Seu material"] --> lab["sRGB para Lab"] --> l["Contraste<br/>histograma de L"] --> cor["Cor por faixa<br/>sombras, meios, luzes"] --> lut["Grade N×N×N"] --> cube[".cube para Resolve<br/>e Premiere"]
+  lut --> gl["Prévia em tempo real<br/>textura 3D no WebGL2"]
+```
+
 O cálculo está em [`lut.js`](lut.js), sem bibliotecas:
 
 1. **Espaço Lab.** As cores das duas imagens são convertidas de sRGB para Lab, que separa luminância (L) de cor (a, b).

@@ -8,6 +8,16 @@ Ferramenta de correção de cor que copia o visual de uma imagem de referência 
 
 ![Tela do Color Grading com LUT](docs/tela.png)
 
+
+Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
+
+## Novo na versão 2.0
+
+- **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
+- **Mais formatos.** Exporta `.cube`, `.3dl` e **ASC CDL** (`.cc`); abre LUTs `.cube` e `.3dl` e CDLs.
+- **Projeto Lumière.** Usa como referência os quadros salvos na Previs, na Continuidade e no Analisador, e salva o visual (com a CDL) no projeto.
+- **Regressão visual.** O CI compara a imagem gradada dos dois exemplos com uma referência gravada.
+
 ## O que faz
 
 - **Transferência de visual.** Você escolhe uma imagem de referência (um frame de filme, por exemplo) e o material a ser gradado. A ferramenta copia a curva de contraste e a cor de sombras, meios-tons e altas luzes.
@@ -23,7 +33,7 @@ flowchart LR
   lut --> gl["Prévia em tempo real<br/>textura 3D no WebGL2"]
 ```
 
-O cálculo está em [`lut.js`](lut.js), sem bibliotecas:
+O cálculo está em [`pacote/src`](pacote/src), sem bibliotecas:
 
 1. **Espaço Lab.** As cores das duas imagens são convertidas de sRGB para Lab, que separa luminância (L) de cor (a, b).
 2. **Contraste.** A luminância é transferida por correspondência de histograma: um pixel no percentil 30 do material vai para o valor do percentil 30 da referência.
@@ -33,13 +43,14 @@ O cálculo está em [`lut.js`](lut.js), sem bibliotecas:
 ## Rodar localmente
 
 ```bash
-python3 -m http.server 8000   # abre em http://localhost:8000
-npm test                      # 7 testes: conversões, transferência, LUT e formato .cube (Node 22)
+npm ci
+npm run build && python3 -m http.server 8000 -d site   # abre em http://localhost:8000
+npm test                                                # testes, tipos e teste de ponta a ponta no Chrome
 ```
 
 ## Biblioteca no npm
 
-O motor de cor (sRGB ↔ Lab, transferência de cor e leitura, escrita e aplicação de `.cube`) também está empacotado em [`pacote/`](pacote) como **cor-cinema**, com tipos para TypeScript, para outras ferramentas usarem.
+O motor de cor está em [`pacote/`](pacote) como **cor-cinema** 2.0: curvas log de câmera, ACES, LUTs `.cube` e `.3dl`, ASC CDL, ΔE2000, cortes e paletas, validado contra o OpenColorIO. As quatro ferramentas do Projeto Lumière usam a mesma biblioteca.
 
 ## Licença
 

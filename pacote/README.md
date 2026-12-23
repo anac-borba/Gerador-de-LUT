@@ -1,34 +1,71 @@
 # cor-cinema
 
-Color science for film tools, with no dependencies: sRGB ↔ CIELAB, color transfer from a reference image, and 3D LUTs in the `.cube` format used by DaVinci Resolve, Premiere and OpenColorIO.
+Color science for film tools, with no dependencies and TypeScript types: camera log curves and gamuts, ACES, 3D LUTs (`.cube`, `.3dl`, trilinear and tetrahedral), ASC CDL, CIEDE2000, shot detection and palettes, plus the `.lumiere` project format.
 
-It is the engine behind the [LUT generator](https://anac-borba.github.io/Gerador-de-LUT/), extracted so other tools can use it. Works in Node and in the browser.
+It is the engine behind the four tools of [the Lumière project](https://anac-borba.github.io/en/projeto-lumiere/). Works in Node and in the browser.
 
 ```bash
 npm install cor-cinema
 ```
 
-```js
-import { imageStats, createTransfer, generateLut, toCube, parseCube, applyLut } from 'cor-cinema';
+```ts
+import { criarConversao, generateLut, toCube, fitCdl, toCc, deltaE2000, rgbToLab } from 'cor-cinema';
 
-// Copy the look of a reference frame onto your footage, as a 33×33×33 LUT.
-const look = createTransfer(imageStats(referenceImageData), imageStats(myImageData));
-const cube = toCube(generateLut(look, 33), 'My look');   // save as .cube
+// A technical LUT from ARRI LogC4 to Rec.709, ready for DaVinci Resolve.
+const logc4ParaRec709 = criarConversao('arri-logc4-awg4', 'rec709-g24');
+const cube = toCube(generateLut((r, g, b) => logc4ParaRec709([r, g, b]), 33), 'LogC4 to Rec.709');
 
-// Read any .cube file and apply it to a color.
-const lut = parseCube(fs.readFileSync('teal-orange.cube', 'utf8'));
-const [r, g, b] = applyLut(lut, 0.5, 0.4, 0.3);            // trilinear interpolation
+// Approximate any look with an ASC CDL and export it as .cc.
+const { cdl } = fitCdl((r, g, b) => [r * 1.05, g, b * 0.92]);
+const cc = toCc(cdl, 'shot-12');
+
+// Perceptual color difference.
+const dE = deltaE2000(rgbToLab(0.5, 0.4, 0.3), rgbToLab(0.52, 0.4, 0.3));
 ```
 
-| Function | What it does |
-| --- | --- |
-| `rgbToLab(r, g, b)` / `labToRgb(L, a, b)` | sRGB (0..1) ↔ CIELAB with a D65 white point |
-| `imageStats(image, maxSamples?)` | Tone curve and color per luminance range of an `ImageData`-like object |
-| `createTransfer(reference, target, { contraste })` | A color function that moves the target's look towards the reference |
-| `generateLut(fn, size?, intensity?)` | Samples a color function into a 3D LUT |
-| `toCube(lut, title?)` / `parseCube(text)` | Writes and reads `.cube` files |
-| `applyLut(lut, r, g, b)` | Applies a LUT to one color |
+## Validated against OpenColorIO
 
-The original Portuguese names (`rgbParaLab`, `gerarLUT`, `lerCube`…) are exported too. Type definitions are included.
+Every transform is compared with OpenColorIO's built-in transforms (`validacao/gerar_referencia.py`), and CI regenerates the reference with the latest OpenColorIO on every change. Largest relative error per transform:
+
+| Transform | Samples | Max error |
+|---|---|---|
+| ARRI LogC3 / AWG3 → ACES2065-1 | 512 | 0.020% |
+| ARRI LogC4 / AWG4 → ACES2065-1 | 512 | 0.068% |
+| Sony S-Log3 / S-Gamut3 → ACES2065-1 | 512 | 0.005% |
+| Sony S-Log3 / S-Gamut3.Cine → ACES2065-1 | 512 | 0.006% |
+| Panasonic V-Log / V-Gamut → ACES2065-1 | 512 | 0.004% |
+| RED Log3G10 / RWG → ACES2065-1 | 512 | 0.033% |
+| ACEScct → ACES2065-1 | 512 | 0.002% |
+| ACEScc → ACES2065-1 | 512 | 0.001% |
+| ACEScg → ACES2065-1 | 343 | 0.000% |
+| ACES2065-1 → Rec.709 (gama 2.4) | 343 | 0.004% |
+| ACES2065-1 → sRGB | 343 | 0.025% |
+| ACES2065-1 → Display P3 | 343 | 0.025% |
+| ACES2065-1 → Rec.2020 (gama 2.4) | 343 | 0.001% |
+
+Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor (CAT02 for ARRI and Sony, Bradford for Panasonic and RED). Display transforms are technical: no tone mapping, values above white are clipped.
+
+## What's inside
+
+| Module | Functions |
+|---|---|
+| Color spaces | `ESPACOS`, `CURVAS`, `GAMUTS`, `criarConversao(from, to)`, `converter(rgb, from, to)`, `matrizEntreGamuts` |
+| LUTs | `generateLut`, `applyLut(lut, r, g, b, 'trilinear' \| 'tetraedrica')`, `toCube`, `parseCube`, `to3dl`, `parse3dl` |
+| Look transfer | `imageStats`, `createTransfer` (histogram matching on L and color per tonal range in Lab) |
+| ASC CDL | `applyCdl`, `fitCdl`, `toCc`, `toCdlXml`, `parseCdl` |
+| Color difference | `deltaE2000` (checked against the Sharma, Wu and Dalal test data), `rgbToLab`, `labToRgb` |
+| Video | `frameHistogram`, `detectCuts`, `palette` (k-means in Lab), `averageColor` |
+| Project | `createProject`, `validateProject`, `parseProject`, `serializeProject`, `addToProject`, `loadFromBrowser`, `saveToBrowser` |
+
+Supported spaces: ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3 (S-Gamut3 and S-Gamut3.Cine), Panasonic V-Log/V-Gamut, RED Log3G10/RWG, ACES2065-1, ACEScg, ACEScct, ACEScc, sRGB, Rec.709 (gamma 2.4), Display P3, P3-D65 (gamma 2.6), Rec.2020 and linear Rec.709.
+
+## Develop
+
+```bash
+npm ci
+npm test            # 35 tests, including the OpenColorIO comparison
+npm run build       # ESM, CommonJS, minified browser build and .d.ts
+npm run referencia  # regenerate the OpenColorIO reference (needs pip install opencolorio)
+```
 
 MIT · Ana Clara Alcântara

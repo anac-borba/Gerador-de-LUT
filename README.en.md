@@ -8,6 +8,16 @@ A color grading tool that copies the look of a reference image and generates a *
 
 ![Color Grading with LUTs screen](docs/tela.png)
 
+
+Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
+
+## New in 2.0
+
+- **Camera log and ACES.** Input in ARRI LogC3 and LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc and ACEScg; output to Rec.709, sRGB, Display P3 and Rec.2020. The transforms match **OpenColorIO** within 0.2%, checked on every change in CI.
+- **More formats.** Exports `.cube`, `.3dl` and **ASC CDL** (`.cc`); opens `.cube` and `.3dl` LUTs and CDLs.
+- **Lumière project.** Uses frames saved in Previs, Continuity and the Analyzer as references, and saves the look (with its CDL) to the project.
+- **Visual regression.** CI compares the graded image of both examples with a stored reference.
+
 ## What it does
 
 - **Look transfer.** You pick a reference image (a film frame, for example) and the footage to grade. The tool copies the contrast curve and the color of the shadows, midtones and highlights.
@@ -23,7 +33,7 @@ flowchart LR
   lut --> gl["Real-time preview<br/>3D texture in WebGL2"]
 ```
 
-The math is in [`lut.js`](lut.js), with no libraries:
+The math is in [`pacote/src`](pacote/src), with no libraries:
 
 1. **Lab space.** The colors of both images are converted from sRGB to Lab, which separates lightness (L) from color (a, b).
 2. **Contrast.** Lightness is transferred by histogram matching: a pixel at the 30th percentile of the footage moves to the value at the 30th percentile of the reference.
@@ -33,8 +43,9 @@ The math is in [`lut.js`](lut.js), with no libraries:
 ## Run locally
 
 ```bash
-python3 -m http.server 8000   # opens at http://localhost:8000
-npm test                      # 7 tests: conversions, transfer, LUT and .cube format (Node 22)
+npm ci
+npm run build && python3 -m http.server 8000 -d site   # opens at http://localhost:8000
+npm test                                                # unit tests, type check and an end-to-end test in Chrome
 ```
 
 ## npm library

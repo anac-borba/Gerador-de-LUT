@@ -54,8 +54,10 @@ Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor
 | Look transfer | `imageStats`, `createTransfer` (histogram matching on L and color per tonal range in Lab) |
 | ASC CDL | `applyCdl`, `fitCdl`, `toCc`, `toCdlXml`, `parseCdl` |
 | Color difference | `deltaE2000` (checked against the Sharma, Wu and Dalal test data), `rgbToLab`, `labToRgb` |
-| Video | `frameHistogram`, `detectCuts`, `palette` (k-means in Lab), `averageColor` |
-| Project | `createProject`, `validateProject`, `parseProject`, `serializeProject`, `addToProject`, `loadFromBrowser`, `saveToBrowser` |
+| Video | `frameHistogram`, `detectCuts`, `palette` (k-means in Lab), `averageColor`, `rhythmStats`, `compareRhythm` |
+| Audio | `analyzeAudio` (levels and silences), `silenceIn(analysis, span)` |
+| Black and white | `blackAndWhite({ filtro, exposicao, contraste })`, `pesosDoFiltro`, `curvaDeContraste`, `PRESETS_PB` |
+| Project (with films) | `createProject`, `validateProject`, `parseProject`, `serializeProject`, `addToProject`, `loadFromBrowser`, `saveToBrowser` |
 
 Supported spaces: ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3 (S-Gamut3 and S-Gamut3.Cine), Panasonic V-Log/V-Gamut, RED Log3G10/RWG, ACES2065-1, ACEScg, ACEScct, ACEScc, sRGB, Rec.709 (gamma 2.4), Display P3, P3-D65 (gamma 2.6), Rec.2020 and linear Rec.709.
 

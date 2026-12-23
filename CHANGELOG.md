@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.2.0 — 2026-12-23
+
+- Laboratório de preto e branco com filtros de lente, curva de contraste, brilho nas altas luzes e grão.
+- cor-cinema 2.2.0.
+
 ## 2.1.0 — 2026-12-23
 
 - Altas luzes suaves na conversão de log de câmera: em vez de cortar o que passa do branco, comprime a partir de 80%. A opção técnica (cortar) continua disponível.

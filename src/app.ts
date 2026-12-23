@@ -1,5 +1,5 @@
 import {
-  ESPACOS, criarConversao, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, criarConversao, blackAndWhite, PRESETS_PB, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
@@ -92,6 +92,7 @@ function desenhar() {
     g.putImageData(id, 0, 0);
   }
   $('cortina').style.left = cortina * 100 + '%';
+  atualizarEfeitos();
 }
 
 function comoImageData(el: CanvasImageSource, w: number, h: number) {
@@ -165,7 +166,87 @@ function analisarAlvo() {
   recalcular();
 }
 
+const efeitos = $<HTMLCanvasElement>('efeitos');
+let ruido: HTMLCanvasElement | null = null;
+
+function opcoesPb() {
+  const modo = $<HTMLSelectElement>('pbModo').value;
+  if (!modo) return null;
+  const v = (id: string) => +$<HTMLInputElement>(id).value;
+  return {
+    filtro: $<HTMLSelectElement>('pbFiltro').value as 'nenhum',
+    exposicao: v('pbExp') / 10, contraste: v('pbCon') / 100,
+    pretos: PRESETS_PB[modo].pretos, brancos: PRESETS_PB[modo].brancos,
+    halacao: v('pbHal') / 100, grao: v('pbGrao') / 100, brilho: modo === 'sonho' ? PRESETS_PB.sonho.brilho : 0,
+  };
+}
+
+function aplicarPreset() {
+  const modo = $<HTMLSelectElement>('pbModo').value;
+  $('pbAjustes').hidden = !modo;
+  if (modo) {
+    const p = PRESETS_PB[modo];
+    $<HTMLSelectElement>('pbFiltro').value = p.filtro!;
+    ([['pbExp', p.exposicao! * 10, 'oExp'], ['pbCon', p.contraste! * 100, 'oPbCon'], ['pbHal', p.halacao * 100, 'oHal'], ['pbGrao', p.grao * 100, 'oGrao']] as [string, number, string][])
+      .forEach(([id, v, out]) => { $<HTMLInputElement>(id).value = String(Math.round(v)); $(out).textContent = String(Math.round(v)); });
+  }
+  recalcular();
+}
+
+function comPb(fn: ColorFn): ColorFn {
+  const op = opcoesPb();
+  if (!op) return fn;
+  const pb = blackAndWhite(op);
+  return (r, g, b) => pb(...fn(r, g, b));
+}
+
+function pintarEfeitos(g: CanvasRenderingContext2D, fonte: CanvasImageSource, w: number, h: number, x0: number) {
+  const op = opcoesPb();
+  if (!op) return;
+  g.save();
+  g.beginPath(); g.rect(x0, 0, w - x0, h); g.clip();
+  const brilho = Math.min(1, op.halacao + op.brilho);
+  if (brilho > 0) {
+    const raio = Math.max(2, Math.round(Math.max(w, h) * (0.008 + 0.025 * brilho)));
+    g.globalCompositeOperation = 'screen';
+    g.globalAlpha = 0.25 + 0.55 * brilho;
+    g.filter = `blur(${raio}px) brightness(${0.55 + op.brilho * 0.5}) contrast(${2.2 - op.brilho})`;
+    g.drawImage(fonte, 0, 0, w, h);
+    g.filter = 'none';
+  }
+  if (op.grao > 0) {
+    if (!ruido) {
+      ruido = document.createElement('canvas'); ruido.width = ruido.height = 256;
+      const rg = ruido.getContext('2d')!, id = rg.createImageData(256, 256);
+      for (let i = 0; i < id.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 90; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+      rg.putImageData(id, 0, 0);
+    }
+    g.globalCompositeOperation = 'overlay';
+    g.globalAlpha = op.grao * 0.55;
+    g.fillStyle = g.createPattern(ruido, 'repeat')!;
+    const e = Math.max(1, Math.round(w / 1400));
+    g.setTransform(e, 0, 0, e, 0, 0);
+    g.fillRect(0, 0, w / e, h / e);
+  }
+  g.restore();
+}
+
+function atualizarEfeitos() {
+  const op = opcoesPb();
+  efeitos.hidden = !op || tela.hidden;
+  if (efeitos.hidden) return;
+  if (efeitos.width !== tela.width || efeitos.height !== tela.height) { efeitos.width = tela.width; efeitos.height = tela.height; }
+  const g = efeitos.getContext('2d')!;
+  g.clearRect(0, 0, efeitos.width, efeitos.height);
+  pintarEfeitos(g, tela, tela.width, tela.height, Math.round(tela.width * cortina));
+}
+
 function funcaoCompleta(): ColorFn | null {
+  const f = funcaoBase();
+  return f ? comPb(f) : f;
+}
+
+function funcaoBase(): ColorFn | null {
   const tec = conversaoTecnica();
   const intensidade = +$<HTMLInputElement>('intensidade').value / 100;
   if (externa) return externa.fn;
@@ -196,7 +277,7 @@ function recalcular() {
     const erroCdl = cdlAtual ? cdlAtual.erroMedio * 255 : 0;
     $('cdlInfo').textContent = cdlAtual ? t(erroCdl > 10 ? 'cdlAviso' : 'cdlErro', { e: erroCdl.toFixed(1) }) : '';
     $('cdlInfo').classList.toggle('aviso', erroCdl > 10);
-    const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa);
+    const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa || !!opcoesPb());
     ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
     ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa;
@@ -208,7 +289,8 @@ function recalcular() {
 
 function resumo() {
   const e = ESPACOS[entrada()], s = ESPACOS[saida()];
-  return externa ? t('lutExterna', { n: externa.nome }) : `${e.nome} → ${s.nome}${estRef ? ` · ${t('visualDe', { n: nomeRef })}` : ''}`;
+  const pb = $<HTMLSelectElement>('pbModo').value ? ` · ${t('pb').toLowerCase()}` : '';
+  return externa ? t('lutExterna', { n: externa.nome }) : `${e.nome} → ${s.nome}${estRef ? ` · ${t('visualDe', { n: nomeRef })}` : ''}${pb}`;
 }
 
 function desenharPaleta() {
@@ -276,6 +358,9 @@ $('exemploLog').addEventListener('click', async () => {
   await definirAlvo('exemplos/original-logc4.jpg', false);
 });
 
+$('pbModo').addEventListener('change', aplicarPreset);
+$('pbFiltro').addEventListener('change', () => recalcular());
+[['pbExp', 'oExp'], ['pbCon', 'oPbCon'], ['pbHal', 'oHal'], ['pbGrao', 'oGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
 [['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));
 $('tamanho').addEventListener('change', recalcular);
 ['entrada', 'saida', 'altas'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
@@ -286,7 +371,10 @@ $('baixar3dl').addEventListener('click', () => lut && baixar(new Blob([to3dl(lut
 $('baixarCdl').addEventListener('click', () => cdlAtual && baixar(new Blob([toCc(cdlAtual.cdl, nomeRef, `${t('visualDe', { n: nomeRef })} (Projeto Lumière)`)], { type: 'application/xml' }), `${nomeRef}.cc`));
 $('baixarPng').addEventListener('click', () => {
   const c = cortina; cortina = 0; desenhar();
-  baixar(tela.toDataURL('image/png'), 'imagem_gradada.png');
+  const cv = document.createElement('canvas'); cv.width = tela.width; cv.height = tela.height;
+  const g = cv.getContext('2d')!; g.drawImage(tela, 0, 0);
+  pintarEfeitos(g, tela, cv.width, cv.height, 0);
+  baixar(cv.toDataURL('image/png'), 'imagem_gradada.png');
   cortina = c; desenhar();
 });
 $('abrirLut').addEventListener('click', () => $('fLut').click());

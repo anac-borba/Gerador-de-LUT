@@ -24,6 +24,17 @@
     <div class="campo"><label for="altas" data-t="altas"></label><select id="altas"><option value="suave" data-t="altasSuave"></option><option value="cortar" data-t="altasCortar"></option></select></div>
     <p class="dica" data-t="corDica"></p>
 
+    <h2 data-t="pb"></h2>
+    <div class="campo"><label for="pbModo" data-t="pbModo"></label><select id="pbModo"><option value="" data-t="pbDesligado"></option><option value="classico" data-t="pbClassico"></option><option value="duro" data-t="pbDuro"></option><option value="suave" data-t="pbSuave"></option><option value="sonho" data-t="pbSonho"></option></select></div>
+    <div id="pbAjustes" hidden>
+      <div class="campo"><label for="pbFiltro" data-t="pbFiltro"></label><select id="pbFiltro"><option value="nenhum" data-t="fNenhum"></option><option value="amarelo" data-t="fAmarelo"></option><option value="laranja" data-t="fLaranja"></option><option value="vermelho" data-t="fVermelho"></option><option value="verde" data-t="fVerde"></option><option value="azul" data-t="fAzul"></option></select></div>
+      <div class="campo"><label for="pbExp" data-t="pbExp"></label><input type="range" id="pbExp" min="-20" max="20" value="0"><output id="oExp">0</output></div>
+      <div class="campo"><label for="pbCon" data-t="pbCon"></label><input type="range" id="pbCon" min="-50" max="100" value="45"><output id="oPbCon">45</output></div>
+      <div class="campo"><label for="pbHal" data-t="pbHal"></label><input type="range" id="pbHal" min="0" max="100" value="15"><output id="oHal">15</output></div>
+      <div class="campo"><label for="pbGrao" data-t="pbGrao"></label><input type="range" id="pbGrao" min="0" max="100" value="35"><output id="oGrao">35</output></div>
+      <p class="dica" data-t="pbDica"></p>
+    </div>
+
     <h2 data-t="ajustes"></h2>
     <div class="campo"><label for="intensidade" data-t="intensidade"></label><input type="range" id="intensidade" min="0" max="100" value="100"><output id="oInt">100%</output></div>
     <div class="campo"><label for="contraste" data-t="contraste"></label><input type="range" id="contraste" min="0" max="100" value="100"><output id="oCon">100%</output></div>
@@ -51,7 +62,7 @@
   </aside>
   <section class="palco">
     <p class="resumo" id="resumo"></p>
-    <div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot esq" data-t="antes"></span><span class="rot dir" data-t="depois"></span></div>
+    <div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><canvas id="efeitos" hidden></canvas><div id="cortina"></div><span class="rot esq" data-t="antes"></span><span class="rot dir" data-t="depois"></span></div>
     <p class="dica" data-t="info"></p>
     <div id="ref" hidden><small data-t="referencia"></small><img id="refImg" alt=""></div>
   </section>

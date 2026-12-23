@@ -33,6 +33,13 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     assert.equal(await p.inputValue('#entrada'), 'arri-logc4-awg4');
     assert.match(await p.textContent('#resumo'), /LogC4.*Rec\.709/);
     assert.ok(!(await p.isDisabled('#baixar3dl')) && !(await p.isDisabled('#baixarCdl')));
+    await p.selectOption('#pbModo', 'duro');
+    await p.waitForFunction(() => document.querySelector('#resumo').textContent.includes('preto e branco'));
+    assert.equal(await p.inputValue('#pbFiltro'), 'vermelho');
+    assert.equal(await p.isVisible('#efeitos'), true);
+    const cinza = await p.evaluate(() => { const c = document.querySelector('#tela'), g = c.getContext('webgl2'), px = new Uint8Array(4); g.readPixels(Math.floor(c.width * 0.8), Math.floor(c.height / 2), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return Math.max(px[0], px[1], px[2]) - Math.min(px[0], px[1], px[2]); });
+    assert.ok(cinza <= 2, `pixel com cor: ${cinza}`);
+    await p.selectOption('#pbModo', '');
     const download = p.waitForEvent('download');
     await p.click('#baixarCube');
     const cube = await (await download).createReadStream();

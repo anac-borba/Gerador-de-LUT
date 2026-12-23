@@ -11,6 +11,11 @@ Ferramenta de correção de cor que copia o visual de uma imagem de referência 
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Novo na versão 2.2
+
+- Laboratório de preto e branco. O filtro na lente (amarelo, laranja, vermelho, verde ou azul) muda como cada cor vira cinza, como acontece com a película pancromática. Há quatro pontos de partida: clássico, duro, suave e um visual de sonho com o branco estourado.
+- Exposição, contraste, brilho nas altas luzes e grão. O tom vai para o .cube e o .3dl. O brilho e o grão dependem dos pixels vizinhos, então aparecem só na prévia e no .png.
+
 ## Novo na versão 2.0
 
 - **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.

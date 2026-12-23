@@ -11,6 +11,11 @@ A color grading tool that copies the look of a reference image and generates a *
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
 
+## New in 2.2
+
+- Black and white lab. The lens filter (yellow, orange, red, green or blue) changes how each color turns grey, as with panchromatic film. There are four starting points: classic, hard, soft and a dream look with blown-out whites.
+- Exposure, contrast, highlight glow and grain. Tone goes into the .cube and .3dl. Glow and grain depend on neighbouring pixels, so they only appear in the preview and the .png.
+
 ## New in 2.0
 
 - **Camera log and ACES.** Input in ARRI LogC3 and LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc and ACEScg; output to Rec.709, sRGB, Display P3 and Rec.2020. The transforms match **OpenColorIO** within 0.2%, checked on every change in CI.

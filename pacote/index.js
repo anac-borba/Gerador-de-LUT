@@ -1,5 +1,4 @@
 'use strict';
-// Nomes em inglês para quem usa o pacote; os nomes originais em português continuam disponíveis.
 const lut = require('./lut.js');
 
 module.exports = {

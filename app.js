@@ -4,7 +4,6 @@
   let estRef = null, estAlvo = null, lut = null, externa = null, nomeRef = 'referencia';
   let midia = null, ehVideo = false, cortina = 0.5;
 
-  // ---------- WebGL2: a mídia passa pela LUT 3D no shader ----------
   const tela = $('tela');
   const gl = tela.getContext('webgl2', { preserveDrawingBuffer: true });
   let prog, texMidia, texLut;
@@ -18,7 +17,6 @@
       uniform sampler2D midia; uniform sampler3D lut; uniform float n, corte;
       void main(){
         vec3 c = texture(midia, uv).rgb;
-        // Amostrar no centro das células: a borda da LUT corresponde a 0 e 1 exatos.
         vec3 g = texture(lut, c * ((n - 1.) / n) + .5 / n).rgb;
         cor = vec4(uv.x < corte ? c : g, 1.);
       }`;
@@ -65,7 +63,6 @@
       gl.uniform1f(gl.getUniformLocation(prog, 'corte'), cortina);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else {
-      // Sem WebGL2: aplica no processador, só para imagens.
       const g = tela.getContext('2d');
       tela.width = w; tela.height = h; g.drawImage(midia, 0, 0);
       const id = g.getImageData(0, 0, w, h), corte = Math.round(w * cortina);
@@ -78,7 +75,6 @@
     $('cortina').style.left = cortina * 100 + '%';
   }
 
-  // ---------- Carregar mídia ----------
   function quadroComoImageData(el, w, h) {
     const e = Math.min(1, LARGURA_ANALISE / w), cv = document.createElement('canvas');
     cv.width = Math.round(w * e); cv.height = Math.round(h * e);
@@ -142,7 +138,6 @@
     }).join('');
   }
 
-  // ---------- Eventos ----------
   function zona(idZona, idFile, aoEscolher) {
     $(idFile).addEventListener('change', (e) => { const f = e.target.files[0]; if (f) aoEscolher(f); e.target.value = ''; });
     const z = $(idZona);

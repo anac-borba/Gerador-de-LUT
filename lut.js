@@ -1,17 +1,14 @@
-// Transferência de cor de uma imagem de referência para outra, gerando uma LUT 3D (.cube).
-// Funciona no navegador (window.Lut) e no Node (require).
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else raiz.Lut = fabrica();
 })(typeof self !== 'undefined' ? self : this, function () {
-  // ---------- sRGB <-> Lab (D65) ----------
   const lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
   const gama = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
   const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
   const fi = (t) => (t > 0.206893 ? t * t * t : (t - 16 / 116) / 7.787);
   const lim = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-  function rgbParaLab(r, g, b) { // r, g, b em 0..1
+  function rgbParaLab(r, g, b) {
     r = lin(r); g = lin(g); b = lin(b);
     const X = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
     const Y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
@@ -27,8 +24,6 @@
     return [lim(gama(lim(r))), lim(gama(lim(g))), lim(gama(lim(bb)))];
   }
 
-  // ---------- Estatísticas de uma imagem ----------
-  // Três faixas de luminância com pesos suaves: sombras, meios-tons e altas luzes.
   const CENTROS = [15, 50, 85], SIGMA = 20;
   const pesos = (L) => CENTROS.map((c) => Math.exp(-((L - c) ** 2) / (2 * SIGMA * SIGMA)));
 
@@ -56,7 +51,6 @@
     };
   }
 
-  // Posição (0..1) de L na distribuição e o valor de L numa posição.
   function cdf(quantis, L) {
     if (L <= quantis[0]) return 0;
     if (L >= quantis[100]) return 1;
@@ -76,7 +70,6 @@
     return [a / sw, b / sw];
   }
 
-  // Cria a função de cor: contraste pela curva de luminância e cor por faixa de luminância.
   function criarTransferencia(ref, alvo, opcoes) {
     const op = Object.assign({ contraste: 1 }, opcoes || {});
     const razao = (r, t) => Math.max(0.5, Math.min(2, r / t));
@@ -91,8 +84,6 @@
     };
   }
 
-  // ---------- LUT ----------
-  // Ordem do formato .cube: vermelho varia mais rápido, depois verde, depois azul.
   function gerarLUT(fn, tamanho, intensidade) {
     const N = tamanho || 33, t = intensidade == null ? 1 : intensidade;
     const dados = new Float32Array(N * N * N * 3);
@@ -129,12 +120,10 @@
       else if (/^[-+\d.eE]+$/.test(partes[0]) && partes.length >= 3) valores.push(+partes[0], +partes[1], +partes[2]);
     }
     if (!(N >= 2) || valores.length !== N * N * N * 3) throw new Error('Arquivo .cube inválido.');
-    // Normaliza o domínio para 0..1.
     for (let i = 0; i < valores.length; i++) valores[i] = (valores[i] - min[i % 3]) / (max[i % 3] - min[i % 3]);
     return { tamanho: N, dados: Float32Array.from(valores) };
   }
 
-  // Aplicação com interpolação trilinear (usada no PNG exportado e nos testes; a prévia usa WebGL).
   function aplicar(lut, r, g, b) {
     const N = lut.tamanho, d = lut.dados, m = N - 1;
     const x = lim(r) * m, y = lim(g) * m, z = lim(b) * m;

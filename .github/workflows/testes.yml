@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: npm test
+        working-directory: pacote

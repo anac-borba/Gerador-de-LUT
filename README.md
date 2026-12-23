@@ -37,6 +37,10 @@ python3 -m http.server 8000   # abre em http://localhost:8000
 npm test                      # 7 testes: conversões, transferência, LUT e formato .cube (Node 22)
 ```
 
+## Biblioteca no npm
+
+O motor de cor (sRGB ↔ Lab, transferência de cor e leitura, escrita e aplicação de `.cube`) também está empacotado em [`pacote/`](pacote) como **cor-cinema**, com tipos para TypeScript, para outras ferramentas usarem.
+
 ## Licença
 
 MIT

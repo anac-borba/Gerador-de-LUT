@@ -1,0 +1,22 @@
+{
+  "name": "cor-cinema",
+  "version": "1.0.0",
+  "description": "Color science for film tools: sRGB ↔ CIELAB, color transfer between images and 3D LUTs in .cube format (read, write, apply).",
+  "keywords": ["color", "lut", "cube", "3d-lut", "color-grading", "cielab", "film"],
+  "license": "MIT",
+  "author": "Ana Clara Alcântara (https://anac-borba.github.io)",
+  "repository": { "type": "git", "url": "git+https://github.com/anac-borba/Gerador-de-LUT.git", "directory": "pacote" },
+  "homepage": "https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote#readme",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.mjs", "require": "./index.js" }
+  },
+  "files": ["index.js", "index.mjs", "index.d.ts", "lut.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "prepare-files": "cp ../lut.js lut.js && cp ../LICENSE LICENSE",
+    "prepack": "npm run prepare-files",
+    "test": "npm run prepare-files && node --test test.mjs"
+  }
+}

@@ -37,6 +37,10 @@ python3 -m http.server 8000   # opens at http://localhost:8000
 npm test                      # 7 tests: conversions, transfer, LUT and .cube format (Node 22)
 ```
 
+## npm library
+
+The color engine (sRGB ↔ Lab, color transfer, and reading, writing and applying `.cube` files) is also packaged in [`pacote/`](pacote) as **cor-cinema**, with TypeScript types, for other tools to use.
+
 ## License
 
 MIT

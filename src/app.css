@@ -35,3 +35,4 @@ aside h2:first-child{margin-top:0}
 #ref img{max-width:280px;border-radius:8px;display:block}
 #ref small{color:var(--fraco);font-size:12px}
 @media (max-width:900px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--linha)}}
+.dica.aviso{color:var(--c3);border-left:2px solid var(--c3);padding-left:8px}

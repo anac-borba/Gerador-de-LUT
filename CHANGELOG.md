@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.1.0 — 2026-12-23
+
+- Altas luzes suaves na conversão de log de câmera: em vez de cortar o que passa do branco, comprime a partir de 80%. A opção técnica (cortar) continua disponível.
+- Aviso quando o visual é complexo demais para uma CDL, indicando o .cube ou o .3dl.
+
 ## 2.0.0 — 2026-12-23
 
 - Entrada em log de câmera (ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10) e ACES, com saída para Rec.709, sRGB, Display P3 e Rec.2020, validada contra o OpenColorIO.

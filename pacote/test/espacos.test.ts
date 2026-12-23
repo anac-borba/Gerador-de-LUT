@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CURVAS, ESPACOS, criarConversao, converter, type Rgb } from '../src/index.ts';
+import { CURVAS, ESPACOS, criarConversao, converter, comprimirAltasLuzes, type Rgb } from '../src/index.ts';
 
 const ref = JSON.parse(readFileSync(new URL('../validacao/referencia-ocio.json', import.meta.url), 'utf8'));
 
@@ -50,4 +50,14 @@ test('todo espaço converte para qualquer outro e volta', () => {
 
 test('espaço desconhecido dá erro claro', () => {
   assert.throws(() => converter([0, 0, 0], 'filme-x', 'srgb'), /desconhecido/);
+});
+
+test('altas luzes suaves: igual abaixo do joelho, nunca passa do branco e mantém a ordem', () => {
+  assert.equal(comprimirAltasLuzes(0.5), 0.5);
+  let anterior = 0;
+  for (let v = 0; v < 20; v += 0.05) { const c = comprimirAltasLuzes(v); assert.ok(c < 1 && c >= anterior); anterior = c; }
+  const cortado = converter([0.9, 0.85, 0.8], 'arri-logc4-awg4', 'rec709-g24');
+  const suave = converter([0.9, 0.85, 0.8], 'arri-logc4-awg4', 'rec709-g24', { altasLuzes: 'suave' });
+  assert.ok(cortado.some((v) => v >= 1) && suave.every((v) => v < 1));
+  assert.ok(suave[0] > suave[1] && suave[1] > suave[2]);
 });

@@ -109,7 +109,7 @@ const entrada = () => $<HTMLSelectElement>('entrada').value;
 const saida = () => $<HTMLSelectElement>('saida').value;
 
 function conversaoTecnica(): ColorFn {
-  const f = criarConversao(entrada(), saida());
+  const f = criarConversao(entrada(), saida(), { altasLuzes: $<HTMLSelectElement>('altas').value as 'suave' | 'cortar' });
   return (r, g, b) => f([r, g, b]).map(lim) as Rgb;
 }
 
@@ -193,7 +193,9 @@ function recalcular() {
     if (lut) enviarLut(lut);
     const look = lookNoDisplay();
     cdlAtual = look && !externa ? fitCdl(look) : null;
-    $('cdlInfo').textContent = cdlAtual ? t('cdlErro', { e: (cdlAtual.erroMedio * 255).toFixed(1) }) : '';
+    const erroCdl = cdlAtual ? cdlAtual.erroMedio * 255 : 0;
+    $('cdlInfo').textContent = cdlAtual ? t(erroCdl > 10 ? 'cdlAviso' : 'cdlErro', { e: erroCdl.toFixed(1) }) : '';
+    $('cdlInfo').classList.toggle('aviso', erroCdl > 10);
     const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa);
     ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
@@ -276,7 +278,7 @@ $('exemploLog').addEventListener('click', async () => {
 
 [['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));
 $('tamanho').addEventListener('change', recalcular);
-['entrada', 'saida'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
+['entrada', 'saida', 'altas'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
 
 const nomeBase = () => `${nomeRef}_${entrada()}_para_${saida()}`;
 $('baixarCube').addEventListener('click', () => lut && baixar(new Blob([toCube(lut, `${resumo()}`)], { type: 'text/plain' }), `${nomeBase()}.cube`));

@@ -43,7 +43,7 @@ Every transform is compared with OpenColorIO's built-in transforms (`validacao/g
 | ACES2065-1 → Display P3 | 343 | 0.025% |
 | ACES2065-1 → Rec.2020 (gama 2.4) | 343 | 0.001% |
 
-Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor (CAT02 for ARRI and Sony, Bradford for Panasonic and RED). Display transforms are technical: no tone mapping, values above white are clipped.
+Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor (CAT02 for ARRI and Sony, Bradford for Panasonic and RED). Display transforms are technical and clip above white by default; pass `{ altasLuzes: "suave" }` to `criarConversao` to compress highlights above 80% instead (only when converting from camera or ACES spaces).
 
 ## What's inside
 
@@ -63,7 +63,7 @@ Supported spaces: ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3 (S-Gamut3 and S-
 
 ```bash
 npm ci
-npm test            # 35 tests, including the OpenColorIO comparison
+npm test            # 36 tests, including the OpenColorIO comparison
 npm run build       # ESM, CommonJS, minified browser build and .d.ts
 npm run referencia  # regenerate the OpenColorIO reference (needs pip install opencolorio)
 ```

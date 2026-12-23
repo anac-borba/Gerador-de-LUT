@@ -59,3 +59,31 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     servidor.close();
   }
 });
+
+test('composição: rastreia o marcador do exemplo e troca o fundo verde', async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: navegador });
+  try {
+    const p = await b.newPage({ locale: 'pt-BR' });
+    const erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(`http://localhost:${servidor.address().port}/composicao.html`);
+    await p.waitForSelector('html[data-pronto]');
+    await p.click('#exemplo');
+    await p.waitForFunction(() => /Ponto em/.test(document.querySelector('#estadoRastro').textContent));
+    await p.click('#rastrear');
+    await p.waitForSelector('html[data-rastreado]', { timeout: 120000 });
+    assert.match(await p.textContent('#estadoRastro'), /^100 quadros rastreados/);
+    const ultimo = await p.evaluate(() => { const pts = document.querySelector('#caminho polyline').getAttribute('points').trim().split(' '); return pts.at(-1).split(',').map(Number); });
+    assert.ok(Math.abs(ultimo[0] - 58) < 3 && Math.abs(ultimo[1] - 110) < 3, `último ponto ${ultimo}`);
+    await p.waitForTimeout(300);
+    const pixel = await p.evaluate(() => { const c = document.querySelector('#tela'); return [...c.getContext('2d').getImageData(Math.round(c.width * 0.36 * 0 + 500 * c.width / 640), Math.round(150 * c.height / 360), 1, 1).data]; });
+    assert.ok(!(pixel[1] > 150 && pixel[0] < 80), `ainda verde: ${pixel}`);
+    const csv = p.waitForEvent('download');
+    await p.click('#baixarRastro');
+    assert.equal((await csv).suggestedFilename(), 'rastreamento.csv');
+    assert.deepEqual(erros, []);
+  } finally {
+    await b.close(); servidor.close();
+  }
+});

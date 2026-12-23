@@ -23,6 +23,7 @@ export const TEXTOS: Dicionario = {
   contraste: { pt: 'Contraste', en: 'Contrast' },
   tamanho: { pt: 'Tamanho', en: 'Size' },
   paleta: { pt: 'Sombras, meios-tons e altas luzes da referência', en: 'Reference shadows, midtones and highlights' },
+  irComposicao: { pt: 'Composição: rastreamento e fundo verde →', en: 'Compositing: tracking and green screen →' },
   pb: { pt: 'Preto e branco', en: 'Black and white' },
   pbModo: { pt: 'Visual', en: 'Look' },
   pbDesligado: { pt: 'Desligado (cor)', en: 'Off (color)' },

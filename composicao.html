@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composição · Projeto Lumière</title>
+<meta name="description" content="Rastreamento de ponto e fundo verde no navegador: acompanha um ponto quadro a quadro, troca o fundo verde e exporta o vídeo composto.">
+<meta name="theme-color" content="#15141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="composicao.css">
+</head>
+<body>
+<main class="app">
+  <aside>
+    <h2 data-t="video"></h2>
+    <label class="zona" id="zVideo"><span class="mini" id="mVideo"></span><div><b data-t="plano"></b><small data-t="planoDica"></small></div><input type="file" accept="video/*" hidden id="fVideo"></label>
+    <label class="zona" id="zFundo"><span class="mini" id="mFundo"></span><div><b data-t="fundo"></b><small data-t="fundoDica"></small></div><input type="file" accept="image/*" hidden id="fFundo"></label>
+    <button id="exemplo" class="largura-total" data-t="exemplo"></button>
+
+    <h2 data-t="rastreamento"></h2>
+    <p class="dica" data-t="rastreamentoDica"></p>
+    <div class="dupla"><button id="rastrear" disabled data-t="rastrear"></button><button id="limparRastro" disabled data-t="limpar"></button></div>
+    <p class="dica" id="estadoRastro"></p>
+
+    <h2 data-t="chave"></h2>
+    <div class="campo"><label for="chaveAtiva" data-t="chaveAtiva"></label><input type="checkbox" id="chaveAtiva"><span></span></div>
+    <div class="campo"><label for="tol" data-t="tolerancia"></label><input type="range" id="tol" min="0" max="100" value="25"><output id="oTol">25</output></div>
+    <div class="campo"><label for="suave" data-t="suavidade"></label><input type="range" id="suave" min="1" max="100" value="20"><output id="oSuave">20</output></div>
+    <div class="campo"><label for="spill" data-t="derramamento"></label><input type="range" id="spill" min="0" max="100" value="80"><output id="oSpill">80</output></div>
+    <div class="campo"><label for="verMatte" data-t="verMatte"></label><input type="checkbox" id="verMatte"><span></span></div>
+    <div class="campo"><label for="fundoSegue" data-t="fundoSegue"></label><input type="checkbox" id="fundoSegue" checked><span></span></div>
+    <p class="dica" data-t="chaveDica"></p>
+
+    <h2 data-t="exportar"></h2>
+    <div class="dupla"><button class="primario" id="renderizar" disabled data-t="renderizar"></button><button id="baixarRastro" disabled data-t="baixarRastro"></button></div>
+    <p class="dica"><a href="./" data-t="voltarLut"></a></p>
+  </aside>
+  <section class="palco">
+    <div id="visor"><canvas id="tela" width="640" height="360"></canvas><svg id="caminho" viewBox="0 0 640 360" preserveAspectRatio="none"></svg><div class="vazio" id="vazio" data-t="vazio"></div></div>
+    <div class="linha-tempo"><button id="tocar" class="pequeno" disabled>▶</button><input type="range" id="tempo" min="0" max="1000" value="0" disabled><span id="tc">00:00:00</span></div>
+  </section>
+</main>
+<video id="video" muted playsinline crossorigin="anonymous" style="position:fixed;left:-9999px;width:2px;height:2px"></video>
+<script type="module" src="composicao.js"></script>
+</body>
+</html>

@@ -16,6 +16,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - run: npm ci
       - run: npm test
+      - run: npm ci
+        working-directory: pacote
       - run: npm test
         working-directory: pacote
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Compara com o OpenColorIO instalado agora
+        working-directory: pacote
+        run: |
+          pip install opencolorio
+          python validacao/gerar_referencia.py validacao/referencia-ocio.json
+          npm test

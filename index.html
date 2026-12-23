@@ -3,80 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Color Grading com LUT · Ana Clara Alcântara</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0d0e11;--painel:#15171c;--linha:#262a33;--texto:#e8e6e1;--fraco:#8b8f99;--acento:#e9b44c;--mono:'JetBrains Mono',monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--texto);font:14px/1.5 Inter,system-ui,sans-serif}
-header{display:flex;align-items:baseline;gap:14px;padding:14px 20px;border-bottom:1px solid var(--linha)}
-header h1{margin:0;font-size:17px;font-weight:600}
-header span{color:var(--fraco);font-size:13px}
-button{font:inherit;color:var(--texto);background:#1d2027;border:1px solid var(--linha);border-radius:6px;padding:7px 11px;cursor:pointer}
-button:hover{border-color:#3b4150}
-button:disabled{opacity:.45;cursor:default}
-button.primario{background:var(--acento);color:#16130b;border-color:var(--acento);font-weight:600}
-main{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 52px)}
-aside{border-right:1px solid var(--linha);padding:18px}
-aside h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fraco);font-weight:600;margin:20px 0 10px}
-aside h2:first-child{margin-top:0}
-.zona{border:1px dashed #3b4150;border-radius:8px;padding:10px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px}
-.zona:hover,.zona.sobre{border-color:var(--acento)}
-.zona .mini{width:84px;height:46px;border-radius:4px;background:#000 center/cover;flex:none}
-.zona b{display:block;font-weight:600;font-size:13px}
-.zona small{color:var(--fraco);font-size:12px}
-.campo{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;margin:8px 0}
-.campo label{color:var(--fraco);font-size:13px}
-.campo output{font-family:var(--mono);font-size:12px;text-align:right}
-.campo select{grid-column:2/4;font:inherit;color:var(--texto);background:#1d2027;border:1px solid var(--linha);border-radius:6px;padding:5px 8px}
-input[type=range]{width:100%;accent-color:var(--acento)}
-.botoes{display:grid;gap:8px}
-#paleta{display:flex;height:22px;border-radius:4px;overflow:hidden;margin-top:6px}
-#paleta i{flex:1}
-.palco{padding:18px 20px;min-width:0}
-#visor{position:relative;background:#000;border-radius:8px;overflow:hidden;touch-action:none;user-select:none}
-#visor canvas{display:block;width:100%;height:auto}
-#visor .vazio{padding:110px 20px;text-align:center;color:var(--fraco)}
-#cortina{position:absolute;top:0;bottom:0;width:2px;background:var(--acento);display:none;pointer-events:none}
-#cortina::after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acento);color:#16130b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
-.rot{position:absolute;top:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px;display:none}
-#info{color:var(--fraco);font-size:12px;margin-top:10px}
-#ref{margin-top:14px;display:none}
-#ref img{max-width:280px;border-radius:6px;display:block}
-#ref small{color:var(--fraco);font-size:12px}
-@media (max-width:900px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--linha)}}
-</style>
+<title>Gerador de LUT · Projeto Lumière</title>
+<meta name="description" content="Copia o visual de uma referência, converte o log da câmera (ARRI, Sony, Panasonic, RED, ACES) e exporta LUTs .cube, .3dl e CDL.">
+<meta name="theme-color" content="#15141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><h1>Color Grading com LUT</h1><span>Copia o visual de uma imagem de referência e exporta uma LUT 3D</span></header>
-<main>
+<main class="app">
   <aside>
-    <h2>Imagens</h2>
-    <label class="zona" id="zRef"><span class="mini" id="mRef"></span><div><b>Referência</b><small>O visual que você quer copiar</small></div><input type="file" accept="image/*" hidden id="fRef"></label>
-    <label class="zona" id="zAlvo"><span class="mini" id="mAlvo"></span><div><b>Imagem ou vídeo</b><small>O material que vai receber a cor</small></div><input type="file" accept="image/*,video/*" hidden id="fAlvo"></label>
-    <div class="botoes"><button id="exemplo">Usar exemplo</button></div>
+    <h2 data-t="imagens"></h2>
+    <label class="zona" id="zRef"><span class="mini" id="mRef"></span><div><b data-t="referencia"></b><small data-t="referenciaDica"></small></div><input type="file" accept="image/*" hidden id="fRef"></label>
+    <label class="zona" id="zAlvo"><span class="mini" id="mAlvo"></span><div><b data-t="material"></b><small data-t="materialDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fAlvo"></label>
+    <div class="dupla"><button id="exemplo" data-t="exemplo"></button><button id="exemploLog" data-t="exemploLog"></button></div>
 
-    <h2>Ajustes</h2>
-    <div class="campo"><label>Intensidade</label><input type="range" id="intensidade" min="0" max="100" value="100"><output id="oInt">100%</output></div>
-    <div class="campo"><label>Contraste</label><input type="range" id="contraste" min="0" max="100" value="100"><output id="oCon">100%</output></div>
-    <div class="campo"><label>Tamanho</label><select id="tamanho"><option>17</option><option selected>33</option><option>65</option></select></div>
-    <div id="paleta" title="Sombras, meios-tons e altas luzes da referência"></div>
+    <h2 data-t="cor"></h2>
+    <div class="campo"><label for="entrada" data-t="entrada"></label><select id="entrada"></select></div>
+    <div class="campo"><label for="saida" data-t="saida"></label><select id="saida"></select></div>
+    <p class="dica" data-t="corDica"></p>
 
-    <h2>Exportar</h2>
-    <div class="botoes">
-      <button class="primario" id="baixarCube" disabled>Baixar LUT (.cube)</button>
-      <button id="baixarPng" disabled>Baixar imagem gradada</button>
-      <button id="abrirCube">Aplicar uma LUT .cube existente</button>
-      <input type="file" accept=".cube" hidden id="fCube">
+    <h2 data-t="ajustes"></h2>
+    <div class="campo"><label for="intensidade" data-t="intensidade"></label><input type="range" id="intensidade" min="0" max="100" value="100"><output id="oInt">100%</output></div>
+    <div class="campo"><label for="contraste" data-t="contraste"></label><input type="range" id="contraste" min="0" max="100" value="100"><output id="oCon">100%</output></div>
+    <div class="campo"><label for="tamanho" data-t="tamanho"></label><select id="tamanho"><option>17</option><option selected>33</option><option>65</option></select></div>
+    <div id="paleta" data-t-title="paleta"></div>
+
+    <h2 data-t="exportar"></h2>
+    <div class="tripla">
+      <button class="primario" id="baixarCube" disabled>.cube</button>
+      <button id="baixar3dl" disabled>.3dl</button>
+      <button id="baixarCdl" disabled>CDL .cc</button>
     </div>
+    <p class="dica" id="cdlInfo"></p>
+    <div class="coluna">
+      <button id="baixarPng" disabled data-t="baixarPng"></button>
+      <button id="abrirLut" data-t="abrirLut"></button>
+      <input type="file" accept=".cube,.3dl,.cc,.cdl,.ccc" hidden id="fLut">
+    </div>
+
+    <h2 data-t="noProjeto"></h2>
+    <p class="dica" data-t="refsDoProjeto"></p>
+    <div id="projRefs" class="grade-refs"></div>
+    <div class="campo"><label for="plano" data-t="plano"></label><select id="plano"></select></div>
+    <button id="salvarLook" disabled data-t="salvarLook" class="largo"></button>
   </aside>
   <section class="palco">
-    <div id="visor"><div class="vazio">Escolha uma referência e uma imagem ou vídeo, ou use o exemplo.</div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot" style="left:8px" id="rAntes">Antes</span><span class="rot" style="right:8px" id="rDepois">Depois</span></div>
-    <p id="info">Arraste sobre a imagem para comparar antes e depois. Tudo roda no seu navegador.</p>
-    <div id="ref"><small>Referência</small><img id="refImg" alt=""></div>
+    <p class="resumo" id="resumo"></p>
+    <div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot esq" data-t="antes"></span><span class="rot dir" data-t="depois"></span></div>
+    <p class="dica" data-t="info"></p>
+    <div id="ref" hidden><small data-t="referencia"></small><img id="refImg" alt=""></div>
   </section>
 </main>
-<script src="lut.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

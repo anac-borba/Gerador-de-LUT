@@ -1,13 +1,11 @@
 name: Publicar pacote no npm
 
-# Roda à mão, em Actions > "Publicar pacote no npm" > Run workflow.
-# Precisa do segredo NPM_TOKEN (um token de automação do npm).
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write # selo de procedência do npm
+  id-token: write
 
 jobs:
   publicar:
@@ -21,6 +19,7 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
+      - run: npm ci
       - run: npm test
       - run: npm publish --provenance --access public
         env:

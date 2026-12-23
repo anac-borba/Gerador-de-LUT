@@ -1,0 +1,332 @@
+import {
+  ESPACOS, criarConversao, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
+  labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
+  type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
+} from 'cor-cinema';
+import { iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura } from '../lumiere-ui/ui';
+import { TEXTOS } from './textos';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const LARGURA_ANALISE = 640;
+
+type Midia = HTMLImageElement | HTMLVideoElement;
+let estRef: ImageStats | null = null;
+let estAlvo: ImageStats | null = null;
+let midia: Midia | null = null;
+let quadroAlvo: ImageData | null = null;
+let lut: Lut | null = null;
+let externa: { nome: string; fn: ColorFn } | null = null;
+let nomeRef = 'referencia';
+let refDataUrl = '';
+let cortina = 0.5;
+let cdlAtual: { cdl: Cdl; erroMedio: number } | null = null;
+
+const ehVideo = () => midia instanceof HTMLVideoElement;
+const dimensoes = (m: Midia) => (m instanceof HTMLVideoElement ? [m.videoWidth, m.videoHeight] : [m.naturalWidth, m.naturalHeight]);
+
+iniciar({ ferramenta: 'lut', titulo: { pt: 'Gerador de LUT', en: 'LUT Generator' }, textos: TEXTOS, aoTrocarIdioma: preencherEspacos, offline: './sw.js' });
+
+const tela = $<HTMLCanvasElement>('tela');
+const gl = tela.getContext('webgl2', { preserveDrawingBuffer: true });
+let prog: WebGLProgram | null = null, texMidia: WebGLTexture | null = null, texLut: WebGLTexture | null = null;
+if (gl) {
+  const vs = `#version 300 es
+    in vec2 p; out vec2 uv;
+    void main(){ uv = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }`;
+  const fs = `#version 300 es
+    precision highp float; precision highp sampler3D;
+    in vec2 uv; out vec4 cor;
+    uniform sampler2D midia; uniform sampler3D lut; uniform float n, corte;
+    void main(){
+      vec3 c = texture(midia, uv).rgb;
+      vec3 g = texture(lut, c * ((n - 1.) / n) + .5 / n).rgb;
+      cor = vec4(uv.x < corte ? c : g, 1.);
+    }`;
+  const sh = (tipo: number, src: string) => { const o = gl.createShader(tipo)!; gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  prog = gl.createProgram()!;
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  texMidia = gl.createTexture(); texLut = gl.createTexture();
+  gl.uniform1i(gl.getUniformLocation(prog, 'midia'), 0);
+  gl.uniform1i(gl.getUniformLocation(prog, 'lut'), 1);
+}
+
+function enviarLut(l: Lut) {
+  if (!gl || !prog) return;
+  const N = l.tamanho, px = new Float32Array(N * N * N * 4);
+  for (let i = 0, j = 0; i < l.dados.length; i += 3, j += 4) { px[j] = l.dados[i]; px[j + 1] = l.dados[i + 1]; px[j + 2] = l.dados[i + 2]; px[j + 3] = 1; }
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, texLut);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, N, N, N, 0, gl.RGBA, gl.FLOAT, px);
+  [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_3D, p, gl.LINEAR));
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R].forEach((p) => gl.texParameteri(gl.TEXTURE_3D, p, gl.CLAMP_TO_EDGE));
+  gl.uniform1f(gl.getUniformLocation(prog, 'n'), N);
+}
+
+function desenhar() {
+  if (!midia || !lut) return;
+  const [w, h] = dimensoes(midia);
+  if (!w) return;
+  if (gl && prog) {
+    if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texMidia);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, midia);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1f(gl.getUniformLocation(prog, 'corte'), cortina);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  } else {
+    const g = tela.getContext('2d')!;
+    tela.width = w; tela.height = h; g.drawImage(midia, 0, 0);
+    const id = g.getImageData(0, 0, w, h), corte = Math.round(w * cortina);
+    for (let y = 0; y < h; y++) for (let x = corte; x < w; x++) {
+      const i = (y * w + x) * 4, c = applyLut(lut, id.data[i] / 255, id.data[i + 1] / 255, id.data[i + 2] / 255, 'tetraedrica');
+      id.data[i] = c[0] * 255; id.data[i + 1] = c[1] * 255; id.data[i + 2] = c[2] * 255;
+    }
+    g.putImageData(id, 0, 0);
+  }
+  $('cortina').style.left = cortina * 100 + '%';
+}
+
+function comoImageData(el: CanvasImageSource, w: number, h: number) {
+  const e = Math.min(1, LARGURA_ANALISE / w), cv = document.createElement('canvas');
+  cv.width = Math.round(w * e); cv.height = Math.round(h * e);
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(el, 0, 0, cv.width, cv.height);
+  return g.getImageData(0, 0, cv.width, cv.height);
+}
+
+const carregarImg = (src: string) => new Promise<HTMLImageElement>((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; });
+
+const lim = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const entrada = () => $<HTMLSelectElement>('entrada').value;
+const saida = () => $<HTMLSelectElement>('saida').value;
+
+function conversaoTecnica(): ColorFn {
+  const f = criarConversao(entrada(), saida());
+  return (r, g, b) => f([r, g, b]).map(lim) as Rgb;
+}
+
+function convertida(img: ImageData): ImageData {
+  if (entrada() === saida()) return img;
+  const f = conversaoTecnica(), out = new ImageData(img.width, img.height);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const [r, g, b] = f(img.data[i] / 255, img.data[i + 1] / 255, img.data[i + 2] / 255);
+    out.data[i] = r * 255; out.data[i + 1] = g * 255; out.data[i + 2] = b * 255; out.data[i + 3] = 255;
+  }
+  return out;
+}
+
+async function definirRef(src: string, nome: string) {
+  const im = await carregarImg(src);
+  estRef = imageStats(comoImageData(im, im.naturalWidth, im.naturalHeight));
+  nomeRef = nome.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') || 'referencia';
+  refDataUrl = src.startsWith('data:') ? src : miniatura(im, im.naturalWidth, im.naturalHeight, 320);
+  $('mRef').style.backgroundImage = `url("${src}")`;
+  $<HTMLImageElement>('refImg').src = src;
+  $('ref').hidden = false;
+  externa = null;
+  desenharPaleta();
+  recalcular();
+}
+
+async function definirAlvo(src: string, video: boolean) {
+  if (midia instanceof HTMLVideoElement) midia.pause();
+  if (video) {
+    const v = document.createElement('video');
+    Object.assign(v, { src, muted: true, loop: true, playsInline: true, crossOrigin: 'anonymous' });
+    await new Promise((ok) => { v.onloadeddata = ok; });
+    v.play();
+    midia = v;
+    quadroAlvo = comoImageData(v, v.videoWidth, v.videoHeight);
+    $('mAlvo').style.backgroundImage = 'none';
+    const laco = () => { if (midia === v) { desenhar(); requestAnimationFrame(laco); } };
+    laco();
+  } else {
+    const im = await carregarImg(src);
+    midia = im;
+    quadroAlvo = comoImageData(im, im.naturalWidth, im.naturalHeight);
+    $('mAlvo').style.backgroundImage = `url("${src}")`;
+  }
+  ($('visor').querySelector('.vazio') as HTMLElement).hidden = true;
+  tela.hidden = false;
+  $('visor').classList.add('com-midia');
+  analisarAlvo();
+}
+
+function analisarAlvo() {
+  if (quadroAlvo) estAlvo = imageStats(convertida(quadroAlvo));
+  recalcular();
+}
+
+function funcaoCompleta(): ColorFn | null {
+  const tec = conversaoTecnica();
+  const intensidade = +$<HTMLInputElement>('intensidade').value / 100;
+  if (externa) return externa.fn;
+  if (!estRef || !estAlvo) return tec;
+  const look = createTransfer(estRef, estAlvo, { contraste: +$<HTMLInputElement>('contraste').value / 100 });
+  return (r, g, b) => {
+    const base = tec(r, g, b), l = look(...base);
+    return [0, 1, 2].map((c) => base[c] + (l[c] - base[c]) * intensidade) as Rgb;
+  };
+}
+
+function lookNoDisplay(): ColorFn | null {
+  if (!estRef || !estAlvo) return null;
+  const look = createTransfer(estRef, estAlvo, { contraste: +$<HTMLInputElement>('contraste').value / 100 });
+  const k = +$<HTMLInputElement>('intensidade').value / 100;
+  return (r, g, b) => { const l = look(r, g, b); return [r + (l[0] - r) * k, g + (l[1] - g) * k, b + (l[2] - b) * k]; };
+}
+
+let agendado = 0;
+function recalcular() {
+  cancelAnimationFrame(agendado);
+  agendado = requestAnimationFrame(() => {
+    const fn = funcaoCompleta();
+    lut = fn ? generateLut(fn, +$<HTMLSelectElement>('tamanho').value, 1) : null;
+    if (lut) enviarLut(lut);
+    const look = lookNoDisplay();
+    cdlAtual = look && !externa ? fitCdl(look) : null;
+    $('cdlInfo').textContent = cdlAtual ? t('cdlErro', { e: (cdlAtual.erroMedio * 255).toFixed(1) }) : '';
+    const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa);
+    ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
+    ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
+    ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa;
+    ($('baixarPng') as HTMLButtonElement).disabled = !lut || !midia || ehVideo();
+    $('resumo').textContent = resumo();
+    desenhar();
+  });
+}
+
+function resumo() {
+  const e = ESPACOS[entrada()], s = ESPACOS[saida()];
+  return externa ? t('lutExterna', { n: externa.nome }) : `${e.nome} → ${s.nome}${estRef ? ` · ${t('visualDe', { n: nomeRef })}` : ''}`;
+}
+
+function desenharPaleta() {
+  if (!estRef) return;
+  $('paleta').innerHTML = estRef.faixas.map((fx, i) => {
+    const [r, g, b] = labToRgb([22, 55, 82][i], fx.a * 1.6, fx.b * 1.6);
+    return `<i style="background:rgb(${r * 255},${g * 255},${b * 255})"></i>`;
+  }).join('');
+}
+
+function preencherEspacos() {
+  const grupos: Record<string, string> = { camera: t('grupoCamera'), aces: 'ACES', tela: t('grupoTela') };
+  const opcoes = (filtro: (tipo: string) => boolean) => Object.entries(grupos).filter(([g]) => filtro(g))
+    .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`).join('');
+  for (const [id, filtro, padrao] of [['entrada', () => true, 'srgb'], ['saida', (g: string) => g === 'tela', 'srgb']] as const) {
+    const sel = $<HTMLSelectElement>(id), atual = sel.value || padrao;
+    sel.innerHTML = opcoes(filtro);
+    sel.value = atual;
+  }
+  $('resumo').textContent = resumo();
+  listarReferencias(obterProjeto());
+}
+
+function listarReferencias(p: Projeto) {
+  const itens = [
+    ...p.referencias.map((r) => ({ id: r.id, nome: r.nome, imagem: r.imagem, origem: r.origem })),
+    ...p.planos.filter((x) => x.quadro).map((x) => ({ id: x.id, nome: x.nome, imagem: x.quadro!, origem: 'previs' })),
+  ];
+  $('projRefs').innerHTML = itens.length
+    ? itens.map((r) => `<button class="mini-ref" data-id="${r.id}" title="${r.nome} · ${t('origem-' + r.origem)}" style="background-image:url('${r.imagem}')"><span>${r.nome}</span></button>`).join('')
+    : `<p class="dica">${t('semRefs')}</p>`;
+  $('projRefs').querySelectorAll<HTMLButtonElement>('.mini-ref').forEach((b) => b.addEventListener('click', () => {
+    const r = itens.find((x) => x.id === b.dataset.id)!;
+    definirRef(r.imagem, r.nome);
+  }));
+  const sel = $<HTMLSelectElement>('plano');
+  const atual = sel.value;
+  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${x.id}">${x.nome}</option>`).join('');
+  sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
+}
+
+function zona(idZona: string, idArquivo: string, aoEscolher: (f: File) => void) {
+  $<HTMLInputElement>(idArquivo).addEventListener('change', (e) => {
+    const alvo = e.target as HTMLInputElement, f = alvo.files?.[0];
+    if (f) aoEscolher(f);
+    alvo.value = '';
+  });
+  const z = $(idZona);
+  z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('sobre'); });
+  z.addEventListener('dragleave', () => z.classList.remove('sobre'));
+  z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('sobre'); const f = e.dataTransfer?.files[0]; if (f) aoEscolher(f); });
+}
+
+zona('zRef', 'fRef', (f) => { if (f.type.startsWith('image/')) definirRef(URL.createObjectURL(f), f.name); });
+zona('zAlvo', 'fAlvo', (f) => definirAlvo(URL.createObjectURL(f), f.type.startsWith('video/')));
+$('exemplo').addEventListener('click', async () => {
+  $<HTMLSelectElement>('entrada').value = 'srgb';
+  await definirRef('exemplos/referencia.jpg', 'teal_orange');
+  await definirAlvo('exemplos/original.jpg', false);
+});
+$('exemploLog').addEventListener('click', async () => {
+  $<HTMLSelectElement>('entrada').value = 'arri-logc4-awg4';
+  $<HTMLSelectElement>('saida').value = 'rec709-g24';
+  await definirRef('exemplos/referencia.jpg', 'teal_orange');
+  await definirAlvo('exemplos/original-logc4.jpg', false);
+});
+
+[['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));
+$('tamanho').addEventListener('change', recalcular);
+['entrada', 'saida'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
+
+const nomeBase = () => `${nomeRef}_${entrada()}_para_${saida()}`;
+$('baixarCube').addEventListener('click', () => lut && baixar(new Blob([toCube(lut, `${resumo()}`)], { type: 'text/plain' }), `${nomeBase()}.cube`));
+$('baixar3dl').addEventListener('click', () => lut && baixar(new Blob([to3dl(lut)], { type: 'text/plain' }), `${nomeBase()}.3dl`));
+$('baixarCdl').addEventListener('click', () => cdlAtual && baixar(new Blob([toCc(cdlAtual.cdl, nomeRef, `${t('visualDe', { n: nomeRef })} (Projeto Lumière)`)], { type: 'application/xml' }), `${nomeRef}.cc`));
+$('baixarPng').addEventListener('click', () => {
+  const c = cortina; cortina = 0; desenhar();
+  baixar(tela.toDataURL('image/png'), 'imagem_gradada.png');
+  cortina = c; desenhar();
+});
+$('abrirLut').addEventListener('click', () => $('fLut').click());
+$('fLut').addEventListener('change', async (e) => {
+  const alvo = e.target as HTMLInputElement, f = alvo.files?.[0];
+  alvo.value = '';
+  if (!f) return;
+  try {
+    const texto = await f.text(), ext = f.name.toLowerCase().split('.').pop();
+    if (ext === 'cc' || ext === 'cdl' || ext === 'ccc') {
+      const { cdl } = parseCdl(texto)[0];
+      const tec = conversaoTecnica(), fn = cdlToFunction(cdl);
+      externa = { nome: f.name, fn: (r, g, b) => fn(...tec(r, g, b)).map(lim) as Rgb };
+    } else {
+      const l = ext === '3dl' ? parse3dl(texto) : parseCube(texto);
+      externa = { nome: f.name, fn: (r, g, b) => applyLut(l, r, g, b, 'tetraedrica') };
+    }
+    avisar(t('lutExterna', { n: f.name }));
+  } catch (err) { avisar((err as Error).message, 6000); }
+  recalcular();
+});
+
+$('salvarLook').addEventListener('click', () => {
+  if (!estRef) return;
+  const plano = $<HTMLSelectElement>('plano').value || undefined;
+  let p = obterProjeto();
+  const refId = novoId('ref');
+  p = addToProject(p, 'referencias', { id: refId, plano, nome: nomeRef, imagem: refDataUrl, origem: 'lut' });
+  p = addToProject(p, 'looks', {
+    id: novoId('look'), plano, nome: t('visualDe', { n: nomeRef }), espacoEntrada: entrada(), espacoSaida: saida(),
+    cdl: cdlAtual?.cdl, referencia: refId, intensidade: +$<HTMLInputElement>('intensidade').value / 100,
+  });
+  atualizarProjeto(p);
+  avisar(t('lookSalvo'));
+});
+
+aoMudarProjeto(listarReferencias);
+preencherEspacos();
+
+let arrastando = false;
+const mover = (e: PointerEvent) => { const r = $('visor').getBoundingClientRect(); cortina = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); if (!ehVideo()) desenhar(); };
+$('visor').addEventListener('pointerdown', (e) => { if (!midia) return; arrastando = true; $('visor').setPointerCapture(e.pointerId); mover(e); });
+$('visor').addEventListener('pointermove', (e) => { if (arrastando) mover(e); });
+$('visor').addEventListener('pointerup', () => { arrastando = false; });
+document.documentElement.dataset.pronto = idiomaAtual();

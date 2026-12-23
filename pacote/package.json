@@ -1,22 +1,62 @@
 {
   "name": "cor-cinema",
-  "version": "1.0.0",
-  "description": "Color science for film tools: sRGB ↔ CIELAB, color transfer between images and 3D LUTs in .cube format (read, write, apply).",
-  "keywords": ["color", "lut", "cube", "3d-lut", "color-grading", "cielab", "film"],
+  "version": "2.0.0",
+  "description": "Color science for film tools: camera log curves (ARRI LogC3/LogC4, Sony S-Log3, V-Log, RED Log3G10), ACES, 3D LUTs (.cube, .3dl, tetrahedral), ASC CDL, ΔE2000, shot detection and palettes. Validated against OpenColorIO.",
+  "keywords": [
+    "color",
+    "color-science",
+    "lut",
+    "cube",
+    "3dl",
+    "asc-cdl",
+    "aces",
+    "logc",
+    "slog3",
+    "opencolorio",
+    "color-grading",
+    "cielab",
+    "film",
+    "vfx"
+  ],
   "license": "MIT",
   "author": "Ana Clara Alcântara (https://anac-borba.github.io)",
-  "repository": { "type": "git", "url": "git+https://github.com/anac-borba/Gerador-de-LUT.git", "directory": "pacote" },
-  "homepage": "https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote#readme",
-  "main": "index.js",
-  "types": "index.d.ts",
-  "exports": {
-    ".": { "types": "./index.d.ts", "import": "./index.mjs", "require": "./index.js" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anac-borba/Gerador-de-LUT.git",
+    "directory": "pacote"
   },
-  "files": ["index.js", "index.mjs", "index.d.ts", "lut.js", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "homepage": "https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote#readme",
+  "main": "dist/index.cjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "prepare-files": "cp ../lut.js lut.js && cp ../LICENSE LICENSE",
-    "prepack": "npm run prepare-files",
-    "test": "npm run prepare-files && node --test test.mjs"
-  }
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2020 --outfile=dist/index.mjs && esbuild src/index.ts --bundle --format=cjs --target=es2020 --outfile=dist/index.cjs && esbuild src/index.ts --bundle --format=esm --target=es2020 --minify --outfile=dist/cor-cinema.min.mjs && tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "referencia": "python3 validacao/gerar_referencia.py validacao/referencia-ocio.json",
+    "prepack": "npm run build && cp ../LICENSE LICENSE"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "type": "module",
+  "module": "dist/index.mjs",
+  "sideEffects": false
 }

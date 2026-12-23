@@ -2,6 +2,15 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.0.0 — 2026-12-23
+
+- Entrada em log de câmera (ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10) e ACES, com saída para Rec.709, sRGB, Display P3 e Rec.2020, validada contra o OpenColorIO.
+- Exporta .cube, .3dl e CDL (.cc); abre LUTs .cube e .3dl e CDLs.
+- Prévia com LUT em ponto flutuante e interpolação tetraédrica no modo sem GPU.
+- Faz parte do Projeto Lumière: usa referências salvas pelas outras ferramentas e salva o visual no arquivo .lumiere.
+- Interface em português e inglês, modo claro e escuro, funciona offline.
+- Código em TypeScript; teste de ponta a ponta no navegador.
+
 ## 1.0.0 — 22/12/2026
 
 Primeira versão estável.

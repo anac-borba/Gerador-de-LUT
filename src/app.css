@@ -38,3 +38,11 @@ aside h2:first-child{margin-top:0}
 .dica.aviso{color:var(--c3);border-left:2px solid var(--c3);padding-left:8px}
 
 #visor #efeitos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+.visualizar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--suave)}
+#legendaExposicao{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px}
+#legendaExposicao span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+#visor.tremor canvas{animation:tremor .25s steps(3) infinite}
+@keyframes tremor{0%{transform:translate(0,0)}33%{transform:translate(.4px,-.6px)}66%{transform:translate(-.3px,.5px)}100%{transform:translate(.2px,.2px)}}
+@media (prefers-reduced-motion:reduce){#visor.tremor canvas{animation:none}}
+#legendaExposicao[hidden]{display:none}

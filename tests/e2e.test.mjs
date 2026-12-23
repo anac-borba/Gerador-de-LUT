@@ -40,6 +40,14 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     const cinza = await p.evaluate(() => { const c = document.querySelector('#tela'), g = c.getContext('webgl2'), px = new Uint8Array(4); g.readPixels(Math.floor(c.width * 0.8), Math.floor(c.height / 2), 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return Math.max(px[0], px[1], px[2]) - Math.min(px[0], px[1], px[2]); });
     assert.ok(cinza <= 2, `pixel com cor: ${cinza}`);
     await p.selectOption('#pbModo', '');
+    await p.selectOption('#pelicula', 'negativo500t');
+    await p.waitForFunction(() => document.querySelector('#resumo').textContent.includes('500T'));
+    await p.selectOption('#visualizar', 'falsaCor');
+    assert.equal(await p.isVisible('#legendaExposicao'), true);
+    const cores = await p.evaluate(() => { const c = document.querySelector('#efeitos'), d = c.getContext('2d').getImageData(Math.floor(c.width * 0.55), 0, Math.floor(c.width * 0.4), c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 400) if (!(d[i] === d[i + 1] && d[i + 1] === d[i + 2])) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size; });
+    assert.ok(cores >= 2, `falsa cor com ${cores} faixas`);
+    await p.selectOption('#visualizar', '');
+    await p.selectOption('#pelicula', '');
     const download = p.waitForEvent('download');
     await p.click('#baixarCube');
     const cube = await (await download).createReadStream();

@@ -1,5 +1,5 @@
 import {
-  ESPACOS, criarConversao, blackAndWhite, PRESETS_PB, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, criarConversao, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
@@ -193,26 +193,60 @@ function aplicarPreset() {
   recalcular();
 }
 
+function opcoesPelicula() {
+  const id = $<HTMLSelectElement>('pelicula').value;
+  if (!id) return null;
+  return { p: PELICULAS[id], intensidade: +$<HTMLInputElement>('peInt').value / 100, halacao: +$<HTMLInputElement>('peHal').value / 100, grao: +$<HTMLInputElement>('peGrao').value / 100 };
+}
+
+function aplicarPelicula() {
+  const pe = opcoesPelicula();
+  $('peAjustes').hidden = !pe;
+  if (pe) {
+    $<HTMLInputElement>('peHal').value = String(Math.round(pe.p.halacao * 100)); $('oPeHal').textContent = $<HTMLInputElement>('peHal').value;
+    $<HTMLInputElement>('peGrao').value = String(Math.round(pe.p.grao * 100)); $('oPeGrao').textContent = $<HTMLInputElement>('peGrao').value;
+  }
+  $('visor').classList.toggle('tremor', !!pe && $<HTMLInputElement>('peTremor').checked);
+  recalcular();
+}
+
 function comPb(fn: ColorFn): ColorFn {
-  const op = opcoesPb();
-  if (!op) return fn;
-  const pb = blackAndWhite(op);
-  return (r, g, b) => pb(...fn(r, g, b));
+  const pe = opcoesPelicula(), op = opcoesPb();
+  let f = fn;
+  if (pe) { const look = filmLook(pe.p, pe.intensidade), base = f; f = (r, g, b) => look(...base(r, g, b)); }
+  if (op) { const pb = blackAndWhite(op), base = f; f = (r, g, b) => pb(...base(r, g, b)); }
+  return f;
+}
+
+function opcoesEfeitos() {
+  const pb = opcoesPb(), pe = opcoesPelicula();
+  if (!pb && !pe) return null;
+  return { halacao: Math.max(pb?.halacao ?? 0, pe?.halacao ?? 0), grao: Math.max(pb?.grao ?? 0, pe?.grao ?? 0), brilho: pb?.brilho ?? 0, vermelho: !pb };
 }
 
 function pintarEfeitos(g: CanvasRenderingContext2D, fonte: CanvasImageSource, w: number, h: number, x0: number) {
-  const op = opcoesPb();
+  const op = opcoesEfeitos();
   if (!op) return;
   g.save();
   g.beginPath(); g.rect(x0, 0, w - x0, h); g.clip();
   const brilho = Math.min(1, op.halacao + op.brilho);
   if (brilho > 0) {
     const raio = Math.max(2, Math.round(Math.max(w, h) * (0.008 + 0.025 * brilho)));
-    g.globalCompositeOperation = 'screen';
-    g.globalAlpha = 0.25 + 0.55 * brilho;
-    g.filter = `blur(${raio}px) brightness(${0.55 + op.brilho * 0.5}) contrast(${2.2 - op.brilho})`;
-    g.drawImage(fonte, 0, 0, w, h);
-    g.filter = 'none';
+    const filtro = `blur(${raio}px) brightness(${0.55 + op.brilho * 0.5}) contrast(${2.2 - op.brilho})`;
+    if (op.vermelho) {
+      const aux = document.createElement('canvas'); aux.width = w; aux.height = h;
+      const ag = aux.getContext('2d')!;
+      ag.filter = `blur(${raio}px) brightness(0.42) contrast(3.4)`; ag.drawImage(fonte, 0, 0, w, h); ag.filter = 'none';
+      ag.globalCompositeOperation = 'multiply'; ag.fillStyle = '#ff4a2a'; ag.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.15 + 0.5 * brilho;
+      g.drawImage(aux, 0, 0);
+    } else {
+      g.globalCompositeOperation = 'screen';
+      g.globalAlpha = 0.25 + 0.55 * brilho;
+      g.filter = filtro;
+      g.drawImage(fonte, 0, 0, w, h);
+      g.filter = 'none';
+    }
   }
   if (op.grao > 0) {
     if (!ruido) {
@@ -231,14 +265,42 @@ function pintarEfeitos(g: CanvasRenderingContext2D, fonte: CanvasImageSource, w:
   g.restore();
 }
 
+let versaoVisual = 0, cacheVisual: { chave: string; canvas: HTMLCanvasElement } | null = null;
+
+function imagemDeExposicao(modo: string): HTMLCanvasElement {
+  const chave = `${modo}-${versaoVisual}-${tela.width}x${tela.height}-${$<HTMLSelectElement>('pbModo').value}-${$<HTMLSelectElement>('pelicula').value}`;
+  if (cacheVisual?.chave === chave) return cacheVisual.canvas;
+  const c = document.createElement('canvas'); c.width = tela.width; c.height = tela.height;
+  const g = c.getContext('2d')!;
+  g.drawImage(tela, 0, 0);
+  pintarEfeitos(g, tela, c.width, c.height, 0);
+  const img = g.getImageData(0, 0, c.width, c.height), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = luma(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+    if (modo === 'zonas') { const v = (zone(y) / 10) * 255; d[i] = d[i + 1] = d[i + 2] = v; continue; }
+    const f = falseColor(y);
+    if (f.cor[0] + f.cor[1] + f.cor[2] === 0) { const v = y * 255 * 0.9; d[i] = d[i + 1] = d[i + 2] = v; } else { d[i] = f.cor[0]; d[i + 1] = f.cor[1]; d[i + 2] = f.cor[2]; }
+  }
+  g.putImageData(img, 0, 0);
+  cacheVisual = { chave, canvas: c };
+  return c;
+}
+
 function atualizarEfeitos() {
-  const op = opcoesPb();
-  efeitos.hidden = !op || tela.hidden;
+  const op = opcoesEfeitos(), modo = $<HTMLSelectElement>('visualizar').value;
+  $('legendaExposicao').hidden = !modo;
+  efeitos.hidden = (!op && !modo) || tela.hidden;
   if (efeitos.hidden) return;
   if (efeitos.width !== tela.width || efeitos.height !== tela.height) { efeitos.width = tela.width; efeitos.height = tela.height; }
   const g = efeitos.getContext('2d')!;
   g.clearRect(0, 0, efeitos.width, efeitos.height);
-  pintarEfeitos(g, tela, tela.width, tela.height, Math.round(tela.width * cortina));
+  const x0 = Math.round(tela.width * cortina);
+  if (modo) {
+    g.save(); g.beginPath(); g.rect(x0, 0, tela.width - x0, tela.height); g.clip();
+    g.drawImage(imagemDeExposicao(modo), 0, 0); g.restore();
+    return;
+  }
+  pintarEfeitos(g, tela, tela.width, tela.height, x0);
 }
 
 function funcaoCompleta(): ColorFn | null {
@@ -267,6 +329,7 @@ function lookNoDisplay(): ColorFn | null {
 
 let agendado = 0;
 function recalcular() {
+  versaoVisual++;
   cancelAnimationFrame(agendado);
   agendado = requestAnimationFrame(() => {
     const fn = funcaoCompleta();
@@ -277,7 +340,7 @@ function recalcular() {
     const erroCdl = cdlAtual ? cdlAtual.erroMedio * 255 : 0;
     $('cdlInfo').textContent = cdlAtual ? t(erroCdl > 10 ? 'cdlAviso' : 'cdlErro', { e: erroCdl.toFixed(1) }) : '';
     $('cdlInfo').classList.toggle('aviso', erroCdl > 10);
-    const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa || !!opcoesPb());
+    const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa || !!opcoesPb() || !!opcoesPelicula());
     ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
     ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa;
@@ -289,7 +352,8 @@ function recalcular() {
 
 function resumo() {
   const e = ESPACOS[entrada()], s = ESPACOS[saida()];
-  const pb = $<HTMLSelectElement>('pbModo').value ? ` · ${t('pb').toLowerCase()}` : '';
+  const pe = opcoesPelicula();
+  const pb = ($<HTMLSelectElement>('pbModo').value ? ` · ${t('pb').toLowerCase()}` : '') + (pe ? ` · ${t('pe-' + $<HTMLSelectElement>('pelicula').value)}` : '');
   return externa ? t('lutExterna', { n: externa.nome }) : `${e.nome} → ${s.nome}${estRef ? ` · ${t('visualDe', { n: nomeRef })}` : ''}${pb}`;
 }
 
@@ -359,6 +423,10 @@ $('exemploLog').addEventListener('click', async () => {
 });
 
 $('pbModo').addEventListener('change', aplicarPreset);
+$('pelicula').addEventListener('change', aplicarPelicula);
+$('peTremor').addEventListener('change', aplicarPelicula);
+[['peInt', 'oPeInt'], ['peHal', 'oPeHal'], ['peGrao', 'oPeGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
+$('visualizar').addEventListener('change', () => desenhar());
 $('pbFiltro').addEventListener('change', () => recalcular());
 [['pbExp', 'oExp'], ['pbCon', 'oPbCon'], ['pbHal', 'oHal'], ['pbGrao', 'oGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
 [['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));

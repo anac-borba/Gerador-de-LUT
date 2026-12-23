@@ -11,6 +11,12 @@ Ferramenta de correção de cor que copia o visual de uma imagem de referência 
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Novo na versão 2.3
+
+- Composição (`composicao.html`): rastreamento de um ponto quadro a quadro por correlação cruzada normalizada, troca do fundo verde com controle de borda e de derramamento, fundo que acompanha o rastro e exportação do vídeo em .webm e do rastro em .csv.
+- Emulação de película em cor: cinco perfis inspirados em tipos de filme (negativo 500T e 50D, uma película suave e fria, reversível e cópia de cinema), com halação avermelhada, grão e tremor do quadro.
+- Falsa cor e zonas de Ansel Adams na prévia, para ver como a imagem está exposta.
+
 ## Novo na versão 2.2
 
 - Laboratório de preto e branco. O filtro na lente (amarelo, laranja, vermelho, verde ou azul) muda como cada cor vira cinza, como acontece com a película pancromática. Há quatro pontos de partida: clássico, duro, suave e um visual de sonho com o branco estourado.

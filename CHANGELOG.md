@@ -2,6 +2,12 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.3.0 — 2026-12-23
+
+- Composição: rastreamento de ponto e fundo verde.
+- Emulação de película em cor, falsa cor e zonas.
+- cor-cinema 2.3.0.
+
 ## 2.2.0 — 2026-12-23
 
 - Laboratório de preto e branco com filtros de lente, curva de contraste, brilho nas altas luzes e grão.

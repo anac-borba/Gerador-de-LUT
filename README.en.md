@@ -11,6 +11,12 @@ A color grading tool that copies the look of a reference image and generates a *
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
 
+## New in 2.3
+
+- Compositing (`composicao.html`): point tracking frame by frame with normalized cross-correlation, green screen replacement with edge and despill controls, a background that follows the track, and export of the video as .webm and the track as .csv.
+- Color film emulation: five profiles inspired by kinds of film (500T and 50D negative, a soft cool stock, reversal and cinema print), with reddish halation, grain and gate weave.
+- False color and Ansel Adams zones in the preview, to see how the image is exposed.
+
 ## New in 2.2
 
 - Black and white lab. The lens filter (yellow, orange, red, green or blue) changes how each color turns grey, as with panchromatic film. There are four starting points: classic, hard, soft and a dream look with blown-out whites.

@@ -50,7 +50,7 @@ npm test                                                # unit tests, type check
 
 ## npm library
 
-The color engine (sRGB ↔ Lab, color transfer, and reading, writing and applying `.cube` files) is also packaged in [`pacote/`](pacote) as **cor-cinema**, with TypeScript types, for other tools to use.
+The color engine lives in [`pacote/`](pacote) as **cor-cinema** 2.0: camera log curves, ACES, `.cube` and `.3dl` LUTs, ASC CDL, ΔE2000, shot detection and palettes, validated against OpenColorIO. All four tools of the Lumière project use the same library.
 
 ## License
 

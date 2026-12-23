@@ -17,6 +17,12 @@ A color grading tool that copies the look of a reference image and generates a *
 
 ## How it works
 
+```mermaid
+flowchart LR
+  ref["Reference"] & mat["Your footage"] --> lab["sRGB to Lab"] --> l["Contrast<br/>L histogram"] --> cor["Color by range<br/>shadows, mids, highlights"] --> lut["N×N×N grid"] --> cube[".cube for Resolve<br/>and Premiere"]
+  lut --> gl["Real-time preview<br/>3D texture in WebGL2"]
+```
+
 The math is in [`lut.js`](lut.js), with no libraries:
 
 1. **Lab space.** The colors of both images are converted from sRGB to Lab, which separates lightness (L) from color (a, b).

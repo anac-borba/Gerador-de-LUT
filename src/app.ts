@@ -117,8 +117,9 @@ function conversaoOcio(de: string, para: string) {
   const ponte = configOcio.papeis.aces_interchange ?? 'ACES2065-1';
   const lado = (id: string, ida: boolean) => ocio(id) ? id.slice(5) : null;
   const a = lado(de, true), b = lado(para, false);
-  const pA = a ? createProcessor(configOcio, a, b ?? ponte) : null;
-  const pB = b ? createProcessor(configOcio, a ?? ponte, b) : null;
+  const vista = $<HTMLSelectElement>('vistaOcio').value || undefined;
+  const pA = a ? createProcessor(configOcio, a, b ?? ponte, {}, vista) : null;
+  const pB = b ? createProcessor(configOcio, a ?? ponte, b, {}, vista) : null;
   if (a && b) return pA!;
   if (a) { const f = criarConversao('aces2065-1', para); return (v: Rgb) => f(pA!(v)); }
   const f = criarConversao(de, 'aces2065-1'); return (v: Rgb) => pB!(f(v));
@@ -141,6 +142,11 @@ function preencherOcio() {
     g.innerHTML = nomes.map((n) => `<option value="ocio:${esc(n)}">${esc(n)}</option>`).join('');
     $(id).appendChild(g);
   }
+  const vistas = configOcio.transformacoesDeVista.map((v) => v.nome);
+  const sel = $<HTMLSelectElement>('vistaOcio');
+  sel.innerHTML = vistas.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  sel.value = vistas.find((n) => n.startsWith('ACES 2.0 - SDR')) ?? configOcio.vistaPadrao ?? vistas[0] ?? '';
+  sel.hidden = !vistas.length;
   $('ocioInfo').textContent = t('ocioInfo', { n: configOcio.espacos.length, s: nomes.length, c: configOcio.nome ?? '' });
 }
 
@@ -494,7 +500,7 @@ $('pbFiltro').addEventListener('change', () => recalcular());
 [['pbExp', 'oExp'], ['pbCon', 'oPbCon'], ['pbHal', 'oHal'], ['pbGrao', 'oGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
 [['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));
 $('tamanho').addEventListener('change', recalcular);
-['entrada', 'saida', 'altas'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
+['entrada', 'saida', 'altas', 'vistaOcio'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
 
 const nomeBase = () => `${nomeRef}_${entrada()}_para_${saida()}`;
 $('baixarCube').addEventListener('click', () => lut && baixar(new Blob([toCube(lut, `${resumo()}`)], { type: 'text/plain' }), `${nomeBase()}.cube`));

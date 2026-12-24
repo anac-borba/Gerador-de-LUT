@@ -1,0 +1,126 @@
+ocio_profile_version: 2
+
+environment:
+  EXTRAS: ./extras
+  PLANO: cena01
+search_path:
+  - luts
+  - ${EXTRAS}
+strictparsing: true
+luma: [0.2126, 0.7152, 0.0722]
+name: config-com-luts
+
+roles:
+  scene_linear: referencia
+
+file_rules:
+  - !<Rule> {name: Default, colorspace: default}
+
+displays:
+  {}
+
+active_displays: []
+active_views: []
+
+colorspaces:
+  - !<ColorSpace>
+    name: referencia
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+
+  - !<ColorSpace>
+    name: curva 1D
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: curva.cube, interpolation: linear}
+
+  - !<ColorSpace>
+    name: curva dificil
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: dificil.cube}
+
+  - !<ColorSpace>
+    name: curva invertida
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: dificil.cube, interpolation: linear, direction: inverse}
+
+  - !<ColorSpace>
+    name: visual linear
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: visual.cube, interpolation: linear}
+
+  - !<ColorSpace>
+    name: visual tetraedrica
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: visual.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: visual best
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: visual.cube, interpolation: best}
+
+  - !<ColorSpace>
+    name: resolve com shaper
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: resolve.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: variavel de contexto
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: planos/$PLANO.cube}
+
+  - !<ColorSpace>
+    name: fora do search_path
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: ../extras/planos/%PLANO%.cube, interpolation: tetrahedral}
+
+  - !<ColorSpace>
+    name: grupo
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<GroupTransform>
+      children:
+        - !<FileTransform> {src: curva.cube, interpolation: linear, direction: inverse}
+        - !<MatrixTransform> {matrix: [0.8, 0.1, 0.1, 0, 0, 1, 0, 0, 0.2, 0, 0.8, 0, 0, 0, 0, 1]}
+        - !<FileTransform> {src: visual.cube, interpolation: tetrahedral}

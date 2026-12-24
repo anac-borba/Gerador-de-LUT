@@ -1,6 +1,7 @@
 import { parseDocument, isMap, isSeq, isScalar, type Node } from 'yaml';
 import { CURVAS, GAMUTS, criarConversao, inverter, matrizRgbParaXYZ, matrizAdaptacao, multiplicar, aplicarMatriz, type Rgb, type Matriz } from './espacos.js';
 import { applyCdl } from './cdl.js';
+import { parseCubeFile, applyCubeFile, invertCube1d, type ArquivoCube } from './cube.js';
 import { aces2Renderizacao, type Primarias } from './aces2.js';
 
 export type Fn = (rgb: Rgb) => Rgb;
@@ -24,10 +25,23 @@ export interface ConfigOcio {
   papeis: Record<string, string>;
   transformacoesDeVista: { nome: string; daCena?: Transformacao; paraCena?: Transformacao; daTela?: Transformacao; paraTela?: Transformacao }[];
   vistaPadrao?: string;
+  /** Pastas de `search_path`, relativas à pasta do `.ocio`. */
+  caminhos: string[];
+  /** Valores padrão das variáveis de contexto (`environment`). */
+  variaveis: Record<string, string>;
+  /** Conteúdo dos arquivos da pasta, pelo caminho relativo ao `.ocio`. */
+  arquivos: Record<string, string>;
 }
 
 export class NaoSuportado extends Error {
   constructor(public motivo: string) { super(`Transformação não suportada: ${motivo}`); }
+}
+
+export class ArquivoAusente extends NaoSuportado {
+  constructor(public arquivo: string) {
+    super(`FileTransform "${arquivo}"`);
+    this.message = `O arquivo "${arquivo}", citado na configuração, não foi encontrado.`;
+  }
 }
 
 function valor(n: Node | null | undefined): unknown {
@@ -54,7 +68,8 @@ function transformacao(n: Node): Transformacao {
   return o;
 }
 
-export function parseOcioConfig(texto: string): ConfigOcio {
+/** `arquivos` traz o conteúdo dos arquivos citados por `FileTransform`, com o caminho relativo à pasta do `.ocio` como chave (`luts/look.cube`). */
+export function parseOcioConfig(texto: string, arquivos: Record<string, string> = {}): ConfigOcio {
   const doc = parseDocument(texto, { customTags: [] as never[], logLevel: 'silent' });
   const raiz = doc.contents;
   if (!isMap(raiz)) throw new Error('Configuração .ocio inválida.');
@@ -71,6 +86,7 @@ export function parseOcioConfig(texto: string): ConfigOcio {
       };
     }) : [];
   const vistas = campo('view_transforms');
+  const busca = valor(campo('search_path'));
   return {
     nome: valor(campo('name')) as string | undefined,
     espacos: [...lerEspacos(campo('colorspaces'), 'scene'), ...lerEspacos(campo('display_colorspaces'), 'display')],
@@ -80,6 +96,9 @@ export function parseOcioConfig(texto: string): ConfigOcio {
       return { nome: String(t.name), daCena: t.from_scene_reference as Transformacao, paraCena: t.to_scene_reference as Transformacao, daTela: t.from_display_reference as Transformacao, paraTela: t.to_display_reference as Transformacao };
     }) : [],
     vistaPadrao: valor(campo('default_view_transform')) as string | undefined,
+    caminhos: Array.isArray(busca) && busca.length ? busca.map(String) : String(busca ?? '').split(':'),
+    variaveis: Object.fromEntries(Object.entries((valor(campo('environment')) as Record<string, unknown> | undefined) ?? {}).map(([k, v]) => [k, String(v ?? '')])),
+    arquivos,
   };
 }
 
@@ -330,6 +349,82 @@ function faixa(t: Transformacao): [Fn, Fn] {
   return [porCanal(f), porCanal(g)];
 }
 
+function normalizarCaminho(caminho: string): string {
+  const partes: string[] = [], barras = caminho.replace(/\\/g, '/');
+  for (const p of barras.split('/')) {
+    if (!p || p === '.') continue;
+    if (p === '..' && partes.length && partes[partes.length - 1] !== '..') partes.pop();
+    else partes.push(p);
+  }
+  return (barras.startsWith('/') ? '/' : '') + partes.join('/');
+}
+
+function expandirVariaveis(texto: string, variaveis: Record<string, string>): string {
+  const nomes = Object.keys(variaveis).sort((a, b) => b.length - a.length);
+  for (let i = 0; i < 32; i++) {
+    const antes = texto;
+    for (const n of nomes) for (const forma of [`\${${n}}`, `$${n}`, `%${n}%`]) texto = texto.split(forma).join(variaveis[n]);
+    if (texto === antes) break;
+  }
+  return texto;
+}
+
+const absoluto = (caminho: string) => /^([/\\]|[a-z]:)/i.test(caminho);
+
+const indices = new WeakMap<Record<string, string>, { chaves: Map<string, string>; cubos: Map<string, ArquivoCube> }>();
+
+function indice(arquivos: Record<string, string>) {
+  let i = indices.get(arquivos);
+  if (!i) indices.set(arquivos, i = { chaves: new Map(Object.keys(arquivos).map((k) => [normalizarCaminho(k), k])), cubos: new Map() });
+  return i;
+}
+
+function localizar(config: ConfigOcio, src: string): string | undefined {
+  const { chaves } = indice(config.arquivos), nome = expandirVariaveis(src, config.variaveis);
+  if (absoluto(nome)) return chaves.get(normalizarCaminho(nome));
+  for (const pasta of config.caminhos) {
+    const chave = chaves.get(normalizarCaminho(`${expandirVariaveis(pasta, config.variaveis).trim() || '.'}/${nome}`));
+    if (chave !== undefined) return chave;
+  }
+  return undefined;
+}
+
+const ehCube = (config: ConfigOcio, src: string) => /\.cube$/i.test(expandirVariaveis(src, config.variaveis));
+
+function arquivo(t: Transformacao, config: ConfigOcio | undefined): [Fn, Fn] {
+  const src = String(t.src ?? '');
+  if (!config) throw new NaoSuportado('FileTransform sem configuração');
+  if (!ehCube(config, src)) throw new NaoSuportado(`FileTransform "${src}" (só .cube)`);
+  const chave = localizar(config, src);
+  if (chave === undefined) throw new ArquivoAusente(src);
+  const { cubos } = indice(config.arquivos);
+  let cube = cubos.get(chave);
+  if (!cube) {
+    try { cube = parseCubeFile(config.arquivos[chave]); } catch (e) { throw new Error(`${chave}: ${(e as Error).message}`); }
+    cubos.set(chave, cube);
+  }
+  const lido = cube, modo = /^(tetrahedral|best)$/i.test(String(t.interpolation)) ? 'tetraedrica' : 'trilinear';
+  return [
+    (v) => applyCubeFile(lido, v, modo),
+    lido.tres || !lido.um ? () => { throw new NaoSuportado(`FileTransform invertida com LUT 3D ("${src}")`); } : invertCube1d(lido.um),
+  ];
+}
+
+/** Arquivos `.cube` citados na configuração. `chave` é a entrada de `arquivos` que corresponde a cada um, ou `undefined` se faltar. */
+export function referencedFiles(config: ConfigOcio): { src: string; chave?: string }[] {
+  const srcs = new Set<string>();
+  const visitar = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(visitar);
+    else if (v && typeof v === 'object') {
+      const t = v as Transformacao;
+      if (t.tipo === 'FileTransform') srcs.add(String(t.src ?? ''));
+      else Object.values(t).forEach(visitar);
+    }
+  };
+  visitar(config.espacos); visitar(config.transformacoesDeVista);
+  return [...srcs].filter((s) => ehCube(config, s)).map((src) => ({ src, chave: localizar(config, src) }));
+}
+
 export interface Contexto { config?: ConfigOcio; profundidade?: number }
 
 export function transformToFunction(t: Transformacao | undefined, inversa = false, ctx: Contexto = {}): Fn {
@@ -364,6 +459,7 @@ export function transformToFunction(t: Transformacao | undefined, inversa = fals
         const c = { ...ctx, profundidade: (ctx.profundidade ?? 0) + 1 };
         return [createProcessor(ctx.config, String(t.src), String(t.dst), c), createProcessor(ctx.config, String(t.dst), String(t.src), c)];
       }
+      case 'FileTransform': return arquivo(t, ctx.config);
       case 'AllocationTransform': return [(v) => v, (v) => v];
       default: throw new NaoSuportado(t.tipo);
     }
@@ -409,9 +505,14 @@ export function createProcessor(config: ConfigOcio, de: string, para: string, ct
   return (v) => volta(ponte(ida(v)));
 }
 
-export function supportedColorSpaces(config: ConfigOcio): string[] {
+/** Espaços que convertem da referência e para ela. Com `sentido`, basta converter como `entrada` ou como `saida` (uma LUT 3D, por exemplo, só vale num sentido). */
+export function supportedColorSpaces(config: ConfigOcio, sentido: 'ambos' | 'entrada' | 'saida' = 'ambos'): string[] {
   const ref = config.papeis.scene_linear ?? config.espacos.find((e) => e.referencia === 'scene')?.nome;
   return config.espacos.filter((e) => {
-    try { createProcessor(config, e.nome, ref ?? e.nome)([0.18, 0.18, 0.18]); createProcessor(config, ref ?? e.nome, e.nome)([0.18, 0.18, 0.18]); return true; } catch { return false; }
+    try {
+      if (sentido !== 'saida') createProcessor(config, e.nome, ref ?? e.nome)([0.18, 0.18, 0.18]);
+      if (sentido !== 'entrada') createProcessor(config, ref ?? e.nome, e.nome)([0.18, 0.18, 0.18]);
+      return true;
+    } catch { return false; }
   }).map((e) => e.nome);
 }

@@ -9,6 +9,7 @@ export * from './exposicao.js';
 export * from './pelicula.js';
 export * from './vfx.js';
 export * from './decupagem.js';
+export * from './cube.js';
 export * from './ocio.js';
 export * from './exr.js';
 export * from './intercambio.js';

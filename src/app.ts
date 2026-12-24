@@ -1,5 +1,5 @@
 import {
-  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
@@ -115,6 +115,7 @@ function conversaoOcio(de: string, para: string) {
   const ocio = (id: string) => id.startsWith('ocio:');
   if (!configOcio) throw new Error(t('ocioSemConfig'));
   const ponte = configOcio.papeis.aces_interchange ?? 'ACES2065-1';
+  if (!(ocio(de) && ocio(para)) && !configOcio.espacos.some((e) => [e.nome, ...e.aliases].some((n) => n.toLowerCase() === ponte.toLowerCase()))) throw new Error(t('ocioSemAces'));
   const lado = (id: string, ida: boolean) => ocio(id) ? id.slice(5) : null;
   const a = lado(de, true), b = lado(para, false);
   const vista = $<HTMLSelectElement>('vistaOcio').value || undefined;
@@ -132,27 +133,70 @@ function conversaoTecnica(): ColorFn {
   return (r, g, b) => f([r, g, b]).map(lim) as Rgb;
 }
 
+function erroDaConversao(): string | null {
+  try { conversaoTecnica()(0.18, 0.18, 0.18); return null; }
+  catch (e) { return (e as Error).message; }
+}
+
+function reescolherEspacos(escolhas: { entrada: string; saida: string }) {
+  for (const id of ['entrada', 'saida'] as const) {
+    const sel = $<HTMLSelectElement>(id);
+    sel.value = [...sel.options].some((o) => o.value === escolhas[id]) ? escolhas[id] : 'srgb';
+  }
+}
+
+function usarConfigOcio(config: ConfigOcio) {
+  const antes = { entrada: entrada(), saida: saida() };
+  configOcio = config;
+  preencherOcio();
+  reescolherEspacos(antes);
+  if (Object.values(antes).some((v) => v.startsWith('ocio:'))) analisarAlvo();
+}
+
 function preencherOcio() {
   document.querySelectorAll('optgroup[data-ocio]').forEach((g) => g.remove());
   if (!configOcio) return;
-  const nomes = supportedColorSpaces(configOcio), esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  for (const id of ['entrada', 'saida']) {
+  const listas = { entrada: supportedColorSpaces(configOcio, 'entrada'), saida: supportedColorSpaces(configOcio, 'saida') }, esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  for (const id of ['entrada', 'saida'] as const) {
     const g = document.createElement('optgroup');
     g.dataset.ocio = '1'; g.label = configOcio.nome ?? 'OCIO';
-    g.innerHTML = nomes.map((n) => `<option value="ocio:${esc(n)}">${esc(n)}</option>`).join('');
+    g.innerHTML = listas[id].map((n) => `<option value="ocio:${esc(n)}">${esc(n)}</option>`).join('');
     $(id).appendChild(g);
   }
   const vistas = configOcio.transformacoesDeVista.map((v) => v.nome);
-  const sel = $<HTMLSelectElement>('vistaOcio');
+  const sel = $<HTMLSelectElement>('vistaOcio'), antes = sel.value;
   sel.innerHTML = vistas.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-  sel.value = vistas.find((n) => n.startsWith('ACES 2.0 - SDR')) ?? configOcio.vistaPadrao ?? vistas[0] ?? '';
+  sel.value = vistas.find((n) => n === antes) ?? vistas.find((n) => n.startsWith('ACES 2.0 - SDR')) ?? configOcio.vistaPadrao ?? vistas[0] ?? '';
   sel.hidden = !vistas.length;
-  $('ocioInfo').textContent = t('ocioInfo', { n: configOcio.espacos.length, s: nomes.length, c: configOcio.nome ?? '' });
+  const faltam = referencedFiles(configOcio).filter((r) => r.chave === undefined).map((r) => r.src);
+  $('ocioInfo').textContent = t('ocioInfo', { n: configOcio.espacos.length, s: new Set([...listas.entrada, ...listas.saida]).size, c: configOcio.nome ?? '' })
+    + (faltam.length ? ` ${t('ocioFaltam', { n: faltam.length, l: faltam.slice(0, 3).join(', ') + (faltam.length > 3 ? '…' : '') })}` : '');
 }
 
 async function abrirOcio(f: File) {
-  try { configOcio = parseOcioConfig(await f.text()); preencherOcio(); }
+  try { usarConfigOcio(parseOcioConfig(await f.text())); }
   catch (e) { $('ocioInfo').textContent = (e as Error).message; }
+}
+
+function caminhoRelativo(de: string[], para: string[]) {
+  let i = 0;
+  while (i < de.length && de[i] === para[i]) i++;
+  return [...de.slice(i).map(() => '..'), ...para.slice(i)].join('/');
+}
+
+async function abrirPastaOcio(lista: File[]) {
+  const partes = (f: File) => f.webkitRelativePath.split('/');
+  const [ocio] = lista.filter((f) => /\.ocio$/i.test(f.name))
+    .sort((a, b) => partes(a).length - partes(b).length || Number(b.name === 'config.ocio') - Number(a.name === 'config.ocio') || a.name.localeCompare(b.name));
+  if (!ocio) { $('ocioInfo').textContent = t('ocioPastaSemConfig'); return; }
+  try {
+    const texto = await ocio.text(), base = partes(ocio).slice(0, -1);
+    const cubos = new Map(lista.filter((f) => /\.cube$/i.test(f.name)).map((f) => [caminhoRelativo(base, partes(f)), f]));
+    const citados = referencedFiles(parseOcioConfig(texto, Object.fromEntries([...cubos.keys()].map((k) => [k, '']))));
+    const chaves = [...new Set(citados.flatMap((r) => r.chave ?? []))];
+    const conteudo = await Promise.all(chaves.map(async (k) => [k, await cubos.get(k)!.text()] as const));
+    usarConfigOcio(parseOcioConfig(texto, Object.fromEntries(conteudo)));
+  } catch (e) { $('ocioInfo').textContent = (e as Error).message; }
 }
 
 async function abrirExrComoAlvo(f: File) {
@@ -225,7 +269,7 @@ async function definirAlvo(src: string, video: boolean) {
 }
 
 function analisarAlvo() {
-  if (quadroAlvo) estAlvo = imageStats(convertida(quadroAlvo));
+  if (quadroAlvo && !erroDaConversao()) estAlvo = imageStats(convertida(quadroAlvo));
   recalcular();
 }
 
@@ -372,9 +416,9 @@ function funcaoCompleta(): ColorFn | null {
 }
 
 function funcaoBase(): ColorFn | null {
+  if (externa) return externa.fn;
   const tec = conversaoTecnica();
   const intensidade = +$<HTMLInputElement>('intensidade').value / 100;
-  if (externa) return externa.fn;
   if (!estRef || !estAlvo) return tec;
   const look = createTransfer(estRef, estAlvo, { contraste: +$<HTMLInputElement>('contraste').value / 100 });
   return (r, g, b) => {
@@ -410,10 +454,10 @@ function recalcular() {
   versaoVisual++;
   cancelAnimationFrame(agendado);
   agendado = requestAnimationFrame(() => {
-    const fn = funcaoCompleta();
+    const erro = externa ? null : erroDaConversao(), fn = erro ? null : funcaoCompleta();
     lut = fn ? generateLut(fn, +$<HTMLSelectElement>('tamanho').value, 1) : null;
     if (lut) enviarLut(lut);
-    const look = lookNoDisplay();
+    const look = erro ? null : lookNoDisplay();
     cdlAtual = look && !externa ? fitCdl(look) : null;
     const erroCdl = cdlAtual ? cdlAtual.erroMedio * 255 : 0;
     $('cdlInfo').textContent = cdlAtual ? t(erroCdl > 10 ? 'cdlAviso' : 'cdlErro', { e: erroCdl.toFixed(1) }) : '';
@@ -423,9 +467,9 @@ function recalcular() {
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
     ($('baixarCcc') as HTMLButtonElement).disabled = !cdlAtual;
     ($('baixarDctl') as HTMLButtonElement).disabled = !dctlPossivel();
-    ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa;
+    ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa || !!erro;
     ($('baixarPng') as HTMLButtonElement).disabled = !lut || !midia || ehVideo();
-    $('resumo').textContent = resumo();
+    $('resumo').textContent = erro ?? resumo();
     desenhar();
   });
 }
@@ -450,13 +494,12 @@ function preencherEspacos() {
   const grupos: Record<string, string> = { camera: t('grupoCamera'), aces: 'ACES', tela: t('grupoTela') };
   const opcoes = (filtro: (tipo: string) => boolean) => Object.entries(grupos).filter(([g]) => filtro(g))
     .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`).join('');
-  for (const [id, filtro, padrao] of [['entrada', () => true, 'srgb'], ['saida', (g: string) => g === 'tela', 'srgb']] as const) {
-    const sel = $<HTMLSelectElement>(id), atual = sel.value || padrao;
-    sel.innerHTML = opcoes(filtro);
-    sel.value = atual;
-  }
+  const antes = { entrada: entrada(), saida: saida() };
+  $('entrada').innerHTML = opcoes(() => true);
+  $('saida').innerHTML = opcoes((g) => g === 'tela');
   preencherOcio();
-  $('resumo').textContent = resumo();
+  reescolherEspacos(antes);
+  $('resumo').textContent = (externa ? null : erroDaConversao()) ?? resumo();
   listarReferencias(obterProjeto());
 }
 
@@ -494,6 +537,13 @@ zona('zRef', 'fRef', (f) => { if (f.type.startsWith('image/')) definirRef(URL.cr
 zona('zAlvo', 'fAlvo', (f) => (/\.exr$/i.test(f.name) ? abrirExrComoAlvo(f) : definirAlvo(URL.createObjectURL(f), f.type.startsWith('video/'))));
 $('abrirOcio').addEventListener('click', () => $('fOcio').click());
 $('fOcio').addEventListener('change', (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) abrirOcio(f); });
+$('abrirPastaOcio').hidden = !('webkitdirectory' in HTMLInputElement.prototype);
+$('abrirPastaOcio').addEventListener('click', () => $('fPastaOcio').click());
+$('fPastaOcio').addEventListener('change', (e) => {
+  const alvo = e.target as HTMLInputElement, lista = [...(alvo.files ?? [])];
+  alvo.value = '';
+  if (lista.length) abrirPastaOcio(lista);
+});
 $('baixarCcc').addEventListener('click', () => cdlAtual && baixar(new Blob([toCcc([{ id: nomeRef, cdl: cdlAtual.cdl, descricao: `${t('visualDe', { n: nomeRef })} (Projeto Lumière)` }])], { type: 'application/xml' }), `${nomeRef}.ccc`));
 $('exemplo').addEventListener('click', async () => {
   $<HTMLSelectElement>('entrada').value = 'srgb';

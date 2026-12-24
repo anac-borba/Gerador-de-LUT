@@ -11,6 +11,9 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 - O comando `lumiere` lê imagens OpenEXR com canal alfa.
 - Cor Cinema lê telas HDR das configurações do OpenColorIO (PQ em Rec.2100 e P3-D65, HLG de 1000 nits, Display P3 HDR) e o ADX10/ADX16 dos scanners de película. A cobertura da configuração de estúdio do ACES sobe de 82,5% para 93%, com a mesma diferença máxima de 0,16%.
 - Abre imagens OpenEXR com compressão PIZ, com valores idênticos aos da biblioteca oficial.
+- Configurações do OpenColorIO com LUTs `.cube` (`FileTransform`): escolha a pasta da configuração e as LUTs 1D, 3D e do Resolve são aplicadas, com diferença menor que 0,00001 para o OpenColorIO. LUTs 3D valem só no sentido em que foram escritas.
+- Quando a conversão escolhida não é possível, o Gerador de LUT mostra o motivo e desliga a exportação, em vez de manter a LUT anterior.
+- Correção: trocar o idioma com um espaço de cor do `.ocio` escolhido mudava a seleção para outra câmera.
 
 ## 2.4.0 — 2026-12-23
 

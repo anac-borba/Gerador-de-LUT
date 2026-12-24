@@ -32,9 +32,9 @@ def misto():
 
 
 def dezesseis_bits():
-    """Mais de 16384 valores distintos por bloco, o que troca a wavelet de 14 bits pela de 16."""
-    larg, alt = 640, 40
-    bits = (np.arange(larg * alt) + 1024).astype(np.uint16).reshape(alt, larg)
+    """O limite entre as wavelets: 16384 valores não nulos no primeiro bloco (16 bits) e 15872 no segundo (14 bits)."""
+    larg, alt = 512, 63
+    bits = (np.arange(larg * alt) % 30000 + 1024).astype(np.uint16).reshape(alt, larg)
     return {'Y': bits.view(np.float16)}, (np.zeros(2, np.int32), np.array([larg - 1, alt - 1], np.int32))
 
 

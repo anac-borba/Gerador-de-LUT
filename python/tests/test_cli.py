@@ -68,3 +68,11 @@ def test_ler_exr_com_e_sem_alfa(nome, tipo):
     assert linear and rgb.shape == (ref['altura'], ref['largura'], 3)
     for i, c in enumerate('RGB'):
         np.testing.assert_array_equal(rgb[..., i].ravel()[::ref['passo']].astype(np.float32), np.float32(ref['esperado'][tipo][c]))
+
+
+def test_exr_sem_rgb_explica_o_erro(tmp_path):
+    OpenEXR = pytest.importorskip('OpenEXR')
+    exr = tmp_path / 'y.exr'
+    OpenEXR.File({'type': OpenEXR.scanlineimage}, {'Y': np.ones((4, 4), np.float32)}).write(str(exr))
+    with pytest.raises(SystemExit, match='R, G e B'):
+        main(['exposicao', str(exr)])

@@ -1,0 +1,244 @@
+"""Espaços de cor de câmera, ACES e telas, com as mesmas curvas e matrizes da versão em TypeScript."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+import numpy as np
+
+D65 = (0.3127, 0.329)
+ACES_BRANCO = (0.32168, 0.33767)
+
+
+@dataclass(frozen=True)
+class Gamut:
+    id: str
+    nome: str
+    primarias: tuple
+    branco: tuple
+
+
+GAMUTS = {g.id: g for g in [
+    Gamut('ap0', 'ACES AP0', ((0.7347, 0.2653), (0, 1), (0.0001, -0.077)), ACES_BRANCO),
+    Gamut('ap1', 'ACES AP1', ((0.713, 0.293), (0.165, 0.83), (0.128, 0.044)), ACES_BRANCO),
+    Gamut('rec709', 'Rec.709 / sRGB', ((0.64, 0.33), (0.3, 0.6), (0.15, 0.06)), D65),
+    Gamut('p3d65', 'P3-D65', ((0.68, 0.32), (0.265, 0.69), (0.15, 0.06)), D65),
+    Gamut('rec2020', 'Rec.2020', ((0.708, 0.292), (0.17, 0.797), (0.131, 0.046)), D65),
+    Gamut('awg3', 'ARRI Wide Gamut 3', ((0.684, 0.313), (0.221, 0.848), (0.0861, -0.102)), D65),
+    Gamut('awg4', 'ARRI Wide Gamut 4', ((0.7347, 0.2653), (0.1424, 0.8576), (0.0991, -0.0308)), D65),
+    Gamut('sgamut3', 'Sony S-Gamut3', ((0.73, 0.28), (0.14, 0.855), (0.1, -0.05)), D65),
+    Gamut('sgamut3cine', 'Sony S-Gamut3.Cine', ((0.766, 0.275), (0.225, 0.8), (0.089, -0.087)), D65),
+    Gamut('vgamut', 'Panasonic V-Gamut', ((0.73, 0.28), (0.165, 0.84), (0.1, -0.03)), D65),
+    Gamut('rwg', 'RED Wide Gamut RGB', ((0.780308, 0.304253), (0.121595, 1.493994), (0.095612, -0.084589)), D65),
+]}
+
+_LOGC3 = dict(cut=0.010591, a=5.555556, b=0.052272, c=0.24719, d=0.385537, e=5.367655, f=0.092809)
+_A4 = (2 ** 18 - 16) / 117.45
+_B4 = (1023 - 95) / 1023
+_C4 = 95 / 1023
+_S4 = (7 * math.log(2) * 2 ** (7 - (14 * _C4) / _B4)) / (_A4 * _B4)
+_T4 = (2 ** (14 * (-_C4 / _B4) + 6) - 64) / _A4
+_MEIO_MAX = 65504.0
+_LIMITE_LOG = (math.log2(_MEIO_MAX) + 9.72) / 17.52
+_CCT_XB, _CCT_YB, _CCT_A, _CCT_B = 0.0078125, 0.155251141552511, 10.5402377416545, 0.0729055341958355
+
+
+def _srgb_lin(v):
+    return np.where(v <= 0.04045, v / 12.92, np.power(np.maximum((v + 0.055) / 1.055, 0), 2.4))
+
+
+def _srgb_cod(v):
+    return np.where(v <= 0.0031308, 12.92 * v, 1.055 * np.power(np.maximum(v, 0), 1 / 2.4) - 0.055)
+
+
+def _espelho(f):
+    return lambda v: np.sign(v) * f(np.abs(v))
+
+
+def _gama(g):
+    return (lambda v: np.where(v > 0, np.power(np.maximum(v, 0), g), 0.0),
+            lambda v: np.where(v > 0, np.power(np.maximum(v, 0), 1 / g), 0.0))
+
+
+def _log(x, base=10):
+    return np.log(np.maximum(x, 1e-38)) / math.log(base)
+
+
+def _logc3_lin(t):
+    k = _LOGC3
+    return np.where(t > k['e'] * k['cut'] + k['f'], (10 ** ((t - k['d']) / k['c']) - k['b']) / k['a'], (t - k['f']) / k['e'])
+
+
+def _logc3_cod(x):
+    k = _LOGC3
+    return np.where(x > k['cut'], k['c'] * _log(k['a'] * x + k['b']) + k['d'], k['e'] * x + k['f'])
+
+
+def _logc4_lin(E):
+    return np.where(E >= 0, (2 ** ((14 * (E - _C4)) / _B4 + 6) - 64) / _A4, E * _S4 + _T4)
+
+
+def _logc4_cod(x):
+    return np.where(x >= _T4, ((_log(_A4 * x + 64, 2) - 6) / 14) * _B4 + _C4, (x - _T4) / _S4)
+
+
+def _slog3_lin(y):
+    return np.where(y >= 171.2102946929 / 1023, 10 ** ((y * 1023 - 420) / 261.5) * 0.19 - 0.01, ((y * 1023 - 95) * 0.01125) / (171.2102946929 - 95))
+
+
+def _slog3_cod(x):
+    return np.where(x >= 0.01125, (420 + _log((x + 0.01) / 0.19) * 261.5) / 1023, ((x * (171.2102946929 - 95)) / 0.01125 + 95) / 1023)
+
+
+def _vlog_lin(v):
+    return np.where(v < 0.181, (v - 0.125) / 5.6, 10 ** ((v - 0.598206) / 0.241514) - 0.00873)
+
+
+def _vlog_cod(x):
+    return np.where(x < 0.01, 5.6 * x + 0.125, 0.241514 * _log(x + 0.00873) + 0.598206)
+
+
+def _red_lin(y):
+    return np.where(y < 0, y / 15.1927 - 0.01, (10 ** (y / 0.224282) - 1) / 155.975327 - 0.01)
+
+
+def _red_cod(x):
+    v = x + 0.01
+    return np.where(v < 0, v * 15.1927, 0.224282 * _log(v * 155.975327 + 1))
+
+
+def _cct_lin(y):
+    return np.where(y <= _CCT_YB, (y - _CCT_B) / _CCT_A, np.where(y >= _LIMITE_LOG, _MEIO_MAX, 2 ** (y * 17.52 - 9.72)))
+
+
+def _cct_cod(x):
+    return np.where(x <= _CCT_XB, _CCT_A * x + _CCT_B, (_log(x, 2) + 9.72) / 17.52)
+
+
+def _cc_lin(y):
+    return np.where(y < (9.72 - 15) / 17.52, (2 ** (y * 17.52 - 9.72) - 2 ** -16) * 2, np.where(y < _LIMITE_LOG, 2 ** (y * 17.52 - 9.72), _MEIO_MAX))
+
+
+def _cc_cod(x):
+    return np.where(x <= 0, (-16 + 9.72) / 17.52, np.where(x < 2 ** -15, (_log(2 ** -16 + x * 0.5, 2) + 9.72) / 17.52, (_log(x, 2) + 9.72) / 17.52))
+
+
+CURVAS = {
+    'linear': (lambda v: v, lambda v: v),
+    'srgb': (_srgb_lin, _srgb_cod),
+    'srgb-espelho': (_espelho(_srgb_lin), _espelho(_srgb_cod)),
+    'g24': _gama(2.4), 'g22': _gama(2.2), 'g26': _gama(2.6),
+    'logc3': (_logc3_lin, _logc3_cod), 'logc4': (_logc4_lin, _logc4_cod),
+    'slog3': (_slog3_lin, _slog3_cod), 'vlog': (_vlog_lin, _vlog_cod), 'log3g10': (_red_lin, _red_cod),
+    'acescct': (_cct_lin, _cct_cod), 'acescc': (_cc_lin, _cc_cod),
+}
+
+
+@dataclass(frozen=True)
+class EspacoDeCor:
+    id: str
+    nome: str
+    tipo: str
+    gamut: str
+    curva: str
+
+
+ESPACOS = {e.id: e for e in [
+    EspacoDeCor('arri-logc3-awg3', 'ARRI LogC3 / AWG3', 'camera', 'awg3', 'logc3'),
+    EspacoDeCor('arri-logc4-awg4', 'ARRI LogC4 / AWG4', 'camera', 'awg4', 'logc4'),
+    EspacoDeCor('sony-slog3-sgamut3', 'Sony S-Log3 / S-Gamut3', 'camera', 'sgamut3', 'slog3'),
+    EspacoDeCor('sony-slog3-sgamut3cine', 'Sony S-Log3 / S-Gamut3.Cine', 'camera', 'sgamut3cine', 'slog3'),
+    EspacoDeCor('panasonic-vlog-vgamut', 'Panasonic V-Log / V-Gamut', 'camera', 'vgamut', 'vlog'),
+    EspacoDeCor('red-log3g10-rwg', 'RED Log3G10 / RWG', 'camera', 'rwg', 'log3g10'),
+    EspacoDeCor('aces2065-1', 'ACES2065-1', 'aces', 'ap0', 'linear'),
+    EspacoDeCor('acescg', 'ACEScg', 'aces', 'ap1', 'linear'),
+    EspacoDeCor('acescct', 'ACEScct', 'aces', 'ap1', 'acescct'),
+    EspacoDeCor('acescc', 'ACEScc', 'aces', 'ap1', 'acescc'),
+    EspacoDeCor('srgb', 'sRGB', 'tela', 'rec709', 'srgb'),
+    EspacoDeCor('rec709-g24', 'Rec.709 (gama 2.4)', 'tela', 'rec709', 'g24'),
+    EspacoDeCor('display-p3', 'Display P3', 'tela', 'p3d65', 'srgb-espelho'),
+    EspacoDeCor('p3d65-g26', 'P3-D65 (gama 2.6)', 'tela', 'p3d65', 'g26'),
+    EspacoDeCor('rec2020-g24', 'Rec.2020 (gama 2.4)', 'tela', 'rec2020', 'g24'),
+    EspacoDeCor('linear-rec709', 'Linear Rec.709', 'tela', 'rec709', 'linear'),
+]}
+
+APELIDOS = {
+    'logc3': 'arri-logc3-awg3', 'logc4': 'arri-logc4-awg4', 'slog3': 'sony-slog3-sgamut3', 'slog3cine': 'sony-slog3-sgamut3cine',
+    'vlog': 'panasonic-vlog-vgamut', 'log3g10': 'red-log3g10-rwg', 'aces': 'aces2065-1', 'rec709': 'rec709-g24', 'p3': 'display-p3',
+}
+
+_BRADFORD = np.array([[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]])
+_CAT02 = np.array([[0.7328, 0.4296, -0.1624], [-0.7036, 1.6975, 0.0061], [0.003, 0.0136, 0.9834]])
+_ADAPTACAO_DA_CAMERA = {'awg3': 'cat02', 'awg4': 'cat02', 'sgamut3': 'cat02', 'sgamut3cine': 'cat02', 'vgamut': 'bradford', 'rwg': 'bradford'}
+
+
+def espaco(id: str) -> EspacoDeCor:
+    """Busca um espaço pelo id ou por um apelido curto (``logc4``, ``slog3``, ``aces``...)."""
+    chave = APELIDOS.get(id.lower(), id.lower())
+    if chave not in ESPACOS:
+        raise ValueError(f'Espaço de cor desconhecido: {id}. Use um destes: {", ".join(ESPACOS)}')
+    return ESPACOS[chave]
+
+
+def _xyz(p):
+    x, y = p
+    return np.array([x / y, 1.0, (1 - x - y) / y])
+
+
+def matriz_rgb_para_xyz(g: Gamut) -> np.ndarray:
+    P = np.stack([_xyz(p) for p in g.primarias], axis=1)
+    S = np.linalg.solve(P, _xyz(g.branco))
+    return P * S
+
+
+def matriz_adaptacao(de, para, metodo='bradford') -> np.ndarray:
+    if tuple(de) == tuple(para):
+        return np.eye(3)
+    M = _CAT02 if metodo == 'cat02' else _BRADFORD
+    a, b = M @ _xyz(de), M @ _xyz(para)
+    return np.linalg.inv(M) @ np.diag(b / a) @ M
+
+
+def matriz_entre_gamuts(de: str, para: str, metodo='bradford') -> np.ndarray:
+    A, B = GAMUTS[de], GAMUTS[para]
+    return np.linalg.inv(matriz_rgb_para_xyz(B)) @ matriz_adaptacao(A.branco, B.branco, metodo) @ matriz_rgb_para_xyz(A)
+
+
+def _adaptacao_entre(de, para):
+    return _ADAPTACAO_DA_CAMERA.get(de) or _ADAPTACAO_DA_CAMERA.get(para) or 'bradford'
+
+
+def comprimir_altas_luzes(v, joelho=0.8):
+    r = 1 - joelho
+    x = (v - joelho) / r
+    return np.where(v <= joelho, v, joelho + (r * x) / (1 + x))
+
+
+def criar_conversao(de: str, para: str, altas_luzes: str = 'cortar', joelho: float = 0.8):
+    """Devolve uma função que converte um array ``(..., 3)`` do espaço ``de`` para o espaço ``para``."""
+    A, B = espaco(de), espaco(para)
+    lin, cod = CURVAS[A.curva][0], CURVAS[B.curva][1]
+    via_aces = A.gamut != B.gamut and 'ap0' not in (A.gamut, B.gamut) and (A.gamut in _ADAPTACAO_DA_CAMERA or B.gamut in _ADAPTACAO_DA_CAMERA)
+    if A.gamut == B.gamut:
+        M = None
+    elif via_aces:
+        M = matriz_entre_gamuts('ap0', B.gamut, _adaptacao_entre('ap0', B.gamut)) @ matriz_entre_gamuts(A.gamut, 'ap0', _adaptacao_entre(A.gamut, 'ap0'))
+    else:
+        M = matriz_entre_gamuts(A.gamut, B.gamut, _adaptacao_entre(A.gamut, B.gamut))
+    suave = altas_luzes == 'suave' and B.tipo == 'tela' and A.tipo != 'tela'
+
+    def f(rgb):
+        v = lin(np.asarray(rgb, dtype=np.float64))
+        if M is not None:
+            v = v @ M.T
+        if A.curva == 'acescc' and B.gamut == 'ap0':
+            v = np.maximum(v, 0)
+        if suave:
+            m = v.max(axis=-1, keepdims=True)
+            k = np.where(m > joelho, comprimir_altas_luzes(m, joelho) / np.where(m > 0, m, 1), 1)
+            v = v * k
+        return cod(v)
+    return f
+
+
+def converter(rgb, de: str, para: str, **opcoes) -> np.ndarray:
+    return criar_conversao(de, para, **opcoes)(rgb)

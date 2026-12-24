@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cor-cinema"
+version = "2.4.0"
+description = "Color science for cinema: camera log curves, gamuts, LUTs, ASC CDL, OpenTimelineIO/EDL export and shot analysis, validated against OpenColorIO. Python port of the cor-cinema library from the Lumière project."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ana Clara Alcântara", email = "anaclaraborbaa@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+keywords = ["color", "cinema", "vfx", "lut", "aces", "opencolorio", "cdl", "opentimelineio"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: Multimedia :: Video",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+video = ["av>=12"]
+imagem = ["Pillow>=10"]
+exr = ["OpenEXR>=3.3"]
+tudo = ["av>=12", "Pillow>=10", "OpenEXR>=3.3"]
+dev = ["pytest>=8", "pytest-cov>=5", "opentimelineio>=0.17", "otio-cmx3600-adapter", "opencolorio>=2.3", "av>=12", "Pillow>=10", "OpenEXR>=3.3", "pdoc>=14"]
+
+[project.scripts]
+lumiere = "cor_cinema.cli:main"
+
+[project.urls]
+Homepage = "https://anac-borba.github.io/projeto-lumiere/"
+Source = "https://github.com/anac-borba/Gerador-de-LUT"
+Documentation = "https://anac-borba.github.io/Gerador-de-LUT/docs/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cor_cinema"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

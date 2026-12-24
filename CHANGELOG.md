@@ -4,6 +4,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Em desenvolvimento
 
+- Transformações de saída do ACES 2.0 (SDR, HDR e cinema, 24 vistas), portadas do OpenColorIO e conferidas contra ele com diferença máxima de 0,001%. No Gerador de LUT, um seletor escolhe a vista usada entre cena e tela.
 - Cor Cinema lê telas HDR das configurações do OpenColorIO (PQ em Rec.2100 e P3-D65, HLG de 1000 nits, Display P3 HDR) e o ADX10/ADX16 dos scanners de película. A cobertura da configuração de estúdio do ACES sobe de 82,5% para 93%, com a mesma diferença máxima de 0,16%.
 - Abre imagens OpenEXR com compressão PIZ, com valores idênticos aos da biblioteca oficial.
 

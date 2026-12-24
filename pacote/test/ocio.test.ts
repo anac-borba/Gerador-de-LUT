@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseOcioConfig, createProcessor, NaoSuportado, supportedColorSpaces } from '../src/index.js';
+import { parseOcioConfig, createProcessor, NaoSuportado, supportedColorSpaces, transformToFunction } from '../src/index.js';
 
 const config = parseOcioConfig(readFileSync(new URL('../validacao/studio-config.ocio', import.meta.url), 'utf8'));
 const ref = JSON.parse(readFileSync(new URL('../validacao/referencia-config.json', import.meta.url), 'utf8'));
@@ -39,7 +39,22 @@ test('bate com o OpenColorIO em todas as conversões que suporta', () => {
   assert.ok(cobertura > 0.9);
 });
 
+test('curvas puras da Canon e da Apple funcionam nos dois sentidos', () => {
+  for (const [style, cinza] of [['CURVE - CANON_CLOG3_to_LINEAR', 0.34338937], ['CURVE - APPLE_LOG_to_LINEAR', 0.48827246]] as const) {
+    const t = { tipo: 'BuiltinTransform', style };
+    transformToFunction(t)([cinza, cinza, cinza]).forEach((v) => assert.ok(Math.abs(v - 0.18) < 1e-6));
+    transformToFunction(t, true)([0.18, 0.18, 0.18]).forEach((v) => assert.ok(Math.abs(v - cinza) < 1e-6));
+  }
+});
+
+test('a transformação da Canon corta o código fora de 0 a 1, como o OpenColorIO', () => {
+  const t = { tipo: 'BuiltinTransform', style: 'CURVE - CANON_CLOG3_to_LINEAR' };
+  assert.deepEqual(transformToFunction(t)([-0.2, 1.2, 0]), transformToFunction(t)([0, 1, 0]));
+  assert.deepEqual(transformToFunction(t, true)([-0.2, 20, -0.2]), [0, 1, 0]);
+});
+
 test('avisa com clareza o que não suporta', () => {
-  assert.throws(() => createProcessor(config, 'Apple Log', 'ACES2065-1')([0.18, 0.18, 0.18]), NaoSuportado);
-  assert.ok(supportedColorSpaces(config).includes('ARRI LogC4'));
+  assert.throws(() => createProcessor(config, 'CanonLog2 CinemaGamut D55', 'ACES2065-1')([0.18, 0.18, 0.18]), NaoSuportado);
+  const suportados = supportedColorSpaces(config);
+  for (const nome of ['ARRI LogC4', 'CanonLog3 CinemaGamut D55', 'Apple Log', 'Apple Log 2']) assert.ok(suportados.includes(nome), nome);
 });

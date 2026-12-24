@@ -32,6 +32,9 @@ O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como
 - Exportação em DCTL para o DaVinci Resolve Studio, com a conversão de câmera em ponto flutuante e o visual no mesmo arquivo.
 - Transformações de saída do ACES 2.0 nas configurações do OpenColorIO, com um seletor para escolher a vista entre cena e tela.
 - Telas HDR (PQ, HLG de 1000 nits e Display P3 HDR) e o ADX10/ADX16 dos scanners de película, também pelas configurações do OpenColorIO.
+- Canon Log 3, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python.
+- Imagens OpenEXR com compressão PIZ.
+- Correção: o domínio de um `.cube` (`DOMAIN_MIN` e `DOMAIN_MAX`) vale para a entrada, como no OpenColorIO.
 
 ## Novo na versão 2.4
 
@@ -53,7 +56,7 @@ O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como
 
 ## Novo na versão 2.0
 
-- **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
+- **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, Canon Log 3, Apple Log e Apple Log 2, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
 - **Mais formatos.** Exporta `.cube`, `.3dl` e **ASC CDL** (`.cc`); abre LUTs `.cube` e `.3dl` e CDLs.
 - **Projeto Lumière.** Usa como referência os quadros salvos na Previs, na Continuidade e no Analisador, e salva o visual (com a CDL) no projeto.
 - **Regressão visual.** O CI compara a imagem gradada dos dois exemplos com uma referência gravada.

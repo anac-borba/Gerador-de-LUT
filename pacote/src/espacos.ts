@@ -216,7 +216,7 @@ export function aplicarMatriz(m: Matriz, [r, g, b]: Rgb): Rgb {
 
 const xyParaXYZ = ([x, y]: Ponto): Rgb => [x / y, 1, (1 - x - y) / y];
 
-export function matrizRgbParaXYZ(g: Gamut): Matriz {
+export function matrizRgbParaXYZ(g: Pick<Gamut, 'primarias' | 'branco'>): Matriz {
   const [r, gr, b] = g.primarias.map(xyParaXYZ);
   const P: Matriz = [r[0], gr[0], b[0], r[1], gr[1], b[1], r[2], gr[2], b[2]];
   const S = aplicarMatriz(inverter(P), xyParaXYZ(g.branco));

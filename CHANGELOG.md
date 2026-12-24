@@ -5,6 +5,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 ## Em desenvolvimento
 
 - Canon Log 3 com Cinema Gamut, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python, e como `BuiltinTransform` nas configurações do OpenColorIO. A cobertura da configuração de estúdio do ACES sobe de 93% para 98%.
+- Transformações de saída do ACES 2.0 (SDR, HDR e cinema, 24 vistas), portadas do OpenColorIO e conferidas contra ele com diferença máxima de 0,001%. No Gerador de LUT, um seletor escolhe a vista usada entre cena e tela.
 - Cor Cinema lê telas HDR das configurações do OpenColorIO (PQ em Rec.2100 e P3-D65, HLG de 1000 nits, Display P3 HDR) e o ADX10/ADX16 dos scanners de película. A cobertura da configuração de estúdio do ACES sobe de 82,5% para 93%, com a mesma diferença máxima de 0,16%.
 
 ## 2.4.0 — 2026-12-23

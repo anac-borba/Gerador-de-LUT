@@ -19,6 +19,8 @@ Tudo que a Cor Cinema calcula tem uma referência externa.
 
 As referências ficam em `pacote/validacao/`. A cada push, o CI instala o OpenColorIO atual, gera as referências de novo e roda os testes contra elas, então uma mudança no OpenColorIO aparece como teste quebrado.
 
+Os scripts são `gerar_referencia.py`, `gerar_config_ocio.py` e `conferir_formatos.py`.
+
 ## Fontes das curvas da Canon e da Apple
 
 | Curva | Especificação do fabricante | De onde vieram as constantes |
@@ -28,5 +30,3 @@ As referências ficam em `pacote/validacao/`. A cada push, o CI instala o OpenCo
 | Apple Log 2 e Apple Wide Gamut | Apple, Apple Log 2 White Paper, 2025 | `AppleCameras.cpp`, do OpenColorIO |
 
 Os documentos da Apple ficam na área de downloads para desenvolvedores e pedem login. As curvas também foram comparadas com a biblioteca [Colour](https://colour.readthedocs.io/).
-
-Os scripts são `gerar_referencia.py`, `gerar_config_ocio.py` e `conferir_formatos.py`.

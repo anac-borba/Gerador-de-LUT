@@ -31,6 +31,7 @@ Also available for Python (`pip install cor-cinema`, same API and numbers) with 
 ## Studio formats
 
 - **OpenTimelineIO** timelines and **CMX 3600 EDL** (`toOtio`, `fromOtio`, `toEdl`), read back by the official `opentimelineio` library in the tests.
+- **DaVinci Resolve DCTL** (`toDctl`): any camera-to-display conversion as floating-point DCTL code, optionally with a look LUT embedded. Each generated DCTL is compiled as C in the tests and checked against `criarConversao`.
 - **OpenColorIO configs** (`parseOcioConfig`, `createProcessor`): 98% of the conversions in the ACES studio config (including PQ, HLG and ADX), max difference 0.16%, plus all 24 ACES 2.0 output transforms (`createProcessor(config, src, dst, {}, view)`), max difference 0.001%. Unsupported transforms throw `NaoSuportado` instead of returning a wrong value.
 - **OpenEXR** scanline reading (`readExr`, NONE/RLE/ZIPS/ZIP, half/float), identical to files written by the OpenEXR library.
 - **ASC CDL** `.cc`, `.ccc` and `.cdl`, applied by OpenColorIO's `FileTransform` in the tests.
@@ -52,7 +53,7 @@ Every transform is compared with OpenColorIO's built-in transforms (`validacao/g
 | Panasonic V-Log / V-Gamut → ACES2065-1 | 512 | 0.004% |
 | RED Log3G10 / RWG → ACES2065-1 | 512 | 0.033% |
 | Canon Log 3 / Cinema Gamut → ACES2065-1 | 512 | 0.001% |
-| Apple Log / Rec.2020 → ACES2065-1 | 512 | 0.002% |
+| Apple Log / Rec.2020 → ACES2065-1 | 512 | 0.001% |
 | Apple Log 2 / Apple Wide Gamut → ACES2065-1 | 512 | 0.003% |
 | ACEScct → ACES2065-1 | 512 | 0.002% |
 | ACEScc → ACES2065-1 | 512 | 0.001% |

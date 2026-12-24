@@ -47,4 +47,4 @@ aside h2:first-child{margin-top:0}
 @media (prefers-reduced-motion:reduce){#visor.tremor canvas{animation:none}}
 #legendaExposicao[hidden]{display:none}
 .tripla.quadrupla{grid-template-columns:repeat(4,1fr)}
-.linha-ocio{margin:4px 0 2px}
+.linha-ocio{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}

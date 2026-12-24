@@ -34,11 +34,12 @@ O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como
 - Telas HDR (PQ, HLG de 1000 nits e Display P3 HDR) e o ADX10/ADX16 dos scanners de película, também pelas configurações do OpenColorIO.
 - Canon Log 3, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python.
 - Imagens OpenEXR com compressão PIZ.
+- LUTs `.cube` citadas numa configuração do OpenColorIO: escolha a pasta da configuração e elas são aplicadas.
 - Correção: o domínio de um `.cube` (`DOMAIN_MIN` e `DOMAIN_MAX`) vale para a entrada, como no OpenColorIO.
 
 ## Novo na versão 2.4
 
-- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída.
+- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída. Se ele cita LUTs `.cube`, abra a pasta inteira.
 - Imagens OpenEXR como material, convertidas para ACEScct na prévia.
 - CDL também em `.ccc`.
 - Na biblioteca: OpenTimelineIO, EDL, leitura de EXR e interpretador de configurações do OpenColorIO, todos conferidos com as bibliotecas oficiais.

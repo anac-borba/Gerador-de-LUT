@@ -34,11 +34,12 @@ The **DaVinci .dctl** button exports a DCTL with the camera conversion written a
 - HDR displays (PQ, 1000-nit HLG and Display P3 HDR) and the ADX10/ADX16 encodings of film scanners, also through OpenColorIO configs.
 - Canon Log 3, Apple Log and Apple Log 2 as camera spaces, in TypeScript and Python.
 - OpenEXR images with PIZ compression.
+- `.cube` LUTs named by an OpenColorIO config: pick the config's folder and they are applied.
 - Fix: the domain of a `.cube` (`DOMAIN_MIN` and `DOMAIN_MAX`) applies to the input, as in OpenColorIO.
 
 ## New in 2.4
 
-- OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output.
+- OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output. If it names `.cube` LUTs, open the whole folder.
 - OpenEXR images as footage, encoded to ACEScct for the preview.
 - CDL also as `.ccc`.
 - In the library: OpenTimelineIO, EDL, EXR reading and an OpenColorIO config interpreter, all checked against the official libraries.

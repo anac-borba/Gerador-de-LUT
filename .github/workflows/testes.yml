@@ -31,6 +31,7 @@ jobs:
           pip install opencolorio opentimelineio otio-cmx3600-adapter
           python validacao/gerar_referencia.py validacao/referencia-ocio.json
           python validacao/gerar_config_ocio.py validacao/referencia-config.json
+          python validacao/gerar_config_luts.py validacao/referencia-luts.json
           python validacao/gerar_aces2.py validacao/referencia-aces2.json
           npm test
 

@@ -7,7 +7,7 @@ O que está planejado para o Projeto Lumière e para a biblioteca cor-cinema. A 
 - Leitura de EXR com compressão PIZ e DWAA, as mais usadas por programas de render.
 - `FileTransform` nas configurações do OpenColorIO, para LUTs `.cube` e `.spi1d`/`.spi3d` ao lado do `.ocio`.
 - Curvas de câmera que faltam como `BuiltinTransform`: Canon C-Log2 e C-Log3, Apple Log e ARRI LogC3 em outros EI.
-- Publicação da cor-cinema no npm e no PyPI com proveniência.
+- Publicação da Cor Cinema no npm e no PyPI com proveniência.
 
 ## Depois
 
@@ -18,7 +18,7 @@ O que está planejado para o Projeto Lumière e para a biblioteca cor-cinema. A 
 
 ## Ideias em aberto
 
-- Plugin para o DaVinci Resolve que use a cor-cinema.
+- Plugin para o DaVinci Resolve que use a Cor Cinema.
 - Exportar a planta de luz da Previs para o add-on do Blender com área de luz difusa em vez de spot.
 
 Sugestões entram como issue com o modelo "Ideia".

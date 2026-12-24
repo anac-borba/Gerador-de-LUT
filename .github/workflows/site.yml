@@ -36,7 +36,7 @@ jobs:
       - name: Documentação da API em Python
         run: |
           pip install -e python pdoc
-          pdoc -o site/docs/python cor_cinema
+          pdoc -t docs/pdoc -o site/docs/python cor_cinema
           cp docs/index.html site/docs/index.html
       - uses: actions/upload-pages-artifact@v5
         with:

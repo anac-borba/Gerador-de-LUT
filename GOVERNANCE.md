@@ -7,7 +7,7 @@
 
 ## Decisões
 
-Mudanças pequenas são decididas no próprio pull request. Mudanças que alteram a API pública da cor-cinema, o formato `.lumiere` ou a forma de validar os números começam como issue com a proposta, ficam abertas pelo menos sete dias para comentários e então são decididas pela mantenedora, com o motivo registrado na issue.
+Mudanças pequenas são decididas no próprio pull request. Mudanças que alteram a API pública da Cor Cinema, o formato `.lumiere` ou a forma de validar os números começam como issue com a proposta, ficam abertas pelo menos sete dias para comentários e então são decididas pela mantenedora, com o motivo registrado na issue.
 
 ## Novos mantenedores
 
@@ -15,4 +15,4 @@ Quem contribuir de forma contínua por alguns meses, com pull requests aceitos e
 
 ## Versões
 
-As versões seguem o versionamento semântico. A API pública da cor-cinema só quebra numa versão principal nova, e cada versão tem as mudanças descritas no `CHANGELOG.md`. A versão em TypeScript e a versão em Python têm sempre o mesmo número.
+As versões seguem o versionamento semântico. A API pública da Cor Cinema só quebra numa versão principal nova, e cada versão tem as mudanças descritas no `CHANGELOG.md`. A versão em TypeScript e a versão em Python têm sempre o mesmo número.

@@ -4,7 +4,7 @@ title: Como os números são conferidos
 
 # Como os números são conferidos
 
-Tudo que a cor-cinema calcula tem uma referência externa.
+Tudo que a Cor Cinema calcula tem uma referência externa.
 
 | O quê | Referência | Resultado |
 | --- | --- | --- |

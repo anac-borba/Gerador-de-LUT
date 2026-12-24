@@ -4,7 +4,7 @@ title: Começar
 
 # Começar
 
-A cor-cinema existe em duas versões com a mesma API e os mesmos números: TypeScript, para o navegador e o Node, e Python, para scripts e pipelines.
+A Cor Cinema existe em duas versões com a mesma API e os mesmos números: TypeScript, para o navegador e o Node, e Python, para scripts e pipelines.
 
 ## TypeScript
 

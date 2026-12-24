@@ -21,7 +21,7 @@ Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere
 
 ## Versioning
 
-The project follows [semantic versioning](https://semver.org/). The cor-cinema public API only changes incompatibly in a new major version, and the TypeScript and Python versions always share the same number. Changes are listed in the [CHANGELOG](CHANGELOG.md).
+The project follows [semantic versioning](https://semver.org/). The Cor Cinema public API only changes incompatibly in a new major version, and the TypeScript and Python versions always share the same number. Changes are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## New in 2.4
 

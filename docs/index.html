@@ -3,33 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentação da cor-cinema · Projeto Lumière</title>
-<meta name="description" content="Documentação da cor-cinema, a biblioteca de cor do Projeto Lumière, em TypeScript e Python: guias, formatos de estúdio, validação e referência da API.">
+<title>Cor Cinema · documentação</title>
+<meta name="description" content="Documentação da Cor Cinema, a biblioteca de cor do Projeto Lumière em TypeScript e Python: curvas de câmera, ACES, LUTs, CDL, OpenColorIO, OpenTimelineIO e OpenEXR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-  :root{color-scheme:dark light;--fundo:#14131b;--texto:#ece8df;--suave:#a39e94;--linha:#2c2a36;--acento:#d8b46a}
-  @media (prefers-color-scheme:light){:root{--fundo:#f7f4ee;--texto:#1d1b22;--suave:#6c665c;--linha:#e2ddd2;--acento:#9b6f1e}}
-  body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Inter,system-ui,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:64px 24px}
-  h1{font:400 44px/1.1 'Instrument Serif',Georgia,serif;font-style:italic;margin:0 0 12px}
-  p{color:var(--suave);margin:0 0 28px}
-  ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-  a{display:block;padding:16px 18px;border:1px solid var(--linha);border-radius:12px;color:var(--texto);text-decoration:none}
-  a:hover{border-color:var(--acento)}
-  small{display:block;color:var(--suave);font-size:13px}
+:root{--fundo:#0f0e13;--painel:#17161d;--linha:#2a2832;--texto:#ece8df;--suave:#a39e94;--fraco:#6f6b75;--acento:#e8b07a;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.topo{display:flex;justify-content:space-between;align-items:center;max-width:1080px;margin:0 auto;padding:22px 28px;font-size:14px}
+.topo b{font-weight:600;letter-spacing:-.01em}
+.topo nav{display:flex;gap:22px;color:var(--suave)}
+.topo nav a{text-decoration:none}
+.topo nav a:hover{color:var(--texto)}
+.heroi{max-width:1080px;margin:0 auto;padding:56px 28px 40px;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.rotulo{font:500 12px var(--mono);color:var(--fraco);letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:64px;line-height:1;letter-spacing:-.035em;font-weight:600;margin:14px 0 18px}
+.heroi p{color:var(--suave);font-size:18px;max-width:30em;margin:0 0 28px}
+.acoes{display:flex;gap:12px;flex-wrap:wrap}
+.botao{display:inline-block;padding:11px 18px;border-radius:999px;text-decoration:none;font-size:14px;font-weight:500;border:1px solid var(--linha)}
+.botao.cheio{background:var(--texto);color:var(--fundo);border-color:var(--texto)}
+.botao:hover{border-color:var(--suave)}
+.faixas{display:grid;gap:10px}
+.faixa{display:flex;height:64px;border-radius:6px;overflow:hidden}
+.faixa i{flex:1}
+.legenda{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--fraco)}
+.seta{font:13px var(--mono);color:var(--acento);padding:2px 0}
+.instalar{max-width:1080px;margin:0 auto;padding:0 28px 56px}
+.codigo{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linha);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+.codigo div{background:var(--painel);padding:18px 20px}
+.codigo small{font:12px var(--mono);color:var(--fraco)}
+.codigo pre{margin:8px 0 0;font:14px/1.7 var(--mono);color:var(--texto);white-space:pre-wrap}
+.codigo pre em{font-style:normal;color:var(--acento)}
+.secoes{max-width:1080px;margin:0 auto;padding:0 28px 72px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{display:block;text-decoration:none;padding:22px;border:1px solid var(--linha);border-radius:12px;background:var(--painel);transition:border-color .2s}
+.card:hover{border-color:var(--acento)}
+.card .n{font:12px var(--mono);color:var(--fraco)}
+.card h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px}
+.card p{margin:0;color:var(--suave);font-size:14px}
+.numeros{max-width:1080px;margin:0 auto;padding:0 28px 72px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--linha)}
+.numeros div{padding:26px 0}
+.numeros b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em}
+.numeros span{color:var(--suave);font-size:13px}
+footer{max-width:1080px;margin:0 auto;padding:24px 28px 48px;color:var(--fraco);font-size:13px;border-top:1px solid var(--linha);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+@media (max-width:860px){.heroi{grid-template-columns:1fr;gap:36px;padding-top:28px}h1{font-size:46px}.codigo,.secoes{grid-template-columns:1fr}.numeros{grid-template-columns:1fr 1fr}.topo nav{gap:14px}}
 </style>
 </head>
 <body>
-<main>
-  <h1>cor-cinema</h1>
-  <p>A biblioteca de cor do Projeto Lumière, em TypeScript e Python, conferida contra o OpenColorIO, o OpenTimelineIO e o OpenEXR.</p>
-  <ul>
-    <li><a href="api/documents/Começar.html">Começar<small>Instalação, primeiros exemplos e espaços de cor</small></a></li>
-    <li><a href="api/documents/Formatos_de_estúdio.html">Formatos de estúdio<small>OpenTimelineIO, EDL, OpenColorIO, OpenEXR e ASC CDL</small></a></li>
-    <li><a href="api/documents/Como_os_números_são_conferidos.html">Como os números são conferidos<small>As referências externas e os resultados</small></a></li>
-    <li><a href="api/">Referência da API em TypeScript<small>Gerada com TypeDoc</small></a></li>
-    <li><a href="python/cor_cinema.html">Referência da API em Python<small>Gerada com pdoc</small></a></li>
-    <li><a href="https://anac-borba.github.io/projeto-lumiere/">Projeto Lumière<small>As quatro ferramentas, o caderno e a composição</small></a></li>
-  </ul>
-</main>
+<header class="topo"><b>Cor Cinema</b><nav><a href="api/documents/Começar.html">Guias</a><a href="api/">API</a><a href="python/cor_cinema.html">Python</a><a href="https://github.com/anac-borba/Gerador-de-LUT">GitHub</a></nav></header>
+
+<section class="heroi">
+  <div>
+    <div class="rotulo">Projeto Lumière · TypeScript e Python</div>
+    <h1>Cor Cinema</h1>
+    <p>A ciência de cor das ferramentas do Projeto Lumière: curvas log de câmera, ACES, LUTs, CDL e os formatos de estúdio, conferida contra o OpenColorIO a cada mudança.</p>
+    <div class="acoes"><a class="botao cheio" href="api/documents/Começar.html">Começar</a><a class="botao" href="api/documents/Como_os_números_são_conferidos.html">Como os números são conferidos</a></div>
+  </div>
+  <div class="faixas" aria-label="Uma rampa de cinza em ARRI LogC4 convertida para sRGB pela Cor Cinema">
+    <div class="legenda"><span>ARRI LogC4</span><span>imagem como sai da câmera</span></div>
+    <div class="faixa"><i style="background:#221f1b"></i><i style="background:#302d29"></i><i style="background:#3d3a37"></i><i style="background:#4b4845"></i><i style="background:#595652"></i><i style="background:#676460"></i><i style="background:#75726e"></i><i style="background:#83807c"></i><i style="background:#918e8a"></i><i style="background:#9f9c98"></i><i style="background:#adaaa6"></i><i style="background:#bbb8b4"></i></div>
+    <div class="seta">criarConversao('arri-logc4-awg4', 'srgb', { altasLuzes: 'suave' })</div>
+    <div class="faixa"><i style="background:#27180a"></i><i style="background:#45382f"></i><i style="background:#64564c"></i><i style="background:#8a796d"></i><i style="background:#b7a294"></i><i style="background:#eed4c3"></i><i style="background:#fae0ce"></i><i style="background:#fde2d0"></i><i style="background:#fee3d1"></i><i style="background:#fee4d2"></i><i style="background:#ffe4d2"></i><i style="background:#ffe4d2"></i></div>
+    <div class="legenda"><span>sRGB</span><span>altas luzes suavizadas</span></div>
+  </div>
+</section>
+
+<section class="instalar">
+  <div class="codigo">
+    <div><small>TypeScript · navegador e Node</small><pre>npm install cor-cinema
+
+<em>import</em> { criarConversao } <em>from</em> 'cor-cinema';</pre></div>
+    <div><small>Python · scripts e linha de comando</small><pre>pip install "cor-cinema[tudo]"
+
+<em>lumiere</em> lut --de logc4 --para rec709</pre></div>
+  </div>
+</section>
+
+<section class="secoes">
+  <a class="card" href="api/documents/Começar.html"><span class="n">01</span><h2>Começar</h2><p>Instalação, primeiros exemplos e os espaços de cor disponíveis.</p></a>
+  <a class="card" href="api/documents/Formatos_de_estúdio.html"><span class="n">02</span><h2>Formatos de estúdio</h2><p>OpenTimelineIO, EDL, configurações do OpenColorIO, OpenEXR e ASC CDL.</p></a>
+  <a class="card" href="api/documents/Como_os_números_são_conferidos.html"><span class="n">03</span><h2>Validação</h2><p>Cada cálculo e a referência externa que confere o resultado.</p></a>
+  <a class="card" href="api/"><span class="n">04</span><h2>API em TypeScript</h2><p>Todas as funções e tipos exportados.</p></a>
+  <a class="card" href="python/cor_cinema.html"><span class="n">05</span><h2>API em Python</h2><p>O pacote cor_cinema e o comando lumiere.</p></a>
+  <a class="card" href="https://anac-borba.github.io/projeto-lumiere/"><span class="n">06</span><h2>Projeto Lumière</h2><p>As ferramentas que usam a biblioteca.</p></a>
+</section>
+
+<section class="numeros">
+  <div><b>0,068%</b><span>erro máximo nas curvas de câmera</span></div>
+  <div><b>82,5%</b><span>da configuração de estúdio do ACES</span></div>
+  <div><b>2</b><span>linguagens com os mesmos números</span></div>
+  <div><b>3</b><span>sistemas e 3 navegadores nos testes</span></div>
+</section>
+
+<footer><span>Cor Cinema · licença MIT · Ana Clara Alcântara</span><span><a href="https://github.com/anac-borba/Gerador-de-LUT/blob/main/CONTRIBUTING.md">Contribuir</a> · <a href="https://github.com/anac-borba/Gerador-de-LUT/blob/main/ROADMAP.md">Roteiro</a></span></footer>
 </body>
 </html>

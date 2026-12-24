@@ -4,7 +4,7 @@
     "src/index.ts"
   ],
   "out": "../site/docs/api",
-  "name": "cor-cinema",
+  "name": "Cor Cinema",
   "readme": "none",
   "projectDocuments": [
     "../docs/guias/*.md"
@@ -22,5 +22,8 @@
     "python",
     "bash",
     "json"
-  ]
+  ],
+  "customCss": "../docs/typedoc.css",
+  "lightHighlightTheme": "github-dark",
+  "darkHighlightTheme": "github-dark"
 }

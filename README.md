@@ -15,13 +15,13 @@ Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)
 
 ## Documentação, Python e linha de comando
 
-- **[Documentação da cor-cinema](https://anac-borba.github.io/Gerador-de-LUT/docs/)**: guias, formatos de estúdio, como os números são conferidos e a referência da API em TypeScript e Python.
+- **[Documentação da Cor Cinema](https://anac-borba.github.io/Gerador-de-LUT/docs/)**: guias, formatos de estúdio, como os números são conferidos e a referência da API em TypeScript e Python.
 - **Pacote Python** em [`python/`](python/), com o comando `lumiere` para gerar LUTs, converter imagens, medir exposição e exportar os cortes de um vídeo para `.otio` e `.edl`.
 - [Como contribuir](CONTRIBUTING.md) · [Roteiro](ROADMAP.md) · [Governança](GOVERNANCE.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Segurança](SECURITY.md)
 
 ## Versões
 
-O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A API pública da cor-cinema só muda de forma incompatível numa versão principal nova, e as versões em TypeScript e Python têm sempre o mesmo número. As mudanças ficam no [CHANGELOG](CHANGELOG.md).
+O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A API pública da Cor Cinema só muda de forma incompatível numa versão principal nova, e as versões em TypeScript e Python têm sempre o mesmo número. As mudanças ficam no [CHANGELOG](CHANGELOG.md).
 
 ## Novo na versão 2.4
 

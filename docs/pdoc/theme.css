@@ -1,0 +1,3 @@
+:root{--pdoc-background:#0f0e13;--text:#ece8df;--muted:#a39e94;--link:#e8b07a;--link-hover:#f3c896;--code:#17161d;--active:#2a2832;--accent:#17161d;--accent2:#2a2832;--nav-hover:rgba(232,176,122,.08);--name:#e8b07a;--def:#d08770;--annotation:#8fbcbb}
+body{font-family:Inter,system-ui,sans-serif}
+code,pre{font-family:'JetBrains Mono',ui-monospace,monospace}

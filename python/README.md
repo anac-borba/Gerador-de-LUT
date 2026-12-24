@@ -1,4 +1,4 @@
-# cor-cinema para Python
+# Cor Cinema para Python
 
 A mesma biblioteca de cor do [Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/), escrita em Python com NumPy, para usar em scripts e pipelines de estúdio. Ela converte entre curvas log de câmera, gamuts e telas, gera LUTs, lê e escreve ASC CDL, mede exposição, encontra cortes em vídeo e exporta a linha do tempo para o OpenTimelineIO e para EDL.
 

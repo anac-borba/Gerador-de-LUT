@@ -1,4 +1,4 @@
-# cor-cinema
+# Cor Cinema
 
 Color science for film tools, with TypeScript types and a single small dependency (`yaml`, for OpenColorIO configs): camera log curves and gamuts, ACES, 3D LUTs (`.cube`, `.3dl`, trilinear and tetrahedral), ASC CDL, CIEDE2000, shot detection and palettes, plus the `.lumiere` project format.
 

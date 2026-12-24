@@ -1,6 +1,9 @@
 # Cor Cinema
 
+[![npm](https://img.shields.io/npm/v/cor-cinema)](https://www.npmjs.com/package/cor-cinema)
+
 Color science for film tools, with TypeScript types and a single small dependency (`yaml`, for OpenColorIO configs): camera log curves and gamuts, ACES, 3D LUTs (`.cube`, `.3dl`, trilinear and tetrahedral), ASC CDL, CIEDE2000, shot detection and palettes, plus the `.lumiere` project format.
+
 
 It is the engine behind the four tools of [the Lumière project](https://anac-borba.github.io/en/projeto-lumiere/). Works in Node and in the browser.
 

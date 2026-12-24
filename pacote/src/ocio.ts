@@ -97,6 +97,12 @@ function paraAces(id: string): [Fn, Fn] {
   return [criarConversao(id, 'aces2065-1', { altasLuzes: 'cortar' }), criarConversao('aces2065-1', id, { altasLuzes: 'cortar' })];
 }
 
+// O OpenColorIO aplica a curva da Canon com uma tabela de 0 a 1, então o código fora dessa faixa é cortado.
+const codigoLimitado = ([ida, volta]: [Fn, Fn]): [Fn, Fn] => {
+  const cortar = porCanal((v) => Math.min(1, Math.max(0, v)));
+  return [(rgb) => ida(cortar(rgb)), (rgb) => cortar(volta(rgb))];
+};
+
 const gamaEspelhada = (g: number): [(v: number) => number, (v: number) => number] => [espelho((v) => Math.pow(v, 1 / g)), espelho((v) => Math.pow(v, g))];
 
 const PQ = { m1: 2610 / 16384, m2: (2523 / 4096) * 128, c1: 3424 / 4096, c2: (2413 / 4096) * 32, c3: (2392 / 4096) * 32 };
@@ -229,6 +235,11 @@ export const BUILTINS: Record<string, () => [Fn, Fn]> = {
   'SONY_SLOG3-SGAMUT3.CINE_to_ACES2065-1': () => paraAces('sony-slog3-sgamut3cine'),
   'PANASONIC_VLOG-VGAMUT_to_ACES2065-1': () => paraAces('panasonic-vlog-vgamut'),
   'RED_LOG3G10-RWG_to_ACES2065-1': () => paraAces('red-log3g10-rwg'),
+  'CANON_CLOG3-CGAMUT_to_ACES2065-1': () => codigoLimitado(paraAces('canon-clog3-cgamut')),
+  'CURVE - CANON_CLOG3_to_LINEAR': () => codigoLimitado([porCanal(CURVAS.clog3.paraLinear), porCanal(CURVAS.clog3.deLinear)]),
+  'APPLE_LOG_to_ACES2065-1': () => paraAces('apple-log-rec2020'),
+  'APPLE_LOG-APPLEWG_to_ACES2065-1': () => paraAces('apple-log2-applewg'),
+  'CURVE - APPLE_LOG_to_LINEAR': () => [porCanal(CURVAS.applelog.paraLinear), porCanal(CURVAS.applelog.deLinear)],
   'DISPLAY - CIE-XYZ-D65_to_sRGB': () => tela('rec709', CURVAS.srgb.deLinear, CURVAS.srgb.paraLinear),
   'DISPLAY - CIE-XYZ-D65_to_sRGB - MIRROR NEGS': () => tela('rec709', espelho(CURVAS.srgb.deLinear), espelho(CURVAS.srgb.paraLinear)),
   'DISPLAY - CIE-XYZ-D65_to_DisplayP3': () => tela('p3d65', espelho(CURVAS.srgb.deLinear), espelho(CURVAS.srgb.paraLinear)),

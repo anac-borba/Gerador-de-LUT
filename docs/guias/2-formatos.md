@@ -18,13 +18,13 @@ Nos testes, a biblioteca oficial `opentimelineio` e o adaptador CMX 3600 leem os
 
 `parseOcioConfig` lê um arquivo `.ocio` e `createProcessor(config, de, para)` devolve a função de conversão. Entre um espaço de cena e um de tela, a conversão passa pela `default_view_transform` da configuração, como no OpenColorIO.
 
-São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). As transformações de saída do ACES 2.0 também são implementadas, com o modelo de cor JMh, a curva de tom e a compressão de croma e de gamut: o quinto argumento de `createProcessor` escolhe a vista, e sem ele vale a vista padrão. O que não é implementado (C-Log, Apple Log, `FileTransform`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
+São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). As transformações de saída do ACES 2.0 também são implementadas, com o modelo de cor JMh, a curva de tom e a compressão de croma e de gamut: o quinto argumento de `createProcessor` escolhe a vista, e sem ele vale a vista padrão. O que não é implementado (Canon Log 2, `FileTransform`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
 
-Na configuração de estúdio do ACES que vem com o OpenColorIO 2.6, 93% das conversões de e para ACES2065-1 são suportadas, com diferença máxima de 0,16% em relação ao OpenColorIO.
+Na configuração de estúdio do ACES que vem com o OpenColorIO 2.6, 98% das conversões de e para ACES2065-1 são suportadas, com diferença máxima de 0,16% em relação ao OpenColorIO.
 
 ## OpenEXR
 
-`readExr(buffer)` lê EXR scanline com canais half, float ou uint e compressão NONE, RLE, ZIPS ou ZIP. Os arquivos de teste são gravados pela biblioteca OpenEXR oficial e os valores lidos precisam ser idênticos. EXR em blocos (tiled), com várias partes ou com compressão PIZ, PXR24, B44 ou DWA gera `ExrNaoSuportado`.
+`readExr(buffer)` lê EXR scanline com canais half, float ou uint e compressão NONE, RLE, ZIPS, ZIP ou PIZ. Os arquivos de teste são gravados pela biblioteca OpenEXR oficial e os valores lidos precisam ser idênticos. EXR em blocos (tiled), com várias partes ou com compressão PXR24, B44 ou DWA gera `ExrNaoSuportado`.
 
 ## ASC CDL
 

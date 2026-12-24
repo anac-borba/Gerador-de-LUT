@@ -25,6 +25,7 @@ export const TEXTOS: Dicionario = {
   paleta: { pt: 'Sombras, meios-tons e altas luzes da referência', en: 'Reference shadows, midtones and highlights' },
   abrirOcio: { pt: 'Abrir configuração do OpenColorIO (.ocio)', en: 'Open an OpenColorIO config (.ocio)' },
   ocioInfo: { pt: '{c}: {s} de {n} espaços de cor disponíveis. Entre cena e tela, a conversão passa pela vista escolhida, como as transformações de saída do ACES 2.0.', en: '{c}: {s} of {n} color spaces available. Between scene and display, the conversion goes through the chosen view, such as the ACES 2.0 output transforms.' },
+  baixarDctl: { pt: 'DCTL do DaVinci Resolve Studio: a conversão de câmera em ponto flutuante, sem LUT, com o visual embutido. Na versão gratuita do Resolve, use o .cube.', en: 'DaVinci Resolve Studio DCTL: the camera conversion in floating point, without a LUT, with the look embedded. In the free version of Resolve, use the .cube.' },
   vistaOcio: { pt: 'Vista usada entre cena e tela', en: 'View used between scene and display' },
   ocioSemConfig: { pt: 'Abra uma configuração .ocio primeiro.', en: 'Open an .ocio config first.' },
   exrComoAcescct: { pt: 'EXR lido como {e} e codificado em ACEScct para a prévia. A entrada passou para ACEScct.', en: 'EXR read as {e} and encoded to ACEScct for the preview. The input was set to ACEScct.' },

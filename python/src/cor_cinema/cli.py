@@ -22,10 +22,8 @@ def _ler_imagem(caminho: str) -> tuple[np.ndarray, bool]:
             import OpenEXR
         except ImportError as e:
             raise SystemExit('Para ler EXR instale: pip install "cor-cinema[exr]"') from e
-        with OpenEXR.File(caminho) as f:
+        with OpenEXR.File(caminho, separate_channels=True) as f:
             canais = f.channels()
-            if 'RGB' in canais:
-                return np.asarray(canais['RGB'].pixels, dtype=np.float64), True
             return np.stack([np.asarray(canais[c].pixels, dtype=np.float64) for c in 'RGB'], axis=-1), True
     try:
         from PIL import Image

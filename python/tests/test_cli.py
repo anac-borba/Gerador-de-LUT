@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 import numpy as np
 import pytest
-from cor_cinema.cli import main
+from cor_cinema.cli import _ler_imagem, main
 from cor_cinema import ler_cube
 
 FIX = Path(__file__).parent / 'fixtures'
@@ -57,3 +57,14 @@ def test_exposicao_exr(capsys):
     exr = Path(__file__).parents[2] / 'pacote' / 'test' / 'fixtures' / 'zip-float.exr'
     main(['exposicao', str(exr)])
     assert 'zona    V' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('nome,tipo', [('zip-half', 'half'), ('zip-float', 'float')])
+def test_ler_exr_com_e_sem_alfa(nome, tipo):
+    pytest.importorskip('OpenEXR')
+    fixtures = Path(__file__).parents[2] / 'pacote' / 'test' / 'fixtures'
+    ref = json.loads((fixtures / 'exr-esperado.json').read_text())
+    rgb, linear = _ler_imagem(str(fixtures / f'{nome}.exr'))
+    assert linear and rgb.shape == (ref['altura'], ref['largura'], 3)
+    for i, c in enumerate('RGB'):
+        np.testing.assert_array_equal(rgb[..., i].ravel()[::ref['passo']].astype(np.float32), np.float32(ref['esperado'][tipo][c]))

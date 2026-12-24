@@ -27,6 +27,12 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A 
 
 O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como código, em ponto flutuante, e o visual embutido no mesmo arquivo. Diferente de uma LUT, a conversão não perde precisão entre os pontos da grade. Para usar, abra no Resolve *Project Settings → Color Management → Open LUT Folder*, copie o arquivo para lá e reinicie o Resolve; ele aparece no menu de LUTs de cada nó. DCTL só funciona no DaVinci Resolve Studio; na versão gratuita, use o `.cube`. Nos testes, cada DCTL é compilado como C e conferido com a Cor Cinema em todas as combinações de câmera e tela.
 
+## Novo na versão 2.5
+
+- Exportação em DCTL para o DaVinci Resolve Studio, com a conversão de câmera em ponto flutuante e o visual no mesmo arquivo.
+- Transformações de saída do ACES 2.0 nas configurações do OpenColorIO, com um seletor para escolher a vista entre cena e tela.
+- Telas HDR (PQ, HLG de 1000 nits e Display P3 HDR) e o ADX10/ADX16 dos scanners de película, também pelas configurações do OpenColorIO.
+
 ## Novo na versão 2.4
 
 - Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída.

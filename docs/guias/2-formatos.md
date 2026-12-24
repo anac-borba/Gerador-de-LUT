@@ -24,7 +24,7 @@ Na configuração de estúdio do ACES que vem com o OpenColorIO 2.6, 98% das con
 
 ## OpenEXR
 
-`readExr(buffer)` lê EXR scanline com canais half, float ou uint e compressão NONE, RLE, ZIPS ou ZIP. Os arquivos de teste são gravados pela biblioteca OpenEXR oficial e os valores lidos precisam ser idênticos. EXR em blocos (tiled), com várias partes ou com compressão PIZ, PXR24, B44 ou DWA gera `ExrNaoSuportado`.
+`readExr(buffer)` lê EXR scanline com canais half, float ou uint e compressão NONE, RLE, ZIPS, ZIP ou PIZ. Os arquivos de teste são gravados pela biblioteca OpenEXR oficial e os valores lidos precisam ser idênticos. EXR em blocos (tiled), com várias partes ou com compressão PXR24, B44 ou DWA gera `ExrNaoSuportado`.
 
 ## ASC CDL
 

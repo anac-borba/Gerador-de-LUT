@@ -18,7 +18,19 @@ Nos testes, a biblioteca oficial `opentimelineio` e o adaptador CMX 3600 leem os
 
 `parseOcioConfig` lê um arquivo `.ocio` e `createProcessor(config, de, para)` devolve a função de conversão. Entre um espaço de cena e um de tela, a conversão passa pela `default_view_transform` da configuração, como no OpenColorIO.
 
-São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). O que não é implementado (as transformações de saída do ACES 2.0, C-Log, Apple Log, `FileTransform`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
+São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). O que não é implementado (as transformações de saída do ACES 2.0, C-Log, Apple Log, `FileTransform` com formatos diferentes de `.cube`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
+
+### LUTs citadas na configuração
+
+O segundo argumento de `parseOcioConfig` traz o conteúdo dos arquivos `.cube` da pasta, com o caminho relativo ao `.ocio` como chave:
+
+```ts
+const config = parseOcioConfig(texto, { 'luts/look.cube': conteudoDoCube });
+```
+
+O `src` de cada `FileTransform` é procurado como no OpenColorIO: em cada pasta de `search_path`, na ordem, ou na pasta do `.ocio` quando não há `search_path`. Variáveis de contexto (`$PLANO`, `${PLANO}`, `%PLANO%`) usam o valor padrão de `environment`. `referencedFiles(config)` lista os `.cube` citados e mostra quais faltam; usar um que falta gera `ArquivoAusente`.
+
+São lidos `.cube` 1D, 3D e os do Resolve com as duas LUTs. A interpolação 3D é tetraédrica com `tetrahedral` ou `best` e linear nos outros casos. A inversa existe só para LUT 1D: um espaço definido por uma LUT 3D serve num sentido só, e `supportedColorSpaces(config, 'entrada')` ou `'saida'` mostra em qual.
 
 Na configuração de estúdio do ACES que vem com o OpenColorIO 2.6, 93% das conversões de e para ACES2065-1 são suportadas, com diferença máxima de 0,16% em relação ao OpenColorIO.
 

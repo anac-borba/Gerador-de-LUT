@@ -25,7 +25,7 @@ The project follows [semantic versioning](https://semver.org/). The Cor Cinema p
 
 ## New in 2.4
 
-- OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output.
+- OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output. If it names `.cube` LUTs, open the whole folder.
 - OpenEXR images as footage, encoded to ACEScct for the preview.
 - CDL also as `.ccc`.
 - In the library: OpenTimelineIO, EDL, EXR reading and an OpenColorIO config interpreter, all checked against the official libraries.

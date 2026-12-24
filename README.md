@@ -25,7 +25,7 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A 
 
 ## Novo na versão 2.4
 
-- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída.
+- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída. Se ele cita LUTs `.cube`, abra a pasta inteira.
 - Imagens OpenEXR como material, convertidas para ACEScct na prévia.
 - CDL também em `.ccc`.
 - Na biblioteca: OpenTimelineIO, EDL, leitura de EXR e interpretador de configurações do OpenColorIO, todos conferidos com as bibliotecas oficiais.

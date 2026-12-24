@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseOcioConfig, createProcessor, NaoSuportado, supportedColorSpaces } from '../src/index.js';
+import { parseOcioConfig, createProcessor, NaoSuportado, ArquivoAusente, referencedFiles, supportedColorSpaces, type Rgb } from '../src/index.js';
 
 const config = parseOcioConfig(readFileSync(new URL('../validacao/studio-config.ocio', import.meta.url), 'utf8'));
 const ref = JSON.parse(readFileSync(new URL('../validacao/referencia-config.json', import.meta.url), 'utf8'));
@@ -42,4 +42,44 @@ test('bate com o OpenColorIO em todas as conversões que suporta', () => {
 test('avisa com clareza o que não suporta', () => {
   assert.throws(() => createProcessor(config, 'Apple Log', 'ACES2065-1')([0.18, 0.18, 0.18]), NaoSuportado);
   assert.ok(supportedColorSpaces(config).includes('ARRI LogC4'));
+});
+
+const PASTA = new URL('../validacao/config-luts/', import.meta.url);
+const textoLuts = readFileSync(new URL('config.ocio', PASTA), 'utf8');
+const NOMES = ['luts/curva.cube', 'luts/dificil.cube', 'luts/visual.cube', 'extras/resolve.cube', 'extras/planos/cena01.cube'];
+const arquivos = Object.fromEntries(NOMES.map((n) => [n, readFileSync(new URL(n, PASTA), 'utf8')]));
+const refLuts = JSON.parse(readFileSync(new URL('../validacao/referencia-luts.json', import.meta.url), 'utf8'));
+
+test('FileTransform com .cube bate com o OpenColorIO: 1D, 3D, Resolve, inversa e caminhos', () => {
+  const comLuts = parseOcioConfig(textoLuts, arquivos);
+  assert.equal(refLuts.casos.length, 13);
+  for (const c of refLuts.casos) {
+    const f = createProcessor(comLuts, c.de, c.para);
+    refLuts.pontos.forEach((p: Rgb, i: number) => f(p).forEach((v, k) =>
+      assert.ok(Math.abs(v - c.saida[i][k]) < 1e-5, `${c.de} → ${c.para} em ${p}, canal ${k}: ${v} x ${c.saida[i][k]}`)));
+  }
+});
+
+test('FileTransform: arquivo que falta, formato não lido e LUT 3D invertida têm erro claro', () => {
+  const semLuts = parseOcioConfig(textoLuts);
+  assert.throws(() => createProcessor(semLuts, 'curva 1D', 'referencia'), (e) => e instanceof ArquivoAusente && e instanceof NaoSuportado && e.arquivo === 'curva.cube');
+  assert.equal(referencedFiles(semLuts).filter((r) => r.chave === undefined).length, 6);
+  const comLuts = parseOcioConfig(textoLuts, arquivos);
+  assert.deepEqual(new Set(referencedFiles(comLuts).map((r) => r.chave)), new Set(NOMES));
+  assert.throws(() => createProcessor(comLuts, 'referencia', 'visual linear')([0.5, 0.5, 0.5]), /invertida com LUT 3D/);
+  assert.throws(() => createProcessor(parseOcioConfig(textoLuts.replaceAll('curva.cube', 'curva.spi1d'), arquivos), 'curva 1D', 'referencia'), /só \.cube/);
+  assert.throws(() => createProcessor(parseOcioConfig(textoLuts, { ...arquivos, 'luts/curva.cube': 'LUT_1D_SIZE 4\n0 0 0' }), 'curva 1D', 'referencia'), /luts\/curva\.cube.*esperava 4/);
+});
+
+test('supportedColorSpaces separa entrada e saída quando a LUT só vale num sentido', () => {
+  const comLuts = parseOcioConfig(textoLuts, arquivos);
+  assert.ok(supportedColorSpaces(comLuts, 'entrada').includes('visual linear'));
+  assert.ok(!supportedColorSpaces(comLuts, 'saida').includes('visual linear'));
+  assert.ok(!supportedColorSpaces(comLuts).includes('visual linear'));
+  assert.ok(supportedColorSpaces(comLuts).includes('curva 1D'));
+});
+
+test('caminhos com barra invertida ou ./ encontram o arquivo', () => {
+  const windows = Object.fromEntries(Object.entries(arquivos).map(([k, v]) => [`.\\${k.replaceAll('/', '\\')}`, v]));
+  assert.ok(referencedFiles(parseOcioConfig(textoLuts, windows)).every((r) => r.chave));
 });

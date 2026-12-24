@@ -23,9 +23,9 @@ test('regressão visual: a imagem gradada dos dois exemplos continua igual (grad
     const p = await b.newPage({ locale: 'pt-BR' });
     await p.goto(`http://localhost:${servidor.address().port}/`);
     await p.waitForSelector('html[data-pronto]');
-    const medir = async (botao) => {
+    const medir = async (botao, foto) => {
       await p.click(botao);
-      await p.waitForFunction(() => !document.querySelector('#baixarCube').disabled);
+      await p.waitForFunction((f) => document.querySelector('#mAlvo').style.backgroundImage.includes(f), foto);
       await p.waitForTimeout(400);
       return p.evaluate(() => {
         const fonte = document.getElementById('tela');
@@ -38,7 +38,7 @@ test('regressão visual: a imagem gradada dos dois exemplos continua igual (grad
         return Array.from(g.getImageData(0, 0, 12, 6).data).filter((_, i) => i % 4 !== 3);
       });
     };
-    const atual = { srgb: await medir('#exemplo'), logc4: await medir('#exemploLog') };
+    const atual = { srgb: await medir('#exemplo', 'original.jpg'), logc4: await medir('#exemploLog', 'original-logc4.jpg') };
     if (!existsSync(BASE) || process.env.ATUALIZAR_REFERENCIA) { await writeFile(BASE, JSON.stringify(atual)); return; }
     const ref = JSON.parse(await readFile(BASE, 'utf8'));
     for (const k of Object.keys(ref)) {

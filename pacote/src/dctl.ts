@@ -1,5 +1,5 @@
 import { ACES_CCT, APPLE_LOG, CLOG3, LOGC3, LOGC4, ESPACOS, espaco, matrizDaConversao, type OpcoesDeConversao } from './espacos.js';
-import type { Lut } from './lut.js';
+import { withoutDomain, type Lut } from './lut.js';
 
 const f = (n: number) => {
   const s = Number.isInteger(n) ? n.toFixed(1) : n.toPrecision(10).replace(/0+$/, '').replace(/\.$/, '.0');
@@ -60,9 +60,9 @@ export function toDctl(de: string, para: string, opcoes: OpcoesDctl = {}): strin
   linhas.push(`// Entrada: ${A.nome}. Saída: ${B.nome}.${suave ? ` Altas luzes suaves a partir de ${joelho}.` : ''}`);
   linhas.push('');
   if (opcoes.lut) {
-    const n = opcoes.lut.tamanho;
+    const lut = withoutDomain(opcoes.lut), n = lut.tamanho;
     linhas.push('DEFINE_CUBE_LUT(visual)', '{', `LUT_3D_SIZE ${n}`);
-    for (let i = 0; i < opcoes.lut.dados.length; i += 3) linhas.push(`${opcoes.lut.dados[i].toFixed(6)} ${opcoes.lut.dados[i + 1].toFixed(6)} ${opcoes.lut.dados[i + 2].toFixed(6)}`);
+    for (let i = 0; i < lut.dados.length; i += 3) linhas.push(`${lut.dados[i].toFixed(6)} ${lut.dados[i + 1].toFixed(6)} ${lut.dados[i + 2].toFixed(6)}`);
     linhas.push('}', '');
   }
   linhas.push(`__DEVICE__ float para_linear(float v) { ${PARA_LINEAR[A.curva]} }`);

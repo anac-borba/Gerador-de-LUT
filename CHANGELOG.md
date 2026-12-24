@@ -6,6 +6,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 - Configurações do OpenColorIO com LUTs `.cube` (`FileTransform`): escolha a pasta da configuração e as LUTs 1D, 3D e do Resolve são aplicadas, com diferença menor que 0,00001 para o OpenColorIO. LUTs 3D valem só no sentido em que foram escritas.
 - Quando a conversão escolhida não é possível, o Gerador de LUT mostra o motivo e desliga a exportação, em vez de manter a LUT anterior.
+- Transformações de saída do ACES 2.0 (SDR, HDR e cinema, 24 vistas), portadas do OpenColorIO e conferidas contra ele com diferença máxima de 0,001%. No Gerador de LUT, um seletor escolhe a vista usada entre cena e tela.
 - Cor Cinema lê telas HDR das configurações do OpenColorIO (PQ em Rec.2100 e P3-D65, HLG de 1000 nits, Display P3 HDR) e o ADX10/ADX16 dos scanners de película. A cobertura da configuração de estúdio do ACES sobe de 82,5% para 93%, com a mesma diferença máxima de 0,16%.
 
 ## 2.4.0 — 2026-12-23

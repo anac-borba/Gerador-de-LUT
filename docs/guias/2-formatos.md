@@ -18,7 +18,8 @@ Nos testes, a biblioteca oficial `opentimelineio` e o adaptador CMX 3600 leem os
 
 `parseOcioConfig` lê um arquivo `.ocio` e `createProcessor(config, de, para)` devolve a função de conversão. Entre um espaço de cena e um de tela, a conversão passa pela `default_view_transform` da configuração, como no OpenColorIO.
 
-São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). O que não é implementado (as transformações de saída do ACES 2.0, C-Log, Apple Log, `FileTransform` com formatos diferentes de `.cube`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
+São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). As transformações de saída do ACES 2.0 também são implementadas, com o modelo de cor JMh, a curva de tom e a compressão de croma e de gamut: o quinto argumento de `createProcessor` escolhe a vista, e sem ele vale a vista padrão. O que não é implementado (C-Log, Apple Log, `FileTransform` com formatos diferentes de `.cube`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
+
 
 ### LUTs citadas na configuração
 

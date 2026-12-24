@@ -2,6 +2,7 @@ import { parseDocument, isMap, isSeq, isScalar, type Node } from 'yaml';
 import { CURVAS, GAMUTS, criarConversao, inverter, matrizRgbParaXYZ, matrizAdaptacao, multiplicar, aplicarMatriz, type Rgb, type Matriz } from './espacos.js';
 import { applyCdl } from './cdl.js';
 import { parseCubeFile, applyCubeFile, invertCube1d, type ArquivoCube } from './cube.js';
+import { aces2Renderizacao, type Primarias } from './aces2.js';
 
 export type Fn = (rgb: Rgb) => Rgb;
 
@@ -180,6 +181,52 @@ function adx(escala: number, deslocamento: number): [Fn, Fn] {
     (rgb) => aplicarMatriz(exposicaoParaAces, aplicarMatriz(cddParaCid, rgb.map((v) => v * escala + deslocamento) as Rgb).map((d) => Math.pow(10, densidadeParaLogExposicao(d))) as Rgb),
     (aces) => aplicarMatriz(cidInv, aplicarMatriz(acesInv, aces).map((x) => logExposicaoParaDensidade(Math.log10(Math.max(x, 1e-30)))) as Rgb).map((v) => (v - deslocamento) / escala) as Rgb,
   ];
+}
+
+const D60: [number, number] = [0.32168, 0.33767];
+const PRIMARIAS_ACES2: Record<string, Primarias> = {
+  REC709: { primarias: GAMUTS.rec709.primarias as Primarias['primarias'], branco: GAMUTS.rec709.branco },
+  P3: { primarias: GAMUTS.p3d65.primarias as Primarias['primarias'], branco: GAMUTS.p3d65.branco },
+  REC2020: { primarias: GAMUTS.rec2020.primarias as Primarias['primarias'], branco: GAMUTS.rec2020.branco },
+  'REC709-D60': { primarias: GAMUTS.rec709.primarias as Primarias['primarias'], branco: D60 },
+  'P3-D60': { primarias: GAMUTS.p3d65.primarias as Primarias['primarias'], branco: D60 },
+  'REC2020-D60': { primarias: GAMUTS.rec2020.primarias as Primarias['primarias'], branco: D60 },
+  'XYZ-E': { primarias: [[1, 0], [0, 1], [0, 0]], branco: [1 / 3, 1 / 3] },
+};
+
+function saidaAces2(pico: number, limite: Primarias, codificacao: Primarias, escalaLinear: number, simularBranco: boolean): [Fn, Fn] {
+  const [ida, volta] = aces2Renderizacao(pico, limite);
+  const ap0ParaAp1 = multiplicar(inverter(matrizRgbParaXYZ(GAMUTS.ap1)), matrizRgbParaXYZ(GAMUTS.ap0)), ap1ParaAp0 = inverter(ap0ParaAp1);
+  const teto = 8 * (128 + 768 * (Math.log(pico / 100) / Math.log(10000 / 100))), picoN = pico / 100;
+  const limitar = (v: Rgb, max: number): Rgb => [Math.min(max, Math.max(0, v[0])), Math.min(max, Math.max(0, v[1])), Math.min(max, Math.max(0, v[2]))];
+  let escala = escalaLinear;
+  if (simularBranco) {
+    const b = aplicarMatriz(multiplicar(inverter(matrizRgbParaXYZ(codificacao)), matrizRgbParaXYZ(limite)), [1, 1, 1]);
+    escala *= 1 / Math.max(b[0], b[1], b[2]);
+  }
+  const paraXyz = matrizRgbParaXYZ(limite), deXyz = inverter(paraXyz);
+  return [
+    (aces) => {
+      const v = aplicarMatriz(ap1ParaAp0, limitar(aplicarMatriz(ap0ParaAp1, aces), teto));
+      const r = limitar(ida(v), picoN);
+      return aplicarMatriz(paraXyz, [r[0] * escala, r[1] * escala, r[2] * escala]);
+    },
+    (xyz) => {
+      const r = aplicarMatriz(deXyz, xyz);
+      const v = volta(limitar([r[0] / escala, r[1] / escala, r[2] / escala], picoN));
+      return aplicarMatriz(ap1ParaAp0, limitar(aplicarMatriz(ap0ParaAp1, v), teto));
+    },
+  ];
+}
+
+function builtinAces2(estilo: string): (() => [Fn, Fn]) | undefined {
+  const m = /^ACES-OUTPUT - ACES2065-1_to_CIE-XYZ-D65 - (SDR|HDR)-(\d+)nit-(REC709|P3|REC2020)(?:-(D65|D60))?(?:-in-(REC709|P3|REC2020|XYZ)-?(D65|E)?)?_2\.0$/.exec(estilo);
+  if (!m) return undefined;
+  const nits = Number(m[2]), cinema = nits === 108 || nits === 300;
+  const lim = PRIMARIAS_ACES2[m[3] + (m[4] === 'D60' ? '-D60' : '')];
+  const cod = m[5] ? PRIMARIAS_ACES2[m[5] === 'XYZ' ? 'XYZ-E' : m[5]] : lim;
+  const simular = m[5] !== undefined && !(m[5] === 'XYZ' && nits === 100);
+  return () => saidaAces2(cinema ? nits * (100 / 48) : nits, lim, cod, cinema ? 0.48 : 1, simular);
 }
 
 export const BUILTINS: Record<string, () => [Fn, Fn]> = {
@@ -391,7 +438,7 @@ export function transformToFunction(t: Transformacao | undefined, inversa = fals
         return [(v) => applyCdl(cdl, v), () => { throw new NaoSuportado('CDLTransform invertida'); }];
       }
       case 'BuiltinTransform': {
-        const b = BUILTINS[String(t.style)];
+        const b = BUILTINS[String(t.style)] ?? builtinAces2(String(t.style));
         if (!b) throw new NaoSuportado(`BuiltinTransform "${t.style}"`);
         return b();
       }
@@ -424,20 +471,22 @@ function daCena(e: EspacoOcio, ctx: Contexto): Fn {
   return e.daReferencia ? transformToFunction(e.daReferencia, false, ctx) : e.paraReferencia ? transformToFunction(e.paraReferencia, true, ctx) : (v) => v;
 }
 
-function vistaPadrao(config: ConfigOcio) {
-  const v = config.transformacoesDeVista.find((x) => x.nome === config.vistaPadrao) ?? config.transformacoesDeVista[0];
+function vistaPadrao(config: ConfigOcio, nome?: string) {
+  if (nome !== undefined && !config.transformacoesDeVista.some((x) => x.nome === nome)) throw new Error(`a configuração não tem a vista "${nome}"`);
+  const v = config.transformacoesDeVista.find((x) => x.nome === (nome ?? config.vistaPadrao)) ?? config.transformacoesDeVista[0];
   if (!v) throw new NaoSuportado('configuração sem view_transforms para ligar cena e tela');
   return v;
 }
 
-export function createProcessor(config: ConfigOcio, de: string, para: string, ctx: Contexto = {}): Fn {
+/** Converte entre dois espaços da configuração. Entre cena e tela, passa pela vista indicada ou pela vista padrão. */
+export function createProcessor(config: ConfigOcio, de: string, para: string, ctx: Contexto = {}, vista?: string): Fn {
   const c = { ...ctx, config };
   const A = findColorSpace(config, de), B = findColorSpace(config, para);
   if (A === B || A.dados || B.dados) return (v) => v;
   const ida = paraCena(A, c), volta = daCena(B, c);
   let ponte: Fn = (v) => v;
   if (A.referencia !== B.referencia) {
-    const vt = vistaPadrao(config);
+    const vt = vistaPadrao(config, vista);
     ponte = A.referencia === 'scene'
       ? (vt.daCena ? transformToFunction(vt.daCena, false, c) : transformToFunction(vt.paraCena, true, c))
       : (vt.paraCena ? transformToFunction(vt.paraCena, false, c) : transformToFunction(vt.daCena, true, c));

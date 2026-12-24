@@ -12,6 +12,7 @@ Tudo que a Cor Cinema calcula tem uma referência externa.
 | ACES2065-1 para telas | OpenColorIO | erro máximo de 0,1% |
 | Configuração de estúdio do ACES | OpenColorIO 2.6 | 93% das conversões, diferença máxima de 0,16% |
 | LUTs `.cube` citadas num `.ocio` | OpenColorIO (`FileTransform`) | diferença menor que 0,00001 |
+| Transformações de saída do ACES 2.0 | OpenColorIO 2.6 | as 24 vistas de SDR, HDR e cinema, diferença máxima de 0,001% |
 | Linha do tempo e EDL | `opentimelineio` e adaptador CMX 3600 | durações iguais |
 | `.cc` e `.ccc` | `FileTransform` do OpenColorIO | diferença menor que 0,0001 |
 | Leitura de EXR | arquivos gravados pela biblioteca OpenEXR | valores idênticos |

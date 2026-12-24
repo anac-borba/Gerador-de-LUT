@@ -118,8 +118,9 @@ function conversaoOcio(de: string, para: string) {
   if (!(ocio(de) && ocio(para)) && !configOcio.espacos.some((e) => [e.nome, ...e.aliases].some((n) => n.toLowerCase() === ponte.toLowerCase()))) throw new Error(t('ocioSemAces'));
   const lado = (id: string, ida: boolean) => ocio(id) ? id.slice(5) : null;
   const a = lado(de, true), b = lado(para, false);
-  const pA = a ? createProcessor(configOcio, a, b ?? ponte) : null;
-  const pB = b ? createProcessor(configOcio, a ?? ponte, b) : null;
+  const vista = $<HTMLSelectElement>('vistaOcio').value || undefined;
+  const pA = a ? createProcessor(configOcio, a, b ?? ponte, {}, vista) : null;
+  const pB = b ? createProcessor(configOcio, a ?? ponte, b, {}, vista) : null;
   if (a && b) return pA!;
   if (a) { const f = criarConversao('aces2065-1', para); return (v: Rgb) => f(pA!(v)); }
   const f = criarConversao(de, 'aces2065-1'); return (v: Rgb) => pB!(f(v));
@@ -138,13 +139,14 @@ function erroDaConversao(): string | null {
 }
 
 function usarConfigOcio(config: ConfigOcio) {
-  const antes = { entrada: entrada(), saida: saida() };
+  const antes = { entrada: entrada(), saida: saida() }, vista = $<HTMLSelectElement>('vistaOcio').value;
   configOcio = config;
   preencherOcio();
   for (const id of ['entrada', 'saida'] as const) {
     const sel = $<HTMLSelectElement>(id);
     sel.value = [...sel.options].some((o) => o.value === antes[id]) ? antes[id] : 'srgb';
   }
+  if (config.transformacoesDeVista.some((v) => v.nome === vista)) $<HTMLSelectElement>('vistaOcio').value = vista;
   if (Object.values(antes).some((v) => v.startsWith('ocio:'))) analisarAlvo();
 }
 
@@ -158,6 +160,11 @@ function preencherOcio() {
     g.innerHTML = listas[id].map((n) => `<option value="ocio:${esc(n)}">${esc(n)}</option>`).join('');
     $(id).appendChild(g);
   }
+  const vistas = configOcio.transformacoesDeVista.map((v) => v.nome);
+  const sel = $<HTMLSelectElement>('vistaOcio');
+  sel.innerHTML = vistas.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  sel.value = vistas.find((n) => n.startsWith('ACES 2.0 - SDR')) ?? configOcio.vistaPadrao ?? vistas[0] ?? '';
+  sel.hidden = !vistas.length;
   const faltam = referencedFiles(configOcio).filter((r) => r.chave === undefined).map((r) => r.src);
   $('ocioInfo').textContent = t('ocioInfo', { n: configOcio.espacos.length, s: new Set([...listas.entrada, ...listas.saida]).size, c: configOcio.nome ?? '' })
     + (faltam.length ? ` ${t('ocioFaltam', { n: faltam.length, l: faltam.slice(0, 3).join(', ') + (faltam.length > 3 ? '…' : '') })}` : '');
@@ -541,7 +548,7 @@ $('pbFiltro').addEventListener('change', () => recalcular());
 [['pbExp', 'oExp'], ['pbCon', 'oPbCon'], ['pbHal', 'oHal'], ['pbGrao', 'oGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
 [['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));
 $('tamanho').addEventListener('change', recalcular);
-['entrada', 'saida', 'altas'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
+['entrada', 'saida', 'altas', 'vistaOcio'].forEach((id) => $(id).addEventListener('change', () => { externa = null; analisarAlvo(); }));
 
 const nomeBase = () => `${nomeRef}_${entrada()}_para_${saida()}`;
 $('baixarCube').addEventListener('click', () => lut && baixar(new Blob([toCube(lut, `${resumo()}`)], { type: 'text/plain' }), `${nomeBase()}.cube`));

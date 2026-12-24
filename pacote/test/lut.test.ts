@@ -45,3 +45,19 @@ test('arquivos inválidos dão erro', () => {
   assert.throws(() => parseCube('LUT_3D_SIZE 2\n0 0 0'), /inválido/);
   assert.throws(() => parse3dl('0 512 1023\n0 0 0'), /inválido/);
 });
+
+test('.cube com domínio: DOMAIN_MIN, DOMAIN_MAX e LUT_3D_INPUT_RANGE valem para a entrada', () => {
+  const eixo = [0, 0.5, 1], cores = eixo.flatMap((b) => eixo.flatMap((g) => eixo.map((r) => `${r} ${g} ${b}`))).join('\n');
+  const lut = parseCube(`LUT_3D_SIZE 3\nDOMAIN_MIN -0.5 0 0\nDOMAIN_MAX 1.5 2 4\n${cores}`);
+  const perto = (a: number[], b: number[]) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-6, `${a} x ${b}`));
+  for (const modo of ['trilinear', 'tetraedrica'] as const) {
+    perto(applyLut(lut, 0.5, 0.5, 1, modo), [0.5, 0.25, 0.25]);
+    perto(applyLut(lut, -1, 2, 8, modo), [0, 1, 1]);
+  }
+  perto(applyLut(parseCube(toCube(lut)), 0.3, 0.7, 0.9), applyLut(lut, 0.3, 0.7, 0.9));
+  const em3dl = applyLut(parse3dl(to3dl(lut)), 0.5, 0.5, 1);
+  [0.5, 0.25, 0.25].forEach((v, i) => assert.ok(Math.abs(em3dl[i] - v) < 1 / 4095));
+  perto(applyLut(parseCube(`LUT_3D_SIZE 3\nLUT_3D_INPUT_RANGE 0 2\n${cores}`), 1, 0.5, 2), [0.5, 0.25, 1]);
+  assert.equal(parseCube(toCube(identityLut(3))).dominio, undefined);
+  assert.throws(() => parseCube(`LUT_3D_SIZE 3\nDOMAIN_MAX 0 1 1\n${cores}`), /inválido/);
+});

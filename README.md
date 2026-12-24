@@ -1,5 +1,7 @@
 # Color Grading com LUT
 
+[![Testes](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/testes.yml) [![Python](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/python.yml/badge.svg)](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/python.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/anac-borba/Gerador-de-LUT/badge)](https://scorecard.dev/viewer/?uri=github.com/anac-borba/Gerador-de-LUT)
+
 *Read in English: [README.en.md](README.en.md)*
 
 Ferramenta de correção de cor que copia o visual de uma imagem de referência e gera uma **LUT 3D no formato .cube**, pronta para usar no DaVinci Resolve, Premiere, After Effects, Nuke ou OBS. A prévia roda em WebGL2 sobre imagens e vídeos, direto no navegador.
@@ -10,6 +12,23 @@ Ferramenta de correção de cor que copia o visual de uma imagem de referência 
 
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
+
+## Documentação, Python e linha de comando
+
+- **[Documentação da cor-cinema](https://anac-borba.github.io/Gerador-de-LUT/docs/)**: guias, formatos de estúdio, como os números são conferidos e a referência da API em TypeScript e Python.
+- **Pacote Python** em [`python/`](python/), com o comando `lumiere` para gerar LUTs, converter imagens, medir exposição e exportar os cortes de um vídeo para `.otio` e `.edl`.
+- [Como contribuir](CONTRIBUTING.md) · [Roteiro](ROADMAP.md) · [Governança](GOVERNANCE.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Segurança](SECURITY.md)
+
+## Versões
+
+O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A API pública da cor-cinema só muda de forma incompatível numa versão principal nova, e as versões em TypeScript e Python têm sempre o mesmo número. As mudanças ficam no [CHANGELOG](CHANGELOG.md).
+
+## Novo na versão 2.4
+
+- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída.
+- Imagens OpenEXR como material, convertidas para ACEScct na prévia.
+- CDL também em `.ccc`.
+- Na biblioteca: OpenTimelineIO, EDL, leitura de EXR e interpretador de configurações do OpenColorIO, todos conferidos com as bibliotecas oficiais.
 
 ## Novo na versão 2.3
 

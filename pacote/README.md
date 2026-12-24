@@ -1,6 +1,6 @@
 # cor-cinema
 
-Color science for film tools, with no dependencies and TypeScript types: camera log curves and gamuts, ACES, 3D LUTs (`.cube`, `.3dl`, trilinear and tetrahedral), ASC CDL, CIEDE2000, shot detection and palettes, plus the `.lumiere` project format.
+Color science for film tools, with TypeScript types and a single small dependency (`yaml`, for OpenColorIO configs): camera log curves and gamuts, ACES, 3D LUTs (`.cube`, `.3dl`, trilinear and tetrahedral), ASC CDL, CIEDE2000, shot detection and palettes, plus the `.lumiere` project format.
 
 It is the engine behind the four tools of [the Lumière project](https://anac-borba.github.io/en/projeto-lumiere/). Works in Node and in the browser.
 
@@ -22,6 +22,19 @@ const cc = toCc(cdl, 'shot-12');
 // Perceptual color difference.
 const dE = deltaE2000(rgbToLab(0.5, 0.4, 0.3), rgbToLab(0.52, 0.4, 0.3));
 ```
+
+Also available for Python (`pip install cor-cinema`, same API and numbers) with a `lumiere` command line. Full documentation: https://anac-borba.github.io/Gerador-de-LUT/docs/
+
+## Studio formats
+
+- **OpenTimelineIO** timelines and **CMX 3600 EDL** (`toOtio`, `fromOtio`, `toEdl`), read back by the official `opentimelineio` library in the tests.
+- **OpenColorIO configs** (`parseOcioConfig`, `createProcessor`): 82.5% of the conversions in the ACES studio config, max difference 0.16%. Unsupported transforms throw `NaoSuportado` instead of returning a wrong value.
+- **OpenEXR** scanline reading (`readExr`, NONE/RLE/ZIPS/ZIP, half/float), identical to files written by the OpenEXR library.
+- **ASC CDL** `.cc`, `.ccc` and `.cdl`, applied by OpenColorIO's `FileTransform` in the tests.
+
+## Versioning
+
+Semantic versioning. The public API only breaks in a new major version; the TypeScript and Python packages always share the same version number.
 
 ## Validated against OpenColorIO
 

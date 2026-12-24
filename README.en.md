@@ -1,5 +1,7 @@
 # Color Grading with LUTs
 
+[![Testes](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/testes.yml) [![Python](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/python.yml/badge.svg)](https://github.com/anac-borba/Gerador-de-LUT/actions/workflows/python.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/anac-borba/Gerador-de-LUT/badge)](https://scorecard.dev/viewer/?uri=github.com/anac-borba/Gerador-de-LUT)
+
 *Leia em português: [README.md](README.md)*
 
 A color grading tool that copies the look of a reference image and generates a **3D LUT in .cube format**, ready for DaVinci Resolve, Premiere, After Effects, Nuke or OBS. The preview runs in WebGL2 on images and videos, right in the browser.
@@ -10,6 +12,23 @@ A color grading tool that copies the look of a reference image and generates a *
 
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
+
+## Docs, Python and command line
+
+- **[cor-cinema documentation](https://anac-borba.github.io/Gerador-de-LUT/docs/)**: guides, studio formats, how the numbers are checked and the API reference for TypeScript and Python.
+- **Python package** in [`python/`](python/), with the `lumiere` command to generate LUTs, convert images, measure exposure and export a video's cuts to `.otio` and `.edl`.
+- [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+
+## Versioning
+
+The project follows [semantic versioning](https://semver.org/). The cor-cinema public API only changes incompatibly in a new major version, and the TypeScript and Python versions always share the same number. Changes are listed in the [CHANGELOG](CHANGELOG.md).
+
+## New in 2.4
+
+- OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output.
+- OpenEXR images as footage, encoded to ACEScct for the preview.
+- CDL also as `.ccc`.
+- In the library: OpenTimelineIO, EDL, EXR reading and an OpenColorIO config interpreter, all checked against the official libraries.
 
 ## New in 2.3
 

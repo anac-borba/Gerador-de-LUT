@@ -32,3 +32,38 @@ jobs:
           python validacao/gerar_referencia.py validacao/referencia-ocio.json
           python validacao/gerar_config_ocio.py validacao/referencia-config.json
           npm test
+
+  sistemas:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: pacote
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+
+  navegadores:
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright-core install --with-deps ${{ matrix.navegador }}
+      - run: node --test tests/navegadores.test.mjs
+        env:
+          NAVEGADOR: ${{ matrix.navegador }}

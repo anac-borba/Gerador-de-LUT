@@ -1,6 +1,6 @@
 export type Rgb = [number, number, number];
 export type Matriz = [number, number, number, number, number, number, number, number, number];
-type Ponto = [number, number];
+export type Ponto = [number, number];
 
 export interface Gamut {
   id: string;

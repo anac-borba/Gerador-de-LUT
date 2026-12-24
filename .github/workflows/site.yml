@@ -27,6 +27,17 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run build
+      - name: Documentação da API em TypeScript
+        run: npm ci && npx typedoc
+        working-directory: pacote
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Documentação da API em Python
+        run: |
+          pip install -e python pdoc
+          pdoc -o site/docs/python cor_cinema
+          cp docs/index.html site/docs/index.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

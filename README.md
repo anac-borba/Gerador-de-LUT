@@ -43,7 +43,7 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A 
 
 ## Novo na versão 2.0
 
-- **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
+- **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, Canon Log 3, Apple Log e Apple Log 2, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
 - **Mais formatos.** Exporta `.cube`, `.3dl` e **ASC CDL** (`.cc`); abre LUTs `.cube` e `.3dl` e CDLs.
 - **Projeto Lumière.** Usa como referência os quadros salvos na Previs, na Continuidade e no Analisador, e salva o visual (com a CDL) no projeto.
 - **Regressão visual.** O CI compara a imagem gradada dos dois exemplos com uma referência gravada.

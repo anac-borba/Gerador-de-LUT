@@ -31,7 +31,7 @@ Also available for Python (`pip install cor-cinema`, same API and numbers) with 
 ## Studio formats
 
 - **OpenTimelineIO** timelines and **CMX 3600 EDL** (`toOtio`, `fromOtio`, `toEdl`), read back by the official `opentimelineio` library in the tests.
-- **OpenColorIO configs** (`parseOcioConfig`, `createProcessor`): 93% of the conversions in the ACES studio config (including PQ, HLG and ADX), max difference 0.16%. Unsupported transforms throw `NaoSuportado` instead of returning a wrong value.
+- **OpenColorIO configs** (`parseOcioConfig`, `createProcessor`): 98% of the conversions in the ACES studio config (including PQ, HLG and ADX), max difference 0.16%. Unsupported transforms throw `NaoSuportado` instead of returning a wrong value.
 - **OpenEXR** scanline reading (`readExr`, NONE/RLE/ZIPS/ZIP, half/float), identical to files written by the OpenEXR library.
 - **ASC CDL** `.cc`, `.ccc` and `.cdl`, applied by OpenColorIO's `FileTransform` in the tests.
 
@@ -51,6 +51,9 @@ Every transform is compared with OpenColorIO's built-in transforms (`validacao/g
 | Sony S-Log3 / S-Gamut3.Cine → ACES2065-1 | 512 | 0.006% |
 | Panasonic V-Log / V-Gamut → ACES2065-1 | 512 | 0.004% |
 | RED Log3G10 / RWG → ACES2065-1 | 512 | 0.033% |
+| Canon Log 3 / Cinema Gamut → ACES2065-1 | 512 | 0.001% |
+| Apple Log / Rec.2020 → ACES2065-1 | 512 | 0.002% |
+| Apple Log 2 / Apple Wide Gamut → ACES2065-1 | 512 | 0.003% |
 | ACEScct → ACES2065-1 | 512 | 0.002% |
 | ACEScc → ACES2065-1 | 512 | 0.001% |
 | ACEScg → ACES2065-1 | 343 | 0.000% |
@@ -59,7 +62,7 @@ Every transform is compared with OpenColorIO's built-in transforms (`validacao/g
 | ACES2065-1 → Display P3 | 343 | 0.025% |
 | ACES2065-1 → Rec.2020 (gama 2.4) | 343 | 0.001% |
 
-Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor (CAT02 for ARRI and Sony, Bradford for Panasonic and RED). Display transforms are technical and clip above white by default; pass `{ altasLuzes: "suave" }` to `criarConversao` to compress highlights above 80% instead (only when converting from camera or ACES spaces).
+Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor (CAT02 for ARRI, Sony and Canon, Bradford for Panasonic, RED and Apple). Display transforms are technical and clip above white by default; pass `{ altasLuzes: "suave" }` to `criarConversao` to compress highlights above 80% instead (only when converting from camera or ACES spaces).
 
 ## What's inside
 
@@ -79,7 +82,7 @@ Camera gamuts use the chromatic adaptation that OpenColorIO uses for each vendor
 | Production | `shootingOrder` (groups shots by camera and lighting setup), `kelvinToRgb` |
 | Project (with films) | `createProject`, `validateProject`, `parseProject`, `serializeProject`, `addToProject`, `loadFromBrowser`, `saveToBrowser` |
 
-Supported spaces: ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3 (S-Gamut3 and S-Gamut3.Cine), Panasonic V-Log/V-Gamut, RED Log3G10/RWG, ACES2065-1, ACEScg, ACEScct, ACEScc, sRGB, Rec.709 (gamma 2.4), Display P3, P3-D65 (gamma 2.6), Rec.2020 and linear Rec.709.
+Supported spaces: ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3 (S-Gamut3 and S-Gamut3.Cine), Panasonic V-Log/V-Gamut, RED Log3G10/RWG, Canon Log 3/Cinema Gamut, Apple Log/Rec.2020, Apple Log 2/Apple Wide Gamut, ACES2065-1, ACEScg, ACEScct, ACEScc, sRGB, Rec.709 (gamma 2.4), Display P3, P3-D65 (gamma 2.6), Rec.2020 and linear Rec.709.
 
 ## Develop
 

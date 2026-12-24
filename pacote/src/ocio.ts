@@ -98,6 +98,71 @@ function paraAces(id: string): [Fn, Fn] {
 
 const gamaEspelhada = (g: number): [(v: number) => number, (v: number) => number] => [espelho((v) => Math.pow(v, 1 / g)), espelho((v) => Math.pow(v, g))];
 
+const PQ = { m1: 2610 / 16384, m2: (2523 / 4096) * 128, c1: 3424 / 4096, c2: (2413 / 4096) * 32, c3: (2392 / 4096) * 32 };
+const linearParaPq = espelho((v) => { const y = Math.pow(v * 0.01, PQ.m1); return Math.pow((PQ.c1 + PQ.c2 * y) / (1 + PQ.c3 * y), PQ.m2); });
+const pqParaLinear = espelho((v) => { const x = Math.pow(v, 1 / PQ.m2); return 100 * Math.pow(Math.max(0, x - PQ.c1) / (PQ.c2 - PQ.c3 * x), 1 / PQ.m1); });
+
+const HLG = (() => {
+  const a = 0.17883277, eMax = 3, b = ((1 - 4 * a) * eMax) / 12, c0 = 0.5 - a * Math.log(4 * a), c = Math.log(12 / eMax) * a + c0;
+  const escala = 3 / eMax, quebra = eMax / 12;
+  return {
+    oetf: espelho((e) => (e < quebra ? Math.sqrt(e * escala) : a * Math.log(e - b) + c)),
+    inversa: espelho((e) => (e < 0.5 ? (e * e) / escala : b + Math.exp((e - c) / a))),
+  };
+})();
+
+function surround(gama: number, frente: boolean): Fn {
+  const minimo = frente ? 1e-4 : Math.pow(1e-4, gama), g = (frente ? gama : 1 / gama) - 1;
+  return ([r, gr, bl]) => {
+    const y = Math.max(minimo, Math.abs(0.2627 * r + 0.678 * gr + 0.0593 * bl)), k = Math.pow(y, g);
+    return [r * k, gr * k, bl * k];
+  };
+}
+
+function hlg1000(): [Fn, Fn] {
+  const gama = 1.2, escala = 100 * (Math.pow(3, gama) / 1000);
+  const m = XYZ_PARA('rec2020'), mi = matrizRgbParaXYZ(GAMUTS.rec2020);
+  const ida = surround(1 / gama, true), volta = surround(1 / gama, false);
+  return [
+    (xyz) => porCanal(HLG.oetf)(ida(aplicarMatriz(m, xyz).map((v) => v * escala) as Rgb)),
+    (rgb) => aplicarMatriz(mi, volta(porCanal(HLG.inversa)(rgb)).map((v) => v / escala) as Rgb),
+  ];
+}
+
+const ADX_TABELA = [
+  [-0.19, -6], [0.01, -2.721718645], [0.028, -2.521718645], [0.054, -2.321718645], [0.095, -2.121718645], [0.145, -1.921718645],
+  [0.22, -1.721718645], [0.3, -1.521718645], [0.4, -1.321718645], [0.5, -1.121718645], [0.6, -0.926545676714876],
+];
+const ADX_REF = ((7120 - 1520) / 8000) * (100 / 55) - Math.log10(0.18);
+const ADX_INCLINACAO_BAIXA = (ADX_TABELA[1][1] - ADX_TABELA[0][1]) / (ADX_TABELA[1][0] - ADX_TABELA[0][0]);
+
+function densidadeParaLogExposicao(d: number): number {
+  const t = ADX_TABELA, n = t.length;
+  if (d < t[0][0]) return Math.max(-10, t[0][1] - ADX_INCLINACAO_BAIXA * (t[0][0] - d));
+  if (d > t[n - 1][0]) return Math.min(4.8162678, (100 / 55) * d - ADX_REF);
+  for (let i = 1; i < n; i++) if (d <= t[i][0]) return t[i - 1][1] + ((d - t[i - 1][0]) / (t[i][0] - t[i - 1][0])) * (t[i][1] - t[i - 1][1]);
+  return t[n - 1][1];
+}
+
+function logExposicaoParaDensidade(e: number): number {
+  const t = ADX_TABELA, n = t.length;
+  e = Math.min(4.8162678, Math.max(-10, e));
+  if (e < t[0][1]) return t[0][0] - (t[0][1] - e) / ADX_INCLINACAO_BAIXA;
+  if (e > t[n - 1][1]) return (e + ADX_REF) / (100 / 55);
+  for (let i = 1; i < n; i++) if (e <= t[i][1]) return t[i - 1][0] + ((e - t[i - 1][1]) / (t[i][1] - t[i - 1][1])) * (t[i][0] - t[i - 1][0]);
+  return t[n - 1][0];
+}
+
+function adx(escala: number, deslocamento: number): [Fn, Fn] {
+  const cddParaCid: Matriz = [0.75573, 0.22197, 0.0223, 0.05901, 0.96928, -0.02829, 0.16134, 0.07406, 0.7646];
+  const exposicaoParaAces: Matriz = [0.72286, 0.1263, 0.15084, 0.11923, 0.76418, 0.11659, 0.01427, 0.08213, 0.90359];
+  const cidInv = inverter(cddParaCid), acesInv = inverter(exposicaoParaAces);
+  return [
+    (rgb) => aplicarMatriz(exposicaoParaAces, aplicarMatriz(cddParaCid, rgb.map((v) => v * escala + deslocamento) as Rgb).map((d) => Math.pow(10, densidadeParaLogExposicao(d))) as Rgb),
+    (aces) => aplicarMatriz(cidInv, aplicarMatriz(acesInv, aces).map((x) => logExposicaoParaDensidade(Math.log10(Math.max(x, 1e-30)))) as Rgb).map((v) => (v - deslocamento) / escala) as Rgb,
+  ];
+}
+
 export const BUILTINS: Record<string, () => [Fn, Fn]> = {
   IDENTITY: () => [(v) => v, (v) => v],
   'UTILITY - ACES-AP0_to_CIE-XYZ-D65_BFD': () => {
@@ -120,6 +185,14 @@ export const BUILTINS: Record<string, () => [Fn, Fn]> = {
   'DISPLAY - CIE-XYZ-D65_to_sRGB': () => tela('rec709', CURVAS.srgb.deLinear, CURVAS.srgb.paraLinear),
   'DISPLAY - CIE-XYZ-D65_to_sRGB - MIRROR NEGS': () => tela('rec709', espelho(CURVAS.srgb.deLinear), espelho(CURVAS.srgb.paraLinear)),
   'DISPLAY - CIE-XYZ-D65_to_DisplayP3': () => tela('p3d65', espelho(CURVAS.srgb.deLinear), espelho(CURVAS.srgb.paraLinear)),
+  'DISPLAY - CIE-XYZ-D65_to_DisplayP3-HDR': () => tela('p3d65', espelho(CURVAS.srgb.deLinear), espelho(CURVAS.srgb.paraLinear)),
+  'DISPLAY - CIE-XYZ-D65_to_REC.2100-PQ': () => tela('rec2020', linearParaPq, pqParaLinear),
+  'DISPLAY - CIE-XYZ-D65_to_ST2084-P3-D65': () => tela('p3d65', linearParaPq, pqParaLinear),
+  'DISPLAY - CIE-XYZ-D65_to_REC.2100-HLG-1000nit': hlg1000,
+  'CURVE - LINEAR_to_ST-2084': () => [porCanal(linearParaPq), porCanal(pqParaLinear)],
+  'CURVE - ST-2084_to_LINEAR': () => [porCanal(pqParaLinear), porCanal(linearParaPq)],
+  'ADX10_to_ACES2065-1': () => adx(1023 / 500, -95 / 500),
+  'ADX16_to_ACES2065-1': () => adx(65535 / 8000, -1520 / 8000),
   'DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.709 - MIRROR NEGS': () => tela('rec709', ...gamaEspelhada(2.4)),
   'DISPLAY - CIE-XYZ-D65_to_G2.2-REC.709 - MIRROR NEGS': () => tela('rec709', ...gamaEspelhada(2.2)),
   'DISPLAY - CIE-XYZ-D65_to_G2.6-P3-D65 - MIRROR NEGS': () => tela('p3d65', ...gamaEspelhada(2.6)),

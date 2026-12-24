@@ -10,7 +10,7 @@ Tudo que a Cor Cinema calcula tem uma referência externa.
 | --- | --- | --- |
 | Curvas e gamuts de câmera para ACES2065-1 | OpenColorIO (`BuiltinTransform`) | erro relativo máximo de 0,068% |
 | ACES2065-1 para telas | OpenColorIO | erro máximo de 0,1% |
-| Configuração de estúdio do ACES | OpenColorIO 2.6 | 82,5% das conversões, diferença máxima de 0,16% |
+| Configuração de estúdio do ACES | OpenColorIO 2.6 | 93% das conversões, diferença máxima de 0,16% |
 | Linha do tempo e EDL | `opentimelineio` e adaptador CMX 3600 | durações iguais |
 | `.cc` e `.ccc` | `FileTransform` do OpenColorIO | diferença menor que 0,0001 |
 | Leitura de EXR | arquivos gravados pela biblioteca OpenEXR | valores idênticos |

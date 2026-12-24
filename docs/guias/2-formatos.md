@@ -18,9 +18,9 @@ Nos testes, a biblioteca oficial `opentimelineio` e o adaptador CMX 3600 leem os
 
 `parseOcioConfig` lê um arquivo `.ocio` e `createProcessor(config, de, para)` devolve a função de conversão. Entre um espaço de cena e um de tela, a conversão passa pela `default_view_transform` da configuração, como no OpenColorIO.
 
-São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES e telas SDR. O que não é implementado (as transformações de saída do ACES, PQ, HLG, `FileTransform`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
+São implementadas as transformações `MatrixTransform`, `ExponentTransform`, `ExponentWithLinearTransform`, `LogAffineTransform`, `LogCameraTransform`, `LogTransform`, `RangeTransform`, `CDLTransform`, `GroupTransform`, `ColorSpaceTransform` e os `BuiltinTransform` de câmeras, ACES, ADX e telas SDR e HDR (PQ e HLG). O que não é implementado (as transformações de saída do ACES 2.0, C-Log, Apple Log, `FileTransform`) gera um erro `NaoSuportado` com o motivo, nunca um resultado errado.
 
-Na configuração de estúdio do ACES que vem com o OpenColorIO 2.6, 82,5% das conversões de e para ACES2065-1 são suportadas, com diferença máxima de 0,16% em relação ao OpenColorIO.
+Na configuração de estúdio do ACES que vem com o OpenColorIO 2.6, 93% das conversões de e para ACES2065-1 são suportadas, com diferença máxima de 0,16% em relação ao OpenColorIO.
 
 ## OpenEXR
 

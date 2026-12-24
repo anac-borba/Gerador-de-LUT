@@ -36,10 +36,10 @@ test('bate com o OpenColorIO em todas as conversões que suporta', () => {
   console.log(piorCaso); console.log(`cobertura ${(cobertura * 100).toFixed(1)}% (${suportados}/${suportados + naoSuportados}), pior erro relativo ${(pior * 100).toFixed(4)}%`);
   console.log([...motivos].map(([m, n]) => `${n}× ${m}`).join('\n'));
   assert.ok(pior < 2e-3, piorCaso);
-  assert.ok(cobertura > 0.7);
+  assert.ok(cobertura > 0.9);
 });
 
 test('avisa com clareza o que não suporta', () => {
-  assert.throws(() => createProcessor(config, 'ACES2065-1', 'ST2084-P3-D65 - Display')([0.18, 0.18, 0.18]), NaoSuportado);
+  assert.throws(() => createProcessor(config, 'Apple Log', 'ACES2065-1')([0.18, 0.18, 0.18]), NaoSuportado);
   assert.ok(supportedColorSpaces(config).includes('ARRI LogC4'));
 });

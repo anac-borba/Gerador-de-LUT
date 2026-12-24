@@ -31,7 +31,7 @@ Also available for Python (`pip install cor-cinema`, same API and numbers) with 
 ## Studio formats
 
 - **OpenTimelineIO** timelines and **CMX 3600 EDL** (`toOtio`, `fromOtio`, `toEdl`), read back by the official `opentimelineio` library in the tests.
-- **OpenColorIO configs** (`parseOcioConfig`, `createProcessor`): 82.5% of the conversions in the ACES studio config, max difference 0.16%. Unsupported transforms throw `NaoSuportado` instead of returning a wrong value.
+- **OpenColorIO configs** (`parseOcioConfig`, `createProcessor`): 93% of the conversions in the ACES studio config (including PQ, HLG and ADX), max difference 0.16%. Unsupported transforms throw `NaoSuportado` instead of returning a wrong value.
 - **OpenEXR** scanline reading (`readExr`, NONE/RLE/ZIPS/ZIP, half/float), identical to files written by the OpenEXR library.
 - **ASC CDL** `.cc`, `.ccc` and `.cdl`, applied by OpenColorIO's `FileTransform` in the tests.
 

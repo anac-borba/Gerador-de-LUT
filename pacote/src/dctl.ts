@@ -1,0 +1,89 @@
+import { ACES_CCT, LOGC3, LOGC4, ESPACOS, espaco, matrizDaConversao, type OpcoesDeConversao } from './espacos.js';
+import type { Lut } from './lut.js';
+
+const f = (n: number) => {
+  const s = Number.isInteger(n) ? n.toFixed(1) : n.toPrecision(10).replace(/0+$/, '').replace(/\.$/, '.0');
+  return s.includes('e') ? `${Number(n).toExponential(8)}f` : `${s}f`;
+};
+
+const PARA_LINEAR: Record<string, string> = {
+  linear: 'return v;',
+  srgb: 'return v <= 0.04045f ? v / 12.92f : _powf((v + 0.055f) / 1.055f, 2.4f);',
+  'srgb-espelho': 'float a = _fabs(v); float r = a <= 0.04045f ? a / 12.92f : _powf((a + 0.055f) / 1.055f, 2.4f); return v < 0.0f ? -r : r;',
+  g24: 'return v > 0.0f ? _powf(v, 2.4f) : 0.0f;',
+  g22: 'return v > 0.0f ? _powf(v, 2.2f) : 0.0f;',
+  g26: 'return v > 0.0f ? _powf(v, 2.6f) : 0.0f;',
+  logc3: `return v > ${f(LOGC3.e * LOGC3.cut + LOGC3.f)} ? (_powf(10.0f, (v - ${f(LOGC3.d)}) / ${f(LOGC3.c)}) - ${f(LOGC3.b)}) / ${f(LOGC3.a)} : (v - ${f(LOGC3.f)}) / ${f(LOGC3.e)};`,
+  logc4: `return v >= 0.0f ? (_powf(2.0f, 14.0f * (v - ${f(LOGC4.c)}) / ${f(LOGC4.b)} + 6.0f) - 64.0f) / ${f(LOGC4.a)} : v * ${f(LOGC4.s)} + ${f(LOGC4.t)};`,
+  slog3: 'return v >= 171.2102946929f / 1023.0f ? _powf(10.0f, (v * 1023.0f - 420.0f) / 261.5f) * 0.19f - 0.01f : (v * 1023.0f - 95.0f) * 0.01125f / (171.2102946929f - 95.0f);',
+  vlog: 'return v < 0.181f ? (v - 0.125f) / 5.6f : _powf(10.0f, (v - 0.598206f) / 0.241514f) - 0.00873f;',
+  log3g10: 'return v < 0.0f ? v / 15.1927f - 0.01f : (_powf(10.0f, v / 0.224282f) - 1.0f) / 155.975327f - 0.01f;',
+  acescct: `if (v <= ${f(ACES_CCT.yb)}) return (v - ${f(ACES_CCT.b)}) / ${f(ACES_CCT.a)}; return _fminf(_powf(2.0f, v * 17.52f - 9.72f), 65504.0f);`,
+  acescc: 'if (v < (9.72f - 15.0f) / 17.52f) return (_powf(2.0f, v * 17.52f - 9.72f) - _powf(2.0f, -16.0f)) * 2.0f; return _fminf(_powf(2.0f, v * 17.52f - 9.72f), 65504.0f);',
+};
+
+const DE_LINEAR: Record<string, string> = {
+  linear: 'return v;',
+  srgb: 'return v <= 0.0031308f ? 12.92f * v : 1.055f * _powf(v, 1.0f / 2.4f) - 0.055f;',
+  'srgb-espelho': 'float a = _fabs(v); float r = a <= 0.0031308f ? 12.92f * a : 1.055f * _powf(a, 1.0f / 2.4f) - 0.055f; return v < 0.0f ? -r : r;',
+  g24: 'return v > 0.0f ? _powf(v, 1.0f / 2.4f) : 0.0f;',
+  g22: 'return v > 0.0f ? _powf(v, 1.0f / 2.2f) : 0.0f;',
+  g26: 'return v > 0.0f ? _powf(v, 1.0f / 2.6f) : 0.0f;',
+  logc3: `return v > ${f(LOGC3.cut)} ? ${f(LOGC3.c)} * _log10f(${f(LOGC3.a)} * v + ${f(LOGC3.b)}) + ${f(LOGC3.d)} : ${f(LOGC3.e)} * v + ${f(LOGC3.f)};`,
+  logc4: `return v >= ${f(LOGC4.t)} ? (_log2f(${f(LOGC4.a)} * v + 64.0f) - 6.0f) / 14.0f * ${f(LOGC4.b)} + ${f(LOGC4.c)} : (v - ${f(LOGC4.t)}) / ${f(LOGC4.s)};`,
+  slog3: 'return v >= 0.01125f ? (420.0f + _log10f((v + 0.01f) / 0.19f) * 261.5f) / 1023.0f : (v * (171.2102946929f - 95.0f) / 0.01125f + 95.0f) / 1023.0f;',
+  vlog: 'return v < 0.01f ? 5.6f * v + 0.125f : 0.241514f * _log10f(v + 0.00873f) + 0.598206f;',
+  log3g10: 'float x = v + 0.01f; return x < 0.0f ? x * 15.1927f : 0.224282f * _log10f(x * 155.975327f + 1.0f);',
+  acescct: `return v <= ${f(ACES_CCT.xb)} ? ${f(ACES_CCT.a)} * v + ${f(ACES_CCT.b)} : (_log2f(v) + 9.72f) / 17.52f;`,
+  acescc: 'if (v <= 0.0f) return (-16.0f + 9.72f) / 17.52f; if (v < _powf(2.0f, -15.0f)) return (_log2f(_powf(2.0f, -16.0f) + v * 0.5f) + 9.72f) / 17.52f; return (_log2f(v) + 9.72f) / 17.52f;',
+};
+
+export interface OpcoesDctl extends OpcoesDeConversao {
+  /** Título que aparece no comentário do arquivo. */
+  titulo?: string;
+  /** Uma LUT 3D aplicada depois da conversão, já no espaço de saída, embutida no arquivo. */
+  lut?: Lut;
+}
+
+/** Um DCTL do DaVinci Resolve com a conversão entre dois espaços de cor da Cor Cinema, em ponto flutuante e sem LUT. */
+export function toDctl(de: string, para: string, opcoes: OpcoesDctl = {}): string {
+  const A = espaco(de), B = espaco(para);
+  const M = matrizDaConversao(de, para);
+  const suave = opcoes.altasLuzes === 'suave' && B.tipo === 'tela' && A.tipo !== 'tela', joelho = opcoes.joelho ?? 0.8;
+  const linhas: string[] = [];
+  linhas.push(`// ${opcoes.titulo ?? `${ESPACOS[de].nome} para ${ESPACOS[para].nome}`}`);
+  linhas.push('// Gerado pela Cor Cinema (Projeto Lumière): https://anac-borba.github.io/Gerador-de-LUT/');
+  linhas.push(`// Entrada: ${A.nome}. Saída: ${B.nome}.${suave ? ` Altas luzes suaves a partir de ${joelho}.` : ''}`);
+  linhas.push('');
+  if (opcoes.lut) {
+    const n = opcoes.lut.tamanho;
+    linhas.push('DEFINE_CUBE_LUT(visual)', '{', `LUT_3D_SIZE ${n}`);
+    for (let i = 0; i < opcoes.lut.dados.length; i += 3) linhas.push(`${opcoes.lut.dados[i].toFixed(6)} ${opcoes.lut.dados[i + 1].toFixed(6)} ${opcoes.lut.dados[i + 2].toFixed(6)}`);
+    linhas.push('}', '');
+  }
+  linhas.push(`__DEVICE__ float para_linear(float v) { ${PARA_LINEAR[A.curva]} }`);
+  linhas.push(`__DEVICE__ float de_linear(float v) { ${DE_LINEAR[B.curva]} }`);
+  linhas.push('');
+  linhas.push('__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p_R, float p_G, float p_B)', '{');
+  linhas.push('    float r = para_linear(p_R), g = para_linear(p_G), b = para_linear(p_B);');
+  if (M) {
+    linhas.push(`    float r2 = ${f(M[0])} * r + ${f(M[1])} * g + ${f(M[2])} * b;`);
+    linhas.push(`    float g2 = ${f(M[3])} * r + ${f(M[4])} * g + ${f(M[5])} * b;`);
+    linhas.push(`    float b2 = ${f(M[6])} * r + ${f(M[7])} * g + ${f(M[8])} * b;`);
+    linhas.push('    r = r2; g = g2; b = b2;');
+  }
+  if (A.curva === 'acescc' && B.gamut === 'ap0') linhas.push('    r = _fmaxf(r, 0.0f); g = _fmaxf(g, 0.0f); b = _fmaxf(b, 0.0f);');
+  if (suave) {
+    const j = f(joelho), resto = f(1 - joelho);
+    linhas.push('    float m = _fmaxf(r, _fmaxf(g, b));');
+    linhas.push(`    if (m > ${j}) { float x = (m - ${j}) / ${resto}; float k = (${j} + ${resto} * x / (1.0f + x)) / m; r *= k; g *= k; b *= k; }`);
+  }
+  if (opcoes.lut) {
+    linhas.push('    float3 saida = make_float3(de_linear(r), de_linear(g), de_linear(b));');
+    linhas.push('    return APPLY_LUT(_saturatef(saida.x), _saturatef(saida.y), _saturatef(saida.z), visual);');
+  } else {
+    linhas.push('    return make_float3(de_linear(r), de_linear(g), de_linear(b));');
+  }
+  linhas.push('}', '');
+  return linhas.join('\n');
+}

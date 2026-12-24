@@ -145,12 +145,12 @@ export function parseCube(texto: string): Lut {
   for (const bruta of texto.split(/\r?\n/)) {
     const l = bruta.trim();
     if (!l || l[0] === '#') continue;
-    const partes = l.split(/\s+/);
-    if (partes[0] === 'LUT_3D_SIZE') N = parseInt(partes[1], 10);
-    else if (partes[0] === 'LUT_1D_SIZE') throw new Error('LUTs 1D não são suportadas.');
-    else if (partes[0] === 'DOMAIN_MIN') min = partes.slice(1, 4).map(Number) as Rgb;
-    else if (partes[0] === 'DOMAIN_MAX') max = partes.slice(1, 4).map(Number) as Rgb;
-    else if (partes[0] === 'LUT_3D_INPUT_RANGE') { const [a, b] = partes.slice(1, 3).map(Number); min = [a, a, a]; max = [b, b, b]; }
+    const partes = l.split(/\s+/), chave = partes[0].toUpperCase();
+    if (chave === 'LUT_3D_SIZE') N = parseInt(partes[1], 10);
+    else if (chave === 'LUT_1D_SIZE') throw new Error('LUTs 1D não são suportadas.');
+    else if (chave === 'DOMAIN_MIN') min = partes.slice(1, 4).map(Number) as Rgb;
+    else if (chave === 'DOMAIN_MAX') max = partes.slice(1, 4).map(Number) as Rgb;
+    else if (chave === 'LUT_3D_INPUT_RANGE') { const [a, b] = partes.slice(1, 3).map(Number); min = [a, a, a]; max = [b, b, b]; }
     else if (/^[-+\d.eE]+$/.test(partes[0]) && partes.length >= 3) valores.push(+partes[0], +partes[1], +partes[2]);
   }
   if (!(N >= 2) || valores.length !== N * N * N * 3) throw new Error('Arquivo .cube inválido.');
@@ -162,9 +162,13 @@ export function parseCube(texto: string): Lut {
 
 const BITS_3DL = 12;
 
-/** O `.3dl` não guarda domínio: uma LUT com `dominio` é reamostrada para entradas de 0 a 1. */
+/** A mesma LUT para entradas de 0 a 1, reamostrada se tiver `dominio`. Serve para formatos que não guardam o domínio, como `.3dl` e DCTL. */
+export function withoutDomain(lut: Lut): Lut {
+  return lut.dominio ? generateLut((r, g, b) => applyLut(lut, r, g, b, 'tetraedrica'), lut.tamanho) : lut;
+}
+
 export function to3dl(lut: Lut): string {
-  if (lut.dominio) { const original = lut; lut = generateLut((r, g, b) => applyLut(original, r, g, b, 'tetraedrica'), original.tamanho); }
+  lut = withoutDomain(lut);
   const N = lut.tamanho, maxV = 2 ** BITS_3DL - 1;
   const eixo = Array.from({ length: N }, (_, i) => Math.round((i / (N - 1)) * 1023)).join(' ');
   const linhas = [eixo];

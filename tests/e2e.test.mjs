@@ -46,6 +46,9 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     await p.selectOption('#saida', 'ocio:sRGB - Display');
     await p.waitForFunction(() => document.querySelector('#resumo').textContent.includes('ARRI LogC4 → sRGB - Display'));
     assert.ok(!(await p.isDisabled('#baixarCube')));
+    assert.ok(await p.isDisabled('#baixarDctl'));
+    assert.ok(await p.isVisible('#vistaOcio'));
+    assert.match(await p.inputValue('#vistaOcio'), /^ACES 2\.0 - SDR/);
     await p.selectOption('#entrada', 'arri-logc4-awg4');
     await p.selectOption('#saida', 'srgb');
     await p.selectOption('#pelicula', 'negativo500t');
@@ -61,6 +64,11 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     const cube = await (await download).createReadStream();
     let texto = ''; for await (const c of cube) texto += c;
     assert.match(texto, /LUT_3D_SIZE 33/);
+    const dctl = p.waitForEvent('download');
+    await p.click('#baixarDctl');
+    let codigo = ''; for await (const c of await (await dctl).createReadStream()) codigo += c;
+    assert.match(codigo, /__DEVICE__ float3 transform\(/);
+    assert.match(codigo, /DEFINE_CUBE_LUT\(visual\)/);
     await p.selectOption('#plano', '');
     await p.click('#salvarLook');
     const projeto = JSON.parse(await p.evaluate(() => localStorage.getItem('lumiere:projeto')));

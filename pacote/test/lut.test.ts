@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rgbToLab, labToRgb, identityLut, toCube, parseCube, to3dl, parse3dl, applyLut, generateLut, rgbParaLab } from '../src/index.ts';
+import { rgbToLab, labToRgb, identityLut, toCube, parseCube, to3dl, parse3dl, applyLut, generateLut, rgbParaLab, toDctl, withoutDomain } from '../src/index.ts';
 
 test('branco puro vira L = 100 e volta igual; nomes em português continuam', () => {
   const [L, a, b] = rgbToLab(1, 1, 1);
@@ -59,5 +59,8 @@ test('.cube com domínio: DOMAIN_MIN, DOMAIN_MAX e LUT_3D_INPUT_RANGE valem para
   [0.5, 0.25, 0.25].forEach((v, i) => assert.ok(Math.abs(em3dl[i] - v) < 1 / 4095));
   perto(applyLut(parseCube(`LUT_3D_SIZE 3\nLUT_3D_INPUT_RANGE 0 2\n${cores}`), 1, 0.5, 2), [0.5, 0.25, 1]);
   assert.equal(parseCube(toCube(identityLut(3))).dominio, undefined);
+  perto(applyLut(parseCube(`lut_3d_size 3\ndomain_max 2 2 2\n${cores}`), 1, 0.5, 2), [0.5, 0.25, 1]);
+  assert.equal(toDctl('srgb', 'srgb', { lut }), toDctl('srgb', 'srgb', { lut: withoutDomain(lut) }));
+  perto(applyLut(withoutDomain(lut), 0.5, 0.5, 1), [0.5, 0.25, 0.25]);
   assert.throws(() => parseCube(`LUT_3D_SIZE 3\nDOMAIN_MAX 0 1 1\n${cores}`), /inválido/);
 });

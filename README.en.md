@@ -27,6 +27,16 @@ The project follows [semantic versioning](https://semver.org/). The Cor Cinema p
 
 The **DaVinci .dctl** button exports a DCTL with the camera conversion written as code, in floating point, with the look embedded in the same file. Unlike a LUT, the conversion loses no precision between grid points. To use it, open *Project Settings → Color Management → Open LUT Folder* in Resolve, copy the file there and restart Resolve; it shows up in each node's LUT menu. DCTL only works in DaVinci Resolve Studio; in the free version, use the `.cube`. In the tests, every DCTL is compiled as C and checked against Cor Cinema for every camera and display combination.
 
+## New in 2.5
+
+- DCTL export for DaVinci Resolve Studio, with the camera conversion in floating point and the look in the same file.
+- ACES 2.0 output transforms in OpenColorIO configs, with a selector for the view used between scene and display.
+- HDR displays (PQ, 1000-nit HLG and Display P3 HDR) and the ADX10/ADX16 encodings of film scanners, also through OpenColorIO configs.
+- Canon Log 3, Apple Log and Apple Log 2 as camera spaces, in TypeScript and Python.
+- OpenEXR images with PIZ compression.
+- `.cube` LUTs named by an OpenColorIO config: pick the config's folder and they are applied.
+- Fix: the domain of a `.cube` (`DOMAIN_MIN` and `DOMAIN_MAX`) applies to the input, as in OpenColorIO.
+
 ## New in 2.4
 
 - OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output. If it names `.cube` LUTs, open the whole folder.

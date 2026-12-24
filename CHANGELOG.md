@@ -2,7 +2,7 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Em desenvolvimento
+## 2.5.0 — Em desenvolvimento
 
 - Canon Log 3 com Cinema Gamut, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python, e como `BuiltinTransform` nas configurações do OpenColorIO. A cobertura da configuração de estúdio do ACES sobe de 93% para 98%.
 - Exportação para o DaVinci Resolve Studio em DCTL: a conversão de câmera vira código em ponto flutuante, sem a perda de uma LUT, e o visual vai embutido no mesmo arquivo. Um teste compila o DCTL como C e confere com a Cor Cinema.
@@ -14,6 +14,8 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 - Configurações do OpenColorIO com LUTs `.cube` (`FileTransform`): escolha a pasta da configuração e as LUTs 1D, 3D e do Resolve são aplicadas, com diferença menor que 0,00001 para o OpenColorIO. LUTs 3D valem só no sentido em que foram escritas.
 - Quando a conversão escolhida não é possível, o Gerador de LUT mostra o motivo e desliga a exportação, em vez de manter a LUT anterior.
 - Correção: trocar o idioma com um espaço de cor do `.ocio` escolhido mudava a seleção para outra câmera.
+- A exportação em DCTL e a leitura de configurações do OpenColorIO, com as telas HDR, o ADX, o ACES 2.0 e as LUTs `.cube`, existem só na versão em TypeScript.
+- As ações do GitHub usadas nos testes e na publicação ficam fixadas pelo código exato da versão.
 
 ## 2.4.0 — 2026-12-23
 

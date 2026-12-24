@@ -23,6 +23,10 @@ Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere
 
 The project follows [semantic versioning](https://semver.org/). The Cor Cinema public API only changes incompatibly in a new major version, and the TypeScript and Python versions always share the same number. Changes are listed in the [CHANGELOG](CHANGELOG.md).
 
+## DaVinci Resolve
+
+The **DaVinci .dctl** button exports a DCTL with the camera conversion written as code, in floating point, with the look embedded in the same file. Unlike a LUT, the conversion loses no precision between grid points. To use it, open *Project Settings → Color Management → Open LUT Folder* in Resolve, copy the file there and restart Resolve; it shows up in each node's LUT menu. DCTL only works in DaVinci Resolve Studio; in the free version, use the `.cube`. In the tests, every DCTL is compiled as C and checked against Cor Cinema for every camera and display combination.
+
 ## New in 2.4
 
 - OpenColorIO configs: open an `.ocio` file and use its color spaces as input and output. If it names `.cube` LUTs, open the whole folder.

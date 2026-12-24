@@ -1,5 +1,5 @@
 import {
-  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
@@ -138,15 +138,18 @@ function erroDaConversao(): string | null {
   catch (e) { return (e as Error).message; }
 }
 
-function usarConfigOcio(config: ConfigOcio) {
-  const antes = { entrada: entrada(), saida: saida() }, vista = $<HTMLSelectElement>('vistaOcio').value;
-  configOcio = config;
-  preencherOcio();
+function reescolherEspacos(escolhas: { entrada: string; saida: string }) {
   for (const id of ['entrada', 'saida'] as const) {
     const sel = $<HTMLSelectElement>(id);
-    sel.value = [...sel.options].some((o) => o.value === antes[id]) ? antes[id] : 'srgb';
+    sel.value = [...sel.options].some((o) => o.value === escolhas[id]) ? escolhas[id] : 'srgb';
   }
-  if (config.transformacoesDeVista.some((v) => v.nome === vista)) $<HTMLSelectElement>('vistaOcio').value = vista;
+}
+
+function usarConfigOcio(config: ConfigOcio) {
+  const antes = { entrada: entrada(), saida: saida() };
+  configOcio = config;
+  preencherOcio();
+  reescolherEspacos(antes);
   if (Object.values(antes).some((v) => v.startsWith('ocio:'))) analisarAlvo();
 }
 
@@ -161,9 +164,9 @@ function preencherOcio() {
     $(id).appendChild(g);
   }
   const vistas = configOcio.transformacoesDeVista.map((v) => v.nome);
-  const sel = $<HTMLSelectElement>('vistaOcio');
+  const sel = $<HTMLSelectElement>('vistaOcio'), antes = sel.value;
   sel.innerHTML = vistas.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-  sel.value = vistas.find((n) => n.startsWith('ACES 2.0 - SDR')) ?? configOcio.vistaPadrao ?? vistas[0] ?? '';
+  sel.value = vistas.find((n) => n === antes) ?? vistas.find((n) => n.startsWith('ACES 2.0 - SDR')) ?? configOcio.vistaPadrao ?? vistas[0] ?? '';
   sel.hidden = !vistas.length;
   const faltam = referencedFiles(configOcio).filter((r) => r.chave === undefined).map((r) => r.src);
   $('ocioInfo').textContent = t('ocioInfo', { n: configOcio.espacos.length, s: new Set([...listas.entrada, ...listas.saida]).size, c: configOcio.nome ?? '' })
@@ -431,6 +434,21 @@ function lookNoDisplay(): ColorFn | null {
   return (r, g, b) => { const l = look(r, g, b); return [r + (l[0] - r) * k, g + (l[1] - g) * k, b + (l[2] - b) * k]; };
 }
 
+function dctlPossivel() {
+  return !entrada().startsWith('ocio:') && !saida().startsWith('ocio:') && !externa && !opcoesPb() && !opcoesPelicula() && (!!estRef || entrada() !== saida());
+}
+
+function baixarDctl() {
+  if (!dctlPossivel()) return;
+  const look = lookNoDisplay();
+  const texto = toDctl(entrada(), saida(), {
+    altasLuzes: $<HTMLSelectElement>('altas').value as 'suave' | 'cortar',
+    lut: look ? generateLut(look, 33, 1) : undefined,
+    titulo: resumo(),
+  });
+  baixar(new Blob([texto], { type: 'text/plain' }), `${nomeBase().replace(/[^\w-]+/g, '_')}.dctl`);
+}
+
 let agendado = 0;
 function recalcular() {
   versaoVisual++;
@@ -448,6 +466,7 @@ function recalcular() {
     ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
     ($('baixarCcc') as HTMLButtonElement).disabled = !cdlAtual;
+    ($('baixarDctl') as HTMLButtonElement).disabled = !dctlPossivel();
     ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa || !!erro;
     ($('baixarPng') as HTMLButtonElement).disabled = !lut || !midia || ehVideo();
     $('resumo').textContent = erro ?? resumo();
@@ -475,13 +494,12 @@ function preencherEspacos() {
   const grupos: Record<string, string> = { camera: t('grupoCamera'), aces: 'ACES', tela: t('grupoTela') };
   const opcoes = (filtro: (tipo: string) => boolean) => Object.entries(grupos).filter(([g]) => filtro(g))
     .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`).join('');
-  for (const [id, filtro, padrao] of [['entrada', () => true, 'srgb'], ['saida', (g: string) => g === 'tela', 'srgb']] as const) {
-    const sel = $<HTMLSelectElement>(id), atual = sel.value || padrao;
-    sel.innerHTML = opcoes(filtro);
-    sel.value = atual;
-  }
+  const antes = { entrada: entrada(), saida: saida() };
+  $('entrada').innerHTML = opcoes(() => true);
+  $('saida').innerHTML = opcoes((g) => g === 'tela');
   preencherOcio();
-  $('resumo').textContent = resumo();
+  reescolherEspacos(antes);
+  $('resumo').textContent = (externa ? null : erroDaConversao()) ?? resumo();
   listarReferencias(obterProjeto());
 }
 
@@ -552,6 +570,7 @@ $('tamanho').addEventListener('change', recalcular);
 
 const nomeBase = () => `${nomeRef}_${entrada()}_para_${saida()}`;
 $('baixarCube').addEventListener('click', () => lut && baixar(new Blob([toCube(lut, `${resumo()}`)], { type: 'text/plain' }), `${nomeBase()}.cube`));
+$('baixarDctl').addEventListener('click', baixarDctl);
 $('baixar3dl').addEventListener('click', () => lut && baixar(new Blob([to3dl(lut)], { type: 'text/plain' }), `${nomeBase()}.3dl`));
 $('baixarCdl').addEventListener('click', () => cdlAtual && baixar(new Blob([toCc(cdlAtual.cdl, nomeRef, `${t('visualDe', { n: nomeRef })} (Projeto Lumière)`)], { type: 'application/xml' }), `${nomeRef}.cc`));
 $('baixarPng').addEventListener('click', () => {

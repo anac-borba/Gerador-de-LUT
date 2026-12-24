@@ -22,7 +22,7 @@ As referências ficam em `pacote/validacao/`. A cada push, o CI instala o OpenCo
 
 | Curva | Especificação do fabricante | De onde vieram as constantes |
 | --- | --- | --- |
-| Canon Log 3 e Cinema Gamut | Canon, [Description of the Canon Log, Canon Log 2 and Canon Log 3 Gamma Curves](https://www.usa.canon.com/content/dam/canon-assets/white-papers/pro/white-paper-canon-log-gamma-curves.pdf), 2018 | `CanonCameras.cpp`, do OpenColorIO |
+| Canon Log 3 e Cinema Gamut | Canon, Input Transform versão 202007 para a EOS C300 Mark II, 2020; descrição da curva em [Description of the Canon Log, Canon Log 2 and Canon Log 3 Gamma Curves](https://www.usa.canon.com/content/dam/canon-assets/white-papers/pro/white-paper-canon-log-gamma-curves.pdf), 2018 | `CanonCameras.cpp`, do OpenColorIO |
 | Apple Log | Apple, Apple Log Profile White Paper, 2023 | `AppleCameras.cpp`, do OpenColorIO |
 | Apple Log 2 e Apple Wide Gamut | Apple, Apple Log 2 White Paper, 2025 | `AppleCameras.cpp`, do OpenColorIO |
 

@@ -16,4 +16,4 @@ export {
   rgbToLab as rgbParaLab, labToRgb as labParaRgb, imageStats as estatisticas, createTransfer as criarTransferencia,
   generateLut as gerarLUT, identityLut as identidade, toCube as paraCube, parseCube as lerCube, applyLut as aplicar,
 } from './lut.js';
-export const VERSAO = '2.4.0';
+export const VERSAO = '2.5.0';

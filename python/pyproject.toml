@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cor-cinema"
-version = "2.4.0"
+version = "2.5.0"
 description = "Cor Cinema: Color science for cinema: camera log curves, gamuts, LUTs, ASC CDL, OpenTimelineIO/EDL export and shot analysis, validated against OpenColorIO. Python port of the Cor Cinema library from the Lumière project."
 readme = "README.md"
 license = "MIT"

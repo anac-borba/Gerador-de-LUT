@@ -2,9 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Em desenvolvimento
+## 2.5.0 — Em desenvolvimento
 
 - Cor Cinema lê telas HDR das configurações do OpenColorIO (PQ em Rec.2100 e P3-D65, HLG de 1000 nits, Display P3 HDR) e o ADX10/ADX16 dos scanners de película. A cobertura da configuração de estúdio do ACES sobe de 82,5% para 93%, com a mesma diferença máxima de 0,16%.
+- A leitura de telas HDR e ADX existe só na versão em TypeScript. O pacote Python acompanha o número da versão, sem mudança de comportamento.
+- As ações do GitHub usadas nos testes e na publicação ficam fixadas pelo código exato da versão.
 
 ## 2.4.0 — 2026-12-23
 

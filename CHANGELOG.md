@@ -2,7 +2,7 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## 2.5.0 — Em desenvolvimento
+## 2.5.0 — 2026-12-24
 
 - Canon Log 3 com Cinema Gamut, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python, e como `BuiltinTransform` nas configurações do OpenColorIO. A cobertura da configuração de estúdio do ACES sobe de 93% para 98%.
 - Exportação para o DaVinci Resolve Studio em DCTL: a conversão de câmera vira código em ponto flutuante, sem a perda de uma LUT, e o visual vai embutido no mesmo arquivo. Um teste compila o DCTL como C e confere com a Cor Cinema.

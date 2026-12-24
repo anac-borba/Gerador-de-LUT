@@ -4,8 +4,9 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Em desenvolvimento
 
-- Correção: num `.cube` avulso, `DOMAIN_MIN` e `DOMAIN_MAX` eram aplicados à saída e a cor saía errada. Agora descrevem a entrada, como no OpenColorIO, e `LUT_3D_INPUT_RANGE` também é lido. Em Python, `ler_cube` ignorava o domínio; agora ele vem com `com_dominio=True`, e sem isso o arquivo gera erro.
+- Canon Log 3 com Cinema Gamut, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python, e como `BuiltinTransform` nas configurações do OpenColorIO. A cobertura da configuração de estúdio do ACES sobe de 93% para 98%.
 - Exportação para o DaVinci Resolve Studio em DCTL: a conversão de câmera vira código em ponto flutuante, sem a perda de uma LUT, e o visual vai embutido no mesmo arquivo. Um teste compila o DCTL como C e confere com a Cor Cinema.
+- Correção: num `.cube` avulso, `DOMAIN_MIN` e `DOMAIN_MAX` eram aplicados à saída e a cor saía errada. Agora descrevem a entrada, como no OpenColorIO, e `LUT_3D_INPUT_RANGE` também é lido. Em Python, `ler_cube` ignorava o domínio; agora ele vem com `com_dominio=True`, e sem isso o arquivo gera erro.
 - Transformações de saída do ACES 2.0 (SDR, HDR e cinema, 24 vistas), portadas do OpenColorIO e conferidas contra ele com diferença máxima de 0,001%. No Gerador de LUT, um seletor escolhe a vista usada entre cena e tela.
 - Cor Cinema lê telas HDR das configurações do OpenColorIO (PQ em Rec.2100 e P3-D65, HLG de 1000 nits, Display P3 HDR) e o ADX10/ADX16 dos scanners de película. A cobertura da configuração de estúdio do ACES sobe de 82,5% para 93%, com a mesma diferença máxima de 0,16%.
 

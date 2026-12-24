@@ -47,7 +47,7 @@ The **DaVinci .dctl** button exports a DCTL with the camera conversion written a
 
 ## New in 2.0
 
-- **Camera log and ACES.** Input in ARRI LogC3 and LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, ACEScct, ACEScc and ACEScg; output to Rec.709, sRGB, Display P3 and Rec.2020. The transforms match **OpenColorIO** within 0.2%, checked on every change in CI.
+- **Camera log and ACES.** Input in ARRI LogC3 and LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, Canon Log 3, Apple Log and Apple Log 2, ACEScct, ACEScc and ACEScg; output to Rec.709, sRGB, Display P3 and Rec.2020. The transforms match **OpenColorIO** within 0.2%, checked on every change in CI.
 - **More formats.** Exports `.cube`, `.3dl` and **ASC CDL** (`.cc`); opens `.cube` and `.3dl` LUTs and CDLs.
 - **Lumière project.** Uses frames saved in Previs, Continuity and the Analyzer as references, and saves the look (with its CDL) to the project.
 - **Visual regression.** CI compares the graded image of both examples with a stored reference.

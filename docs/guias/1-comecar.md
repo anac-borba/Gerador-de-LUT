@@ -48,7 +48,7 @@ lumiere exposicao render.exr --espaco acescg
 
 | Tipo | Espaços |
 | --- | --- |
-| Câmera | ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3/S-Gamut3 e S-Gamut3.Cine, Panasonic V-Log/V-Gamut, RED Log3G10/RWG |
+| Câmera | ARRI LogC3/AWG3, ARRI LogC4/AWG4, Sony S-Log3/S-Gamut3 e S-Gamut3.Cine, Panasonic V-Log/V-Gamut, RED Log3G10/RWG, Canon Log 3/Cinema Gamut, Apple Log/Rec.2020, Apple Log 2/Apple Wide Gamut |
 | ACES | ACES2065-1, ACEScg, ACEScct, ACEScc |
 | Tela | sRGB, Rec.709 (gama 2.4), Display P3, P3-D65 (gama 2.6), Rec.2020 (gama 2.4), Linear Rec.709 |
 

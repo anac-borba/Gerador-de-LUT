@@ -1,4 +1,4 @@
-import { ACES_CCT, LOGC3, LOGC4, ESPACOS, espaco, matrizDaConversao, type OpcoesDeConversao } from './espacos.js';
+import { ACES_CCT, APPLE_LOG, CLOG3, LOGC3, LOGC4, ESPACOS, espaco, matrizDaConversao, type OpcoesDeConversao } from './espacos.js';
 import type { Lut } from './lut.js';
 
 const f = (n: number) => {
@@ -18,6 +18,8 @@ const PARA_LINEAR: Record<string, string> = {
   slog3: 'return v >= 171.2102946929f / 1023.0f ? _powf(10.0f, (v * 1023.0f - 420.0f) / 261.5f) * 0.19f - 0.01f : (v * 1023.0f - 95.0f) * 0.01125f / (171.2102946929f - 95.0f);',
   vlog: 'return v < 0.181f ? (v - 0.125f) / 5.6f : _powf(10.0f, (v - 0.598206f) / 0.241514f) - 0.00873f;',
   log3g10: 'return v < 0.0f ? v / 15.1927f - 0.01f : (_powf(10.0f, v / 0.224282f) - 1.0f) / 155.975327f - 0.01f;',
+  clog3: `if (v < ${f(CLOG3.corteBaixo)}) return (1.0f - _powf(10.0f, (${f(CLOG3.baixo)} - v) / ${f(CLOG3.b)})) / ${f(CLOG3.a)} * ${f(CLOG3.branco)}; if (v <= ${f(CLOG3.corteAlto)}) return (v - ${f(CLOG3.meio)}) / ${f(CLOG3.incl)} * ${f(CLOG3.branco)}; return (_powf(10.0f, (v - ${f(CLOG3.alto)}) / ${f(CLOG3.b)}) - 1.0f) / ${f(CLOG3.a)} * ${f(CLOG3.branco)};`,
+  applelog: `if (v >= ${f(APPLE_LOG.pt)}) return _powf(2.0f, (v - ${f(APPLE_LOG.delta)}) / ${f(APPLE_LOG.gama)}) - ${f(APPLE_LOG.beta)}; return _sqrtf(_fmaxf(v, 0.0f) / ${f(APPLE_LOG.c)}) - ${f(-APPLE_LOG.r0)};`,
   acescct: `if (v <= ${f(ACES_CCT.yb)}) return (v - ${f(ACES_CCT.b)}) / ${f(ACES_CCT.a)}; return _fminf(_powf(2.0f, v * 17.52f - 9.72f), 65504.0f);`,
   acescc: 'if (v < (9.72f - 15.0f) / 17.52f) return (_powf(2.0f, v * 17.52f - 9.72f) - _powf(2.0f, -16.0f)) * 2.0f; return _fminf(_powf(2.0f, v * 17.52f - 9.72f), 65504.0f);',
 };
@@ -34,6 +36,8 @@ const DE_LINEAR: Record<string, string> = {
   slog3: 'return v >= 0.01125f ? (420.0f + _log10f((v + 0.01f) / 0.19f) * 261.5f) / 1023.0f : (v * (171.2102946929f - 95.0f) / 0.01125f + 95.0f) / 1023.0f;',
   vlog: 'return v < 0.01f ? 5.6f * v + 0.125f : 0.241514f * _log10f(v + 0.00873f) + 0.598206f;',
   log3g10: 'float x = v + 0.01f; return x < 0.0f ? x * 15.1927f : 0.224282f * _log10f(x * 155.975327f + 1.0f);',
+  clog3: `float r = v / ${f(CLOG3.branco)}; if (r < -${f(CLOG3.corte)}) return ${f(CLOG3.baixo)} - ${f(CLOG3.b)} * _log10f(1.0f - ${f(CLOG3.a)} * r); if (r <= ${f(CLOG3.corte)}) return ${f(CLOG3.incl)} * r + ${f(CLOG3.meio)}; return ${f(CLOG3.b)} * _log10f(${f(CLOG3.a)} * r + 1.0f) + ${f(CLOG3.alto)};`,
+  applelog: `if (v >= ${f(APPLE_LOG.rt)}) return ${f(APPLE_LOG.gama)} * _log2f(v + ${f(APPLE_LOG.beta)}) + ${f(APPLE_LOG.delta)}; float d = _fmaxf(v + ${f(-APPLE_LOG.r0)}, 0.0f); return ${f(APPLE_LOG.c)} * d * d;`,
   acescct: `return v <= ${f(ACES_CCT.xb)} ? ${f(ACES_CCT.a)} * v + ${f(ACES_CCT.b)} : (_log2f(v) + 9.72f) / 17.52f;`,
   acescc: 'if (v <= 0.0f) return (-16.0f + 9.72f) / 17.52f; if (v < _powf(2.0f, -15.0f)) return (_log2f(_powf(2.0f, -16.0f) + v * 0.5f) + 9.72f) / 17.52f; return (_log2f(v) + 9.72f) / 17.52f;',
 };

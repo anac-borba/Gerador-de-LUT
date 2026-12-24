@@ -28,6 +28,8 @@ GAMUTS = {g.id: g for g in [
     Gamut('sgamut3', 'Sony S-Gamut3', ((0.73, 0.28), (0.14, 0.855), (0.1, -0.05)), D65),
     Gamut('sgamut3cine', 'Sony S-Gamut3.Cine', ((0.766, 0.275), (0.225, 0.8), (0.089, -0.087)), D65),
     Gamut('vgamut', 'Panasonic V-Gamut', ((0.73, 0.28), (0.165, 0.84), (0.1, -0.03)), D65),
+    Gamut('cgamut', 'Canon Cinema Gamut', ((0.74, 0.27), (0.17, 1.14), (0.08, -0.1)), D65),
+    Gamut('applewg', 'Apple Wide Gamut', ((0.725, 0.301), (0.221, 0.814), (0.068, -0.076)), D65),
     Gamut('rwg', 'RED Wide Gamut RGB', ((0.780308, 0.304253), (0.121595, 1.493994), (0.095612, -0.084589)), D65),
 ]}
 
@@ -37,6 +39,10 @@ _B4 = (1023 - 95) / 1023
 _C4 = 95 / 1023
 _S4 = (7 * math.log(2) * 2 ** (7 - (14 * _C4) / _B4)) / (_A4 * _B4)
 _T4 = (2 ** (14 * (-_C4 / _B4) + 6) - 64) / _A4
+# A entrada da curva da Canon é a reflexão dividida por 0,9: o branco de 90% entra como 1.
+_CLOG3 = dict(a=14.98325, b=0.36726845, baixo=0.12783901, alto=0.12240537, incl=1.9754798, meio=0.12512219, corte=0.014, corte_baixo=0.097465473, corte_alto=0.15277891, branco=0.9)
+_APPLE = dict(r0=-0.05641088, rt=0.01, c=47.28711236, beta=0.00964052, gama=0.08550479, delta=0.69336945)
+_APPLE_PT = _APPLE['c'] * (_APPLE['rt'] - _APPLE['r0']) ** 2
 _MEIO_MAX = 65504.0
 _LIMITE_LOG = (math.log2(_MEIO_MAX) + 9.72) / 17.52
 _CCT_XB, _CCT_YB, _CCT_A, _CCT_B = 0.0078125, 0.155251141552511, 10.5402377416545, 0.0729055341958355
@@ -106,6 +112,31 @@ def _red_cod(x):
     return np.where(v < 0, v * 15.1927, 0.224282 * _log(v * 155.975327 + 1))
 
 
+def _clog3_lin(v):
+    k = _CLOG3
+    baixo = -(10 ** ((k['baixo'] - v) / k['b']) - 1) / k['a']
+    alto = (10 ** ((v - k['alto']) / k['b']) - 1) / k['a']
+    return np.where(v < k['corte_baixo'], baixo, np.where(v <= k['corte_alto'], (v - k['meio']) / k['incl'], alto)) * k['branco']
+
+
+def _clog3_cod(x):
+    k = _CLOG3
+    r = x / k['branco']
+    baixo = k['baixo'] - k['b'] * _log(1 - k['a'] * r)
+    alto = k['b'] * _log(k['a'] * r + 1) + k['alto']
+    return np.where(r < -k['corte'], baixo, np.where(r <= k['corte'], k['incl'] * r + k['meio'], alto))
+
+
+def _apple_lin(p):
+    k = _APPLE
+    return np.where(p >= _APPLE_PT, 2 ** ((p - k['delta']) / k['gama']) - k['beta'], np.sqrt(np.maximum(p, 0) / k['c']) + k['r0'])
+
+
+def _apple_cod(x):
+    k = _APPLE
+    return np.where(x >= k['rt'], k['gama'] * _log(x + k['beta'], 2) + k['delta'], k['c'] * np.maximum(x - k['r0'], 0) ** 2)
+
+
 def _cct_lin(y):
     return np.where(y <= _CCT_YB, (y - _CCT_B) / _CCT_A, np.where(y >= _LIMITE_LOG, _MEIO_MAX, 2 ** (y * 17.52 - 9.72)))
 
@@ -129,6 +160,7 @@ CURVAS = {
     'g24': _gama(2.4), 'g22': _gama(2.2), 'g26': _gama(2.6),
     'logc3': (_logc3_lin, _logc3_cod), 'logc4': (_logc4_lin, _logc4_cod),
     'slog3': (_slog3_lin, _slog3_cod), 'vlog': (_vlog_lin, _vlog_cod), 'log3g10': (_red_lin, _red_cod),
+    'clog3': (_clog3_lin, _clog3_cod), 'applelog': (_apple_lin, _apple_cod),
     'acescct': (_cct_lin, _cct_cod), 'acescc': (_cc_lin, _cc_cod),
 }
 
@@ -149,6 +181,9 @@ ESPACOS = {e.id: e for e in [
     EspacoDeCor('sony-slog3-sgamut3cine', 'Sony S-Log3 / S-Gamut3.Cine', 'camera', 'sgamut3cine', 'slog3'),
     EspacoDeCor('panasonic-vlog-vgamut', 'Panasonic V-Log / V-Gamut', 'camera', 'vgamut', 'vlog'),
     EspacoDeCor('red-log3g10-rwg', 'RED Log3G10 / RWG', 'camera', 'rwg', 'log3g10'),
+    EspacoDeCor('canon-clog3-cgamut', 'Canon Log 3 / Cinema Gamut', 'camera', 'cgamut', 'clog3'),
+    EspacoDeCor('apple-log-rec2020', 'Apple Log / Rec.2020', 'camera', 'rec2020', 'applelog'),
+    EspacoDeCor('apple-log2-applewg', 'Apple Log 2 / Apple Wide Gamut', 'camera', 'applewg', 'applelog'),
     EspacoDeCor('aces2065-1', 'ACES2065-1', 'aces', 'ap0', 'linear'),
     EspacoDeCor('acescg', 'ACEScg', 'aces', 'ap1', 'linear'),
     EspacoDeCor('acescct', 'ACEScct', 'aces', 'ap1', 'acescct'),
@@ -163,12 +198,13 @@ ESPACOS = {e.id: e for e in [
 
 APELIDOS = {
     'logc3': 'arri-logc3-awg3', 'logc4': 'arri-logc4-awg4', 'slog3': 'sony-slog3-sgamut3', 'slog3cine': 'sony-slog3-sgamut3cine',
-    'vlog': 'panasonic-vlog-vgamut', 'log3g10': 'red-log3g10-rwg', 'aces': 'aces2065-1', 'rec709': 'rec709-g24', 'p3': 'display-p3',
+    'vlog': 'panasonic-vlog-vgamut', 'log3g10': 'red-log3g10-rwg',
+    'clog3': 'canon-clog3-cgamut', 'applelog': 'apple-log-rec2020', 'applelog2': 'apple-log2-applewg', 'aces': 'aces2065-1', 'rec709': 'rec709-g24', 'p3': 'display-p3',
 }
 
 _BRADFORD = np.array([[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]])
 _CAT02 = np.array([[0.7328, 0.4296, -0.1624], [-0.7036, 1.6975, 0.0061], [0.003, 0.0136, 0.9834]])
-_ADAPTACAO_DA_CAMERA = {'awg3': 'cat02', 'awg4': 'cat02', 'sgamut3': 'cat02', 'sgamut3cine': 'cat02', 'vgamut': 'bradford', 'rwg': 'bradford'}
+_ADAPTACAO_DA_CAMERA = {'awg3': 'cat02', 'awg4': 'cat02', 'sgamut3': 'cat02', 'sgamut3cine': 'cat02', 'vgamut': 'bradford', 'rwg': 'bradford', 'cgamut': 'cat02', 'applewg': 'bradford'}
 
 
 def espaco(id: str) -> EspacoDeCor:

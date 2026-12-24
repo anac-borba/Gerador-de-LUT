@@ -38,6 +38,8 @@ export const GAMUTS: Record<string, Gamut> = {
   sgamut3: { id: 'sgamut3', nome: 'Sony S-Gamut3', primarias: [[0.73, 0.28], [0.14, 0.855], [0.1, -0.05]], branco: D65 },
   sgamut3cine: { id: 'sgamut3cine', nome: 'Sony S-Gamut3.Cine', primarias: [[0.766, 0.275], [0.225, 0.8], [0.089, -0.087]], branco: D65 },
   vgamut: { id: 'vgamut', nome: 'Panasonic V-Gamut', primarias: [[0.73, 0.28], [0.165, 0.84], [0.1, -0.03]], branco: D65 },
+  cgamut: { id: 'cgamut', nome: 'Canon Cinema Gamut', primarias: [[0.74, 0.27], [0.17, 1.14], [0.08, -0.1]], branco: D65 },
+  applewg: { id: 'applewg', nome: 'Apple Wide Gamut', primarias: [[0.725, 0.301], [0.221, 0.814], [0.068, -0.076]], branco: D65 },
   rwg: { id: 'rwg', nome: 'RED Wide Gamut RGB', primarias: [[0.780308, 0.304253], [0.121595, 1.493994], [0.095612, -0.084589]], branco: D65 },
 };
 
@@ -56,6 +58,14 @@ const LOGC4 = (() => {
   const s = (7 * Math.LN2 * 2 ** (7 - (14 * c) / b)) / (a * b);
   const t = (2 ** (14 * (-c / b) + 6) - 64) / a;
   return { a, b, c, s, t };
+})();
+
+// A entrada da curva da Canon é a reflexão dividida por 0,9: o branco de 90% entra como 1.
+const CLOG3 = { a: 14.98325, b: 0.36726845, baixo: 0.12783901, alto: 0.12240537, incl: 1.9754798, meio: 0.12512219, corte: 0.014, corteBaixo: 0.097465473, corteAlto: 0.15277891, branco: 0.9 };
+
+const APPLE_LOG = (() => {
+  const r0 = -0.05641088, rt = 0.01, c = 47.28711236;
+  return { r0, rt, c, beta: 0.00964052, gama: 0.08550479, delta: 0.69336945, pt: c * (rt - r0) ** 2 };
 })();
 
 const ACES_CCT = { xb: 0.0078125, yb: 0.155251141552511, a: 10.5402377416545, b: 0.0729055341958355 };
@@ -111,6 +121,33 @@ export const CURVAS: Record<string, Curva> = {
       return v < 0 ? v * 15.1927 : 0.224282 * Math.log10(v * 155.975327 + 1);
     },
   },
+  clog3: {
+    id: 'clog3', nome: 'Canon Log 3',
+    paraLinear: (v) => {
+      const { a, b, baixo, alto, incl, meio, corteBaixo, corteAlto, branco } = CLOG3;
+      if (v < corteBaixo) return (-(10 ** ((baixo - v) / b) - 1) / a) * branco;
+      return (v <= corteAlto ? (v - meio) / incl : (10 ** ((v - alto) / b) - 1) / a) * branco;
+    },
+    deLinear: (x) => {
+      const { a, b, baixo, alto, incl, meio, corte, branco } = CLOG3;
+      const r = x / branco;
+      if (r < -corte) return baixo - b * Math.log10(1 - a * r);
+      return r <= corte ? incl * r + meio : b * Math.log10(a * r + 1) + alto;
+    },
+  },
+  applelog: {
+    id: 'applelog', nome: 'Apple Log',
+    paraLinear: (p) => {
+      const { r0, c, beta, gama, delta, pt } = APPLE_LOG;
+      if (p >= pt) return 2 ** ((p - delta) / gama) - beta;
+      return p >= 0 ? Math.sqrt(p / c) + r0 : r0;
+    },
+    deLinear: (x) => {
+      const { r0, rt, c, beta, gama, delta } = APPLE_LOG;
+      if (x >= rt) return gama * Math.log2(x + beta) + delta;
+      return x >= r0 ? c * (x - r0) ** 2 : 0;
+    },
+  },
   acescct: {
     id: 'acescct', nome: 'ACEScct',
     paraLinear: (y) => {
@@ -144,6 +181,9 @@ export const ESPACOS: Record<string, EspacoDeCor> = {
   'sony-slog3-sgamut3cine': { id: 'sony-slog3-sgamut3cine', nome: 'Sony S-Log3 / S-Gamut3.Cine', tipo: 'camera', gamut: 'sgamut3cine', curva: 'slog3' },
   'panasonic-vlog-vgamut': { id: 'panasonic-vlog-vgamut', nome: 'Panasonic V-Log / V-Gamut', tipo: 'camera', gamut: 'vgamut', curva: 'vlog' },
   'red-log3g10-rwg': { id: 'red-log3g10-rwg', nome: 'RED Log3G10 / RWG', tipo: 'camera', gamut: 'rwg', curva: 'log3g10' },
+  'canon-clog3-cgamut': { id: 'canon-clog3-cgamut', nome: 'Canon Log 3 / Cinema Gamut', tipo: 'camera', gamut: 'cgamut', curva: 'clog3' },
+  'apple-log-rec2020': { id: 'apple-log-rec2020', nome: 'Apple Log / Rec.2020', tipo: 'camera', gamut: 'rec2020', curva: 'applelog' },
+  'apple-log2-applewg': { id: 'apple-log2-applewg', nome: 'Apple Log 2 / Apple Wide Gamut', tipo: 'camera', gamut: 'applewg', curva: 'applelog' },
   'aces2065-1': { id: 'aces2065-1', nome: 'ACES2065-1', tipo: 'aces', gamut: 'ap0', curva: 'linear' },
   acescg: { id: 'acescg', nome: 'ACEScg', tipo: 'aces', gamut: 'ap1', curva: 'linear' },
   acescct: { id: 'acescct', nome: 'ACEScct', tipo: 'aces', gamut: 'ap1', curva: 'acescct' },
@@ -202,7 +242,7 @@ export function matrizEntreGamuts(de: string, para: string, metodo: Adaptacao = 
   return multiplicar(inverter(matrizRgbParaXYZ(B)), multiplicar(matrizAdaptacao(A.branco, B.branco, metodo), matrizRgbParaXYZ(A)));
 }
 
-const ADAPTACAO_DA_CAMERA: Record<string, Adaptacao> = { awg3: 'cat02', awg4: 'cat02', sgamut3: 'cat02', sgamut3cine: 'cat02', vgamut: 'bradford', rwg: 'bradford' };
+const ADAPTACAO_DA_CAMERA: Record<string, Adaptacao> = { awg3: 'cat02', awg4: 'cat02', sgamut3: 'cat02', sgamut3cine: 'cat02', vgamut: 'bradford', rwg: 'bradford', cgamut: 'cat02', applewg: 'bradford' };
 
 function adaptacaoEntre(de: string, para: string): Adaptacao {
   return ADAPTACAO_DA_CAMERA[de] ?? ADAPTACAO_DA_CAMERA[para] ?? 'bradford';

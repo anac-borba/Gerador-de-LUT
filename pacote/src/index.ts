@@ -12,6 +12,7 @@ export * from './decupagem.js';
 export * from './ocio.js';
 export * from './exr.js';
 export * from './intercambio.js';
+export * from './dctl.js';
 export {
   rgbToLab as rgbParaLab, labToRgb as labParaRgb, imageStats as estatisticas, createTransfer as criarTransferencia,
   generateLut as gerarLUT, identityLut as identidade, toCube as paraCube, parseCube as lerCube, applyLut as aplicar,

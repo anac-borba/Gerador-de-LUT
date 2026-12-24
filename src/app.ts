@@ -1,5 +1,5 @@
 import {
-  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
@@ -390,6 +390,21 @@ function lookNoDisplay(): ColorFn | null {
   return (r, g, b) => { const l = look(r, g, b); return [r + (l[0] - r) * k, g + (l[1] - g) * k, b + (l[2] - b) * k]; };
 }
 
+function dctlPossivel() {
+  return !entrada().startsWith('ocio:') && !saida().startsWith('ocio:') && !externa && !opcoesPb() && !opcoesPelicula() && (!!estRef || entrada() !== saida());
+}
+
+function baixarDctl() {
+  if (!dctlPossivel()) return;
+  const look = lookNoDisplay();
+  const texto = toDctl(entrada(), saida(), {
+    altasLuzes: $<HTMLSelectElement>('altas').value as 'suave' | 'cortar',
+    lut: look ? generateLut(look, 33, 1) : undefined,
+    titulo: resumo(),
+  });
+  baixar(new Blob([texto], { type: 'text/plain' }), `${nomeBase().replace(/[^\w-]+/g, '_')}.dctl`);
+}
+
 let agendado = 0;
 function recalcular() {
   versaoVisual++;
@@ -407,6 +422,7 @@ function recalcular() {
     ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
     ($('baixarCcc') as HTMLButtonElement).disabled = !cdlAtual;
+    ($('baixarDctl') as HTMLButtonElement).disabled = !dctlPossivel();
     ($('salvarLook') as HTMLButtonElement).disabled = !estRef || !!externa;
     ($('baixarPng') as HTMLButtonElement).disabled = !lut || !midia || ehVideo();
     $('resumo').textContent = resumo();
@@ -504,6 +520,7 @@ $('tamanho').addEventListener('change', recalcular);
 
 const nomeBase = () => `${nomeRef}_${entrada()}_para_${saida()}`;
 $('baixarCube').addEventListener('click', () => lut && baixar(new Blob([toCube(lut, `${resumo()}`)], { type: 'text/plain' }), `${nomeBase()}.cube`));
+$('baixarDctl').addEventListener('click', baixarDctl);
 $('baixar3dl').addEventListener('click', () => lut && baixar(new Blob([to3dl(lut)], { type: 'text/plain' }), `${nomeBase()}.3dl`));
 $('baixarCdl').addEventListener('click', () => cdlAtual && baixar(new Blob([toCc(cdlAtual.cdl, nomeRef, `${t('visualDe', { n: nomeRef })} (Projeto Lumière)`)], { type: 'application/xml' }), `${nomeRef}.cc`));
 $('baixarPng').addEventListener('click', () => {

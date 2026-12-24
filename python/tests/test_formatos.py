@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from cor_cinema import para_otio, para_edl, para_cc, para_ccc, Cdl, aplicar_cdl, timecode
+from cor_cinema import para_otio, para_edl, para_cc, para_ccc, Cdl, aplicar_cdl, timecode, ler_cube, aplicar_lut, gerar_lut
 
 TRECHOS = [{'inicio': 0, 'fim': 2.5, 'nome': 'Plano 1', 'notas': 'abertura'}, {'inicio': 2.5, 'fim': 6, 'nome': 'Plano 2'}]
 
@@ -38,3 +38,18 @@ def test_opencolorio_aplica_cc_e_ccc_igual(tmp_path):
         cpu = cfg.getProcessor(ft).getDefaultCPUProcessor()
         esperado = np.array([cpu.applyRGB(x) for x in p])
         assert np.allclose(aplicar_cdl(cdl, np.array(p)), esperado, atol=1e-4)
+
+
+@pytest.mark.parametrize('cabecalho', ['DOMAIN_MIN -0.1 0 0\nDOMAIN_MAX 1.5 2 1.2', 'LUT_3D_INPUT_RANGE -0.2 1.5'])
+def test_opencolorio_aplica_cube_com_dominio_igual(tmp_path, cabecalho):
+    OCIO = pytest.importorskip('PyOpenColorIO')
+    lut = gerar_lut(lambda p: np.stack([p[..., 0] ** 2, (p[..., 0] + p[..., 1]) / 2, p[..., 2] ** 0.5], axis=-1), 5)
+    cores = '\n'.join(' '.join(f'{v:.6f}' for v in c) for c in lut.reshape(-1, 3))
+    texto = f'LUT_3D_SIZE 5\n{cabecalho}\n{cores}\n'
+    (tmp_path / 'a.cube').write_text(texto)
+    cpu = OCIO.Config.CreateRaw().getProcessor(OCIO.FileTransform(str(tmp_path / 'a.cube'), interpolation=OCIO.INTERP_LINEAR)).getDefaultCPUProcessor()
+    p = np.random.default_rng(1).uniform(-0.5, 2.5, (200, 3))
+    lida, dominio = ler_cube(texto, com_dominio=True)
+    assert np.allclose(aplicar_lut(lida, p, dominio), [cpu.applyRGB(list(x)) for x in p], atol=1e-5)
+    with pytest.raises(ValueError, match='com_dominio'):
+        ler_cube(texto)

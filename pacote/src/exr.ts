@@ -1,3 +1,5 @@
+import { descomprimirPiz } from './piz.js';
+
 export interface ImagemExr {
   largura: number;
   altura: number;
@@ -76,7 +78,7 @@ export async function readExr(buffer: ArrayBuffer): Promise<ImagemExr> {
   canais = canais.sort((a, b) => (a.nome < b.nome ? -1 : 1));
   if (canais.some((c) => c.xs !== 1 || c.ys !== 1)) throw new ExrNaoSuportado('Canais subamostrados não são suportados.');
   const compressao = String(atributos.compression);
-  if (!['NONE', 'RLE', 'ZIPS', 'ZIP'].includes(compressao)) throw new ExrNaoSuportado(`A compressão ${compressao} ainda não é suportada. Use ZIP, ZIPS, RLE ou sem compressão.`);
+  if (!['NONE', 'RLE', 'ZIPS', 'ZIP', 'PIZ'].includes(compressao)) throw new ExrNaoSuportado(`A compressão ${compressao} ainda não é suportada. Use PIZ, ZIP, ZIPS, RLE ou sem compressão.`);
   const [x0, y0, x1, y1] = atributos.dataWindow as number[];
   const largura = x1 - x0 + 1, altura = y1 - y0 + 1, linhasBloco = LINHAS_POR_BLOCO[compressao];
   const tamPixel = (t: number) => (t === 1 ? 2 : 4);
@@ -91,6 +93,7 @@ export async function readExr(buffer: ArrayBuffer): Promise<ImagemExr> {
     let dados: Uint8Array;
     if (tam === esperado || compressao === 'NONE') dados = bruto;
     else if (compressao === 'RLE') dados = desfazerPreditor(rle(bruto, esperado));
+    else if (compressao === 'PIZ') dados = descomprimirPiz(bruto, largura, linhas, canais.map((c) => tamPixel(c.tipo)));
     else dados = desfazerPreditor(await inflar(bruto));
     const dv = new DataView(dados.buffer, dados.byteOffset, dados.byteLength);
     let q = 0;

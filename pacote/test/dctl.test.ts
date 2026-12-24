@@ -15,11 +15,12 @@ static float3 make_float3(float x, float y, float z) { float3 r = { x, y, z }; r
 #define _log10f log10f
 #define _log2f log2f
 #define _fabs fabsf
+#define _sqrtf sqrtf
 #define _fmaxf fmaxf
 #define _fminf fminf
 `;
 
-const PONTOS = [[0.1, 0.2, 0.3], [0.391, 0.391, 0.391], [0.6, 0.45, 0.3], [0.95, 0.9, 0.85], [0.02, 0.5, 0.7]];
+const PONTOS = [[0.1, 0.2, 0.3], [0.391, 0.391, 0.391], [0.6, 0.45, 0.3], [0.95, 0.9, 0.85], [0.02, 0.5, 0.7], [-0.05, 0.005, 0.12]];
 
 let gcc = true;
 try { execFileSync('gcc', ['--version']); } catch { gcc = false; }
@@ -29,7 +30,9 @@ test('o DCTL calcula igual à Cor Cinema (compilado como C)', { skip: !gcc && 's
   const telas = Object.values(ESPACOS).filter((e) => e.tipo === 'tela').map((e) => e.id);
   const origens = Object.values(ESPACOS).filter((e) => e.tipo !== 'tela').map((e) => e.id);
   let pior = 0, caso = '';
-  for (const de of origens) for (const para of telas) for (const altasLuzes of ['cortar', 'suave'] as const) {
+  const casos = origens.flatMap((de) => telas.flatMap((para) => [[de, para, 'cortar'], [de, para, 'suave']] as const));
+  const paraCamera = ['canon-clog3-cgamut', 'apple-log-rec2020', 'apple-log2-applewg'].map((para) => ['aces2065-1', para, 'cortar'] as const);
+  for (const [de, para, altasLuzes] of [...casos, ...paraCamera]) {
     const codigo = toDctl(de, para, { altasLuzes });
     const main = `int main(void) { float p[][3] = {${PONTOS.map((p) => `{${p.join('f,')}f}`).join(',')}}; for (int i = 0; i < ${PONTOS.length}; i++) { float3 o = transform(0, 0, 0, 0, p[i][0], p[i][1], p[i][2]); printf("%.9g %.9g %.9g\\n", o.x, o.y, o.z); } return 0; }`;
     const c = join(dir, 'x.c'), bin = join(dir, 'x');

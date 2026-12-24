@@ -49,16 +49,16 @@ const gama = (g: number) => ({
 });
 const espelhar = (f: (v: number) => number) => (v: number) => (v < 0 ? -f(-v) : f(v));
 
-const LOGC3 = { cut: 0.010591, a: 5.555556, b: 0.052272, c: 0.24719, d: 0.385537, e: 5.367655, f: 0.092809 };
+export const LOGC3 = { cut: 0.010591, a: 5.555556, b: 0.052272, c: 0.24719, d: 0.385537, e: 5.367655, f: 0.092809 };
 
-const LOGC4 = (() => {
+export const LOGC4 = (() => {
   const a = (2 ** 18 - 16) / 117.45, b = (1023 - 95) / 1023, c = 95 / 1023;
   const s = (7 * Math.LN2 * 2 ** (7 - (14 * c) / b)) / (a * b);
   const t = (2 ** (14 * (-c / b) + 6) - 64) / a;
   return { a, b, c, s, t };
 })();
 
-const ACES_CCT = { xb: 0.0078125, yb: 0.155251141552511, a: 10.5402377416545, b: 0.0729055341958355 };
+export const ACES_CCT = { xb: 0.0078125, yb: 0.155251141552511, a: 10.5402377416545, b: 0.0729055341958355 };
 const MEIO_MAX = 65504;
 const LIMITE_LOG = (Math.log2(MEIO_MAX) + 9.72) / 17.52;
 
@@ -226,15 +226,20 @@ export function comprimirAltasLuzes(v: number, joelho = 0.8): number {
   return joelho + (r * x) / (1 + x);
 }
 
+/** A matriz de gamut que a conversão entre dois espaços usa, ou null quando os dois têm o mesmo gamut. */
+export function matrizDaConversao(de: string, para: string): Matriz | null {
+  const A = espaco(de), B = espaco(para);
+  if (A.gamut === B.gamut) return null;
+  const viaAces = A.gamut !== 'ap0' && B.gamut !== 'ap0' && (ADAPTACAO_DA_CAMERA[A.gamut] || ADAPTACAO_DA_CAMERA[B.gamut]);
+  return viaAces
+    ? multiplicar(matrizEntreGamuts('ap0', B.gamut, adaptacaoEntre('ap0', B.gamut)), matrizEntreGamuts(A.gamut, 'ap0', adaptacaoEntre(A.gamut, 'ap0')))
+    : matrizEntreGamuts(A.gamut, B.gamut, adaptacaoEntre(A.gamut, B.gamut));
+}
+
 export function criarConversao(de: string, para: string, opcoes: OpcoesDeConversao = {}): (rgb: Rgb) => Rgb {
   const A = espaco(de), B = espaco(para);
   const ca = CURVAS[A.curva], cb = CURVAS[B.curva];
-  const viaAces = A.gamut !== B.gamut && A.gamut !== 'ap0' && B.gamut !== 'ap0' && (ADAPTACAO_DA_CAMERA[A.gamut] || ADAPTACAO_DA_CAMERA[B.gamut]);
-  const M = A.gamut === B.gamut
-    ? null
-    : viaAces
-      ? multiplicar(matrizEntreGamuts('ap0', B.gamut, adaptacaoEntre('ap0', B.gamut)), matrizEntreGamuts(A.gamut, 'ap0', adaptacaoEntre(A.gamut, 'ap0')))
-      : matrizEntreGamuts(A.gamut, B.gamut, adaptacaoEntre(A.gamut, B.gamut));
+  const M = matrizDaConversao(de, para);
   const suave = opcoes.altasLuzes === 'suave' && B.tipo === 'tela' && A.tipo !== 'tela', joelho = opcoes.joelho ?? 0.8;
   return ([r, g, b]) => {
     let v: Rgb = [ca.paraLinear(r), ca.paraLinear(g), ca.paraLinear(b)];

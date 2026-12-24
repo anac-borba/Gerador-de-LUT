@@ -4,6 +4,11 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## 2.4.0 — 2026-12-23
 
+- Formatos de estúdio: abre configurações do OpenColorIO (.ocio) e imagens OpenEXR (.exr), e exporta CDL em .ccc.
+- Cor Cinema 2.4.0: leitura de .ocio, leitor de OpenEXR e exportação para OpenTimelineIO e EDL, conferidos com as bibliotecas oficiais.
+- Cor Cinema também em Python (`pip install cor-cinema`), com o comando `lumiere`; publicada no npm e no PyPI com selo de origem.
+- Site de documentação com guias e a referência da API em TypeScript e Python.
+- Testes em Linux, macOS e Windows e no Chromium, Firefox e WebKit.
 - Visual novo em preto, branco e cinza, igual nas quatro ferramentas, no caderno e na página do projeto.
 - Barra do topo mais compacta no celular.
 - O campo do nome mostra "Dar nome ao projeto" enquanto o projeto não tem nome.

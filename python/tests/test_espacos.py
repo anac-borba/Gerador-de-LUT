@@ -25,7 +25,30 @@ def test_aces_para_tela_bate_com_opencolorio(nome):
     assert erro_relativo('aces2065-1', nome, c['entrada'], c['saida']) < 1e-3
 
 
-@pytest.mark.parametrize('curva', ['logc3', 'logc4', 'slog3', 'vlog', 'log3g10', 'acescct', 'acescc', 'srgb'])
+@pytest.mark.parametrize('nome', list(REF['curvas']))
+def test_curva_bate_com_opencolorio(nome):
+    c = REF['curvas'][nome]
+    e = np.array(c['saida'])
+    o = CURVAS[nome][0](np.array(c['entrada']))
+    assert np.max(np.abs(o - e) / np.maximum(1e-2, np.abs(e))) < 1e-5
+
+
+@pytest.mark.parametrize('curva,pontos', [
+    ('clog3', {-0.05: 0.03123972, 0: 0.12512219, 0.18: 0.34338937, 0.9: 0.56447358}),
+    ('applelog', {-0.1: 0, 0: 0.15047645, 0.18: 0.48827246, 0.9: 0.6816868}),
+])
+def test_valores_de_referencia(curva, pontos):
+    assert np.allclose(CURVAS[curva][1](np.array(list(pontos))), list(pontos.values()), rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize('curva', ['clog3', 'applelog'])
+def test_negativos_vao_e_voltam(curva):
+    lin, cod = CURVAS[curva]
+    x = np.linspace(-0.05, 0.05, 101)
+    assert np.allclose(lin(cod(x)), x, rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize('curva', ['logc3', 'logc4', 'slog3', 'vlog', 'log3g10', 'clog3', 'applelog', 'acescct', 'acescc', 'srgb'])
 def test_curvas_vao_e_voltam(curva):
     lin, cod = CURVAS[curva]
     x = np.linspace(0.001, 8 if curva != 'srgb' else 1, 200)
@@ -34,6 +57,7 @@ def test_curvas_vao_e_voltam(curva):
 
 def test_apelidos_e_erro_claro():
     assert espaco('LogC4').id == 'arri-logc4-awg4'
+    assert [espaco(a).id for a in ('clog3', 'AppleLog', 'applelog2')] == ['canon-clog3-cgamut', 'apple-log-rec2020', 'apple-log2-applewg']
     with pytest.raises(ValueError, match='desconhecido'):
         espaco('nada')
 

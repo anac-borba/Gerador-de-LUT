@@ -6,7 +6,7 @@ O que está planejado para o Projeto Lumière e para a biblioteca cor-cinema. A 
 
 - Leitura de EXR com compressão DWAA, usada por programas de render.
 - `FileTransform` nas configurações do OpenColorIO, para LUTs `.cube` e `.spi1d`/`.spi3d` ao lado do `.ocio`.
-- Curvas de câmera que faltam como `BuiltinTransform`: Canon C-Log2 e C-Log3, Apple Log e ARRI LogC3 em outros EI.
+- Curvas de câmera que faltam como `BuiltinTransform`: Canon C-Log2 e ARRI LogC3 em outros EI.
 
 ## Depois
 

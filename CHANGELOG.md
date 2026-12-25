@@ -2,7 +2,7 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Próxima versão
+## 2.6.0 — 2026-12-25
 
 - Central de projetos (`projetos.html`): todos os projetos salvos, um quadro que mostra cada plano com a continuidade, a fotografia e a cor dele, a prévia do visual aplicada ao quadro da Previs, notas para a equipe e um projeto de exemplo.
 - Dossiê de produção em PDF, com uma página por plano: dados técnicos, luzes, diferenças entre takes, paleta e valores da CDL.

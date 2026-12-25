@@ -16,5 +16,5 @@ from .exposicao import falsa_cor, zona, estatisticas, luma
 from .intercambio import para_otio, para_edl, timecode
 from .video import histograma, detectar_cortes, analisar_video, ritmo, paleta
 
-__version__ = '2.5.0'
+__version__ = '2.6.0'
 __all__ = [n for n in dir() if not n.startswith('_')]

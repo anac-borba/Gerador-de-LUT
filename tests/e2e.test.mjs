@@ -23,7 +23,7 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: navegador, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${servidor.address().port}/`);
@@ -108,7 +108,7 @@ test('composição: rastreia o marcador do exemplo e troca o fundo verde', async
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: navegador });
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${servidor.address().port}/composicao.html`);

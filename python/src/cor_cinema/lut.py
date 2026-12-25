@@ -15,7 +15,7 @@ def gerar_lut(funcao, tamanho: int = 33, intensidade: float = 1.0) -> np.ndarray
 
 def para_cube(lut: np.ndarray, titulo: str = 'LUT') -> str:
     n = lut.shape[0]
-    linhas = [f'TITLE "{titulo.replace(chr(34), "")}"', f'LUT_3D_SIZE {n}', 'DOMAIN_MIN 0.0 0.0 0.0', 'DOMAIN_MAX 1.0 1.0 1.0', '']
+    linhas = [f'TITLE "{" ".join(titulo.replace(chr(34), " ").split())}"', f'LUT_3D_SIZE {n}', 'DOMAIN_MIN 0.0 0.0 0.0', 'DOMAIN_MAX 1.0 1.0 1.0', '']
     linhas += [f'{r:.6f} {g:.6f} {b:.6f}' for r, g, b in lut.reshape(-1, 3)]
     return '\n'.join(linhas) + '\n'
 
@@ -47,6 +47,8 @@ def ler_cube(texto: str, com_dominio: bool = False):
         raise ValueError('Arquivo .cube inválido ou sem LUT 3D.')
     if minimo.shape != (3,) or maximo.shape != (3,) or np.any(minimo == maximo):
         raise ValueError('Arquivo .cube com domínio inválido.')
+    if n < 2 or any(len(v) != 3 for v in valores) or not np.all(np.isfinite(valores)):
+        raise ValueError('Arquivo .cube inválido ou sem LUT 3D.')
     lut = np.array(valores).reshape(n, n, n, 3)
     if com_dominio:
         return lut, (minimo, maximo)

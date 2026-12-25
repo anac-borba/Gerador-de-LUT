@@ -7,3 +7,7 @@ Se a página publicada der erro, ela avisa o meu [monitor de erros](https://gith
 ## Como relatar uma vulnerabilidade
 
 Se encontrar um problema de segurança, abra um relato privado pela aba **Security → Report a vulnerability** deste repositório, em vez de uma issue pública. A resposta costuma sair em até 7 dias.
+
+## Arquivos corrompidos ou maliciosos
+
+Os leitores de arquivo recebem entradas aleatórias a cada mudança (`pacote/test/fuzz.ts`) e um volume maior toda semana. Para repetir uma falha: `npm run fuzz -- 1 SEMENTE`, dentro de `pacote`.

@@ -46,6 +46,7 @@
   "scripts": {
     "build": "esbuild src/index.ts --bundle --format=esm --target=es2020 --outfile=dist/index.mjs && esbuild src/index.ts --bundle --format=cjs --target=es2020 --outfile=dist/index.cjs && esbuild src/index.ts --bundle --format=esm --target=es2020 --minify --outfile=dist/cor-cinema.min.mjs && tsc -p tsconfig.json",
     "test": "node --import tsx --test test/*.test.ts",
+    "fuzz": "node --import tsx test/fuzz.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "referencia": "python3 validacao/gerar_referencia.py validacao/referencia-ocio.json",
     "prepack": "npm run build && cp ../LICENSE LICENSE"

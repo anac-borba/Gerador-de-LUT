@@ -1,9 +1,9 @@
 import {
-  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, exrRgb, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
-import { iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura } from '../lumiere-ui/ui';
 import { TEXTOS } from './textos';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -208,7 +208,7 @@ async function abrirExrComoAlvo(f: File) {
     const s = Math.min(1, 1920 / img.largura), W = Math.round(img.largura * s), H = Math.round(img.altura * s);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d')!, d = g.createImageData(W, H);
-    const R = img.canais.R, G = img.canais.G, B = img.canais.B;
+    const [R, G, B] = exrRgb(img);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = Math.min(img.altura - 1, Math.floor(y / s)) * img.largura + Math.min(img.largura - 1, Math.floor(x / s));
       const [r, gg, b] = conv([R[i], G[i], B[i]]).map(lim), o = (y * W + x) * 4;
@@ -509,7 +509,7 @@ function listarReferencias(p: Projeto) {
     ...p.planos.filter((x) => x.quadro).map((x) => ({ id: x.id, nome: x.nome, imagem: x.quadro!, origem: 'previs' })),
   ];
   $('projRefs').innerHTML = itens.length
-    ? itens.map((r) => `<button class="mini-ref" data-id="${r.id}" title="${r.nome} · ${t('origem-' + r.origem)}" style="background-image:url('${r.imagem}')"><span>${r.nome}</span></button>`).join('')
+    ? itens.map((r) => `<button class="mini-ref" data-id="${esc(r.id)}" title="${esc(r.nome)} · ${esc(t('origem-' + r.origem))}" style="background-image:url('${imagem(r.imagem)}')"><span>${esc(r.nome)}</span></button>`).join('')
     : `<p class="dica">${t('semRefs')}</p>`;
   $('projRefs').querySelectorAll<HTMLButtonElement>('.mini-ref').forEach((b) => b.addEventListener('click', () => {
     const r = itens.find((x) => x.id === b.dataset.id)!;
@@ -517,7 +517,7 @@ function listarReferencias(p: Projeto) {
   }));
   const sel = $<HTMLSelectElement>('plano');
   const atual = sel.value;
-  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${x.id}">${x.nome}</option>`).join('');
+  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 }
 

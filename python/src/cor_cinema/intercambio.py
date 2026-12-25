@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 
 
-def timecode(segundos: float, fps: int) -> str:
-    total = round(segundos * fps)
-    f, s = total % fps, total // fps
+def timecode(segundos: float, fps: float) -> str:
+    """Em taxas quebradas (23,976, 29,97), conta quadros inteiros sem pular (non-drop), como nas ilhas de edição."""
+    total, base = round(segundos * fps), max(1, round(fps))
+    f, s = total % base, total // base
     return f'{s // 3600:02d}:{s // 60 % 60:02d}:{s % 60:02d}:{f:02d}'
 
 

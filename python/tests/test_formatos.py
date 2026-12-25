@@ -53,3 +53,20 @@ def test_opencolorio_aplica_cube_com_dominio_igual(tmp_path, cabecalho):
     assert np.allclose(aplicar_lut(lida, p, dominio), [cpu.applyRGB(list(x)) for x in p], atol=1e-5)
     with pytest.raises(ValueError, match='com_dominio'):
         ler_cube(texto)
+
+
+def test_timecode_em_taxas_quebradas():
+    assert timecode(10, 23.976) == '00:00:10:00'
+    assert timecode(3600, 29.97) == '00:59:56:12'
+    assert '00:00:02:12' in para_edl([{'inicio': 0, 'fim': 2.5}], fps=23.976)
+
+
+def test_cube_com_linhas_erradas_e_recusado():
+    for linha in ('0 0', '0 0 1e999', '0 0 nan'):
+        with pytest.raises(ValueError):
+            ler_cube('LUT_3D_SIZE 2\n' + f'{linha}\n' * 8)
+
+
+def test_id_do_cdl_com_caracteres_especiais():
+    from xml.etree import ElementTree
+    assert ElementTree.fromstring(para_cc(Cdl(), 'cena "1" & <2>')).get('id') == 'cena "1" & <2>'

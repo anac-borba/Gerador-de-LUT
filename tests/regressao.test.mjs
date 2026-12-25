@@ -20,7 +20,7 @@ test('regressão visual: a imagem gradada dos dois exemplos continua igual (grad
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     await p.goto(`http://localhost:${servidor.address().port}/`);
     await p.waitForSelector('html[data-pronto]');
     const medir = async (botao, foto) => {

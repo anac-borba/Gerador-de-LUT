@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from xml.sax.saxutils import escape
+
 import numpy as np
 
 _LUMA = np.array([0.2126, 0.7152, 0.0722])
@@ -28,7 +30,7 @@ def _num(x):
 
 def _correcao(cdl: Cdl, id: str, recuo: str = '') -> list[str]:
     t = lambda v: ' '.join(_num(float(x)) for x in v)
-    return [f'{recuo}<ColorCorrection id="{id}">', f'{recuo}  <SOPNode>', f'{recuo}    <Slope>{t(cdl.slope)}</Slope>',
+    return [f'{recuo}<ColorCorrection id="{escape(id, {chr(34): "&quot;"})}">', f'{recuo}  <SOPNode>', f'{recuo}    <Slope>{t(cdl.slope)}</Slope>',
             f'{recuo}    <Offset>{t(cdl.offset)}</Offset>', f'{recuo}    <Power>{t(cdl.power)}</Power>', f'{recuo}  </SOPNode>',
             f'{recuo}  <SatNode>', f'{recuo}    <Saturation>{_num(float(cdl.saturacao))}</Saturation>', f'{recuo}  </SatNode>', f'{recuo}</ColorCorrection>']
 

@@ -17,7 +17,7 @@ test(`Gerador de LUT funciona no ${NAVEGADOR ?? '(defina NAVEGADOR)'}`, { skip: 
   await new Promise((ok) => s.on('listening', ok));
   const b = await pw[NAVEGADOR].launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${s.address().port}/`);

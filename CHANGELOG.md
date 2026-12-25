@@ -4,6 +4,14 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- **Segurança:** nomes e imagens de um arquivo `.lumiere` iam para a página sem tratamento, e um projeto preparado por outra pessoa podia rodar código nela. Agora todo texto do projeto é tratado, só imagens embutidas são aceitas e a página recusa scripts de fora. Um teste abre um projeto hostil a cada mudança.
+- Correção: um EXR cortado (download interrompido, por exemplo) congelava a página para sempre. Agora dá um erro claro, e bytes trocados ao acaso também.
+- Correção: LUTs `.3dl` de 65 pontos não abriam.
+- Correção: em 23,976 e 29,97 quadros por segundo, o código de tempo da EDL saía com frações, ou dava erro em Python. Agora conta quadros inteiros, sem pular (non-drop).
+- EXR só com luminância ou com camadas (`beauty.R`) também abre no Gerador de LUT.
+- Quando o projeto não cabe no navegador, a página avisa para baixar o arquivo. Antes, a mudança se perdia em silêncio. Um projeto salvo que não pode ser lido é guardado numa cópia em vez de apagado.
+- Arquivos `.lumiere`, `.otio`, `.cube` e `.cdl` malformados dão uma mensagem em português em vez de um erro do JavaScript.
+
 - Acessibilidade: a página passa no axe (WCAG 2.1 AA) no celular e no computador, no claro e no escuro, e o CI barra qualquer problema novo.
 - O botão de idioma, o aviso do visor e os controles da Composição têm nome e contraste legíveis.
 

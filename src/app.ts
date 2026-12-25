@@ -3,7 +3,7 @@ import {
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
-import { esc, imagem, iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura, planoDoEndereco } from '../lumiere-ui/ui';
 import { TEXTOS } from './textos';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -516,7 +516,7 @@ function listarReferencias(p: Projeto) {
     definirRef(r.imagem, r.nome);
   }));
   const sel = $<HTMLSelectElement>('plano');
-  const atual = sel.value;
+  const atual = sel.value || planoDoEndereco();
   sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 }

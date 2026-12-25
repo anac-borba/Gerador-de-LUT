@@ -11,7 +11,15 @@ Ferramenta de correção de cor que copia o visual de uma imagem de referência 
 ![Tela do Color Grading com LUT](docs/tela.png)
 
 
+Os projetos das quatro ferramentas ficam na **[central do Lumière](https://anac-borba.github.io/Gerador-de-LUT/projetos.html)**, que junta tudo por plano e gera o dossiê em PDF.
+
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
+
+## Central de projetos
+
+![Quadro de planos do projeto de exemplo](docs/central.png)
+
+Cada linha é um plano, com o que cada ferramenta salvou para ele. A central guarda vários projetos no navegador, tem um projeto de exemplo pronto para explorar e gera o dossiê de produção em PDF.
 
 ## Documentação, Python e linha de comando
 

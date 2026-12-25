@@ -33,6 +33,13 @@ const PAGINAS = [
       ['com o exemplo', async (p) => { await p.click('#exemplo'); await p.waitForFunction(() => !document.querySelector('#rastrear').disabled, null, { timeout: 60000 }); }],
     ],
   },
+  {
+    nome: 'a Central de projetos',
+    endereco: 'projetos.html',
+    passos: [
+      ['com o exemplo', async (p) => { await p.click('#verExemplo'); await p.waitForFunction(() => document.querySelectorAll('.linha').length === 4 && document.querySelectorAll('#lista li').length === 1); }],
+    ],
+  },
 ];
 
 for (const { nome, endereco, passos } of PAGINAS) {

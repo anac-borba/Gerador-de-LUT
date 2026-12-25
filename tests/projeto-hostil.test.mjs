@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const PAGINAS = ['', 'composicao.html'];
+const PAGINAS = ['', 'composicao.html', 'projetos.html'];
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const servir = (pasta) => new Promise((ok) => {
   const s = createServer(async (req, res) => {
@@ -45,7 +45,7 @@ test('um arquivo de projeto hostil não coloca código na página', { timeout: 1
       p.on('console', (m) => { if (/Content Security Policy/.test(m.text())) erros.push(m.text()); });
       await p.addInitScript((t) => localStorage.setItem('lumiere:projeto', t), JSON.stringify(PROJETO));
       await p.goto(`http://localhost:${servidor.address().port}/${pagina}`);
-      await p.locator('#lm-contagem', { hasText: 'itens' }).waitFor();
+      await p.locator('#lm-contagem', { hasText: 'itens' }).waitFor({ state: 'attached' });
       await p.waitForTimeout(800);
       const marcas = await p.evaluate(() => [window.invadiu ?? 0, document.querySelectorAll('[onerror],[onload],[onfocus]').length]);
       assert.deepEqual(marcas, [0, 0], pagina || 'página inicial');

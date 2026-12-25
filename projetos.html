@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projetos · Projeto Lumière</title>
+<meta name="description" content="A central do Projeto Lumière: todos os projetos salvos no navegador, o quadro de planos e o dossiê de produção em PDF.">
+<meta name="theme-color" content="#121315">
+<link rel="icon" href="icone.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="projetos.css">
+</head>
+<body>
+<main class="central">
+  <section id="abertura" class="abertura" hidden>
+    <h1 data-t="chamada"></h1>
+    <p data-t="chamadaTexto"></p>
+    <div class="acoes"><button class="primario" id="verExemplo" data-t="verExemplo"></button><a class="botao" href="/Previs-3D/" data-t="comecarPrevis"></a><button id="abrirArquivo" data-t="abrirArquivo"></button></div>
+    <button type="button" class="amostra" id="amostra" data-t-aria="verExemplo"></button>
+  </section>
+  <section id="aberto" class="aberto" hidden aria-labelledby="nome">
+    <div class="cabeca">
+      <div><h1 id="nome"></h1><p id="resumo"></p></div>
+      <div class="acoes"><button class="primario" id="gerarDossie" data-t="dossie"></button><button id="baixarProjeto" data-t="baixarProjeto"></button></div>
+    </div>
+    <div id="quadro"></div>
+    <div id="soltos"></div>
+  </section>
+  <section class="estante" id="estante" aria-labelledby="tituloEstante">
+    <div class="cabeca"><h2 id="tituloEstante" data-t="todosProjetos"></h2><div class="acoes"><button id="novoProjeto" data-t="novoProjeto"></button><button id="outroExemplo" data-t="verExemplo"></button></div></div>
+    <ul id="lista"></ul>
+  </section>
+  <p class="rodape"><span data-t="ondeFica"></span> <a href="/projeto-lumiere/" data-t="sobre"></a></p>
+</main>
+<article id="dossie" class="dossie" aria-hidden="true"></article>
+<script src="monitor.js"></script>
+<script type="module" src="projetos.js"></script>
+</body>
+</html>

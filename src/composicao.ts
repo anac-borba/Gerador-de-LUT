@@ -9,6 +9,8 @@ const TEXTOS: Dicionario = {
   fundoDica: { pt: 'A imagem que entra no lugar do verde.', en: 'The image that replaces the green.' },
   exemplo: { pt: 'Usar o exemplo', en: 'Use the example' },
   rastreamento: { pt: 'Rastreamento', en: 'Tracking' },
+  tocar: { pt: 'Tocar ou pausar', en: 'Play or pause' },
+  tempo: { pt: 'Posição no vídeo', en: 'Position in the video' },
   rastreamentoDica: { pt: 'Clique num ponto de alto contraste no primeiro quadro (um canto, uma marca) e rastreie. O ponto é procurado quadro a quadro.', en: 'Click a high-contrast point on the first frame (a corner, a marker) and track. The point is searched frame by frame.' },
   rastrear: { pt: 'Rastrear', en: 'Track' },
   limpar: { pt: 'Limpar', en: 'Clear' },

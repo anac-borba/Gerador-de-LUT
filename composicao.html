@@ -38,10 +38,10 @@
   </aside>
   <section class="palco">
     <div id="visor"><canvas id="tela" width="640" height="360"></canvas><svg id="caminho" viewBox="0 0 640 360" preserveAspectRatio="none"></svg><div class="vazio" id="vazio" data-t="vazio"></div></div>
-    <div class="linha-tempo"><button id="tocar" class="pequeno" disabled>▶</button><input type="range" id="tempo" min="0" max="1000" value="0" disabled><span id="tc">00:00:00</span></div>
+    <div class="linha-tempo"><button id="tocar" class="pequeno" disabled data-t-aria="tocar">▶</button><input type="range" id="tempo" data-t-aria="tempo" min="0" max="1000" value="0" disabled><span id="tc">00:00:00</span></div>
   </section>
 </main>
-<video id="video" muted playsinline crossorigin="anonymous" style="position:fixed;left:-9999px;width:2px;height:2px"></video>
+<video id="video" aria-hidden="true" tabindex="-1" muted playsinline crossorigin="anonymous" style="position:fixed;left:-9999px;width:2px;height:2px"></video>
 <script type="module" src="composicao.js"></script>
 </body>
 </html>

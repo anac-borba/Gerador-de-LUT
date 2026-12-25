@@ -9,6 +9,7 @@
     "test:pacote": "npm --prefix pacote test"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "typescript": "^5.9.3",

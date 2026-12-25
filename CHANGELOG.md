@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## Próxima versão
+
+- Acessibilidade: a página passa no axe (WCAG 2.1 AA) no celular e no computador, no claro e no escuro, e o CI barra qualquer problema novo.
+- O botão de idioma, o aviso do visor e os controles da Composição têm nome e contraste legíveis.
+
 ## 2.5.0 — 2026-12-24
 
 - Canon Log 3 com Cinema Gamut, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python, e como `BuiltinTransform` nas configurações do OpenColorIO. A cobertura da configuração de estúdio do ACES sobe de 93% para 98%.

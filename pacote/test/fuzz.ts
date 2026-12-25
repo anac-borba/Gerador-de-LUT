@@ -118,7 +118,7 @@ export function atacar(alvo: string, vezes: number, inicio = 1): Promise<Relator
     const vigia = setInterval(() => { if (Date.now() - visto > 5000) { falhas.push(`semente ${ultima}: prendeu a thread por mais de 5 s`); fim(); } }, 500);
     visto += 15_000;
     w.on('message', (m) => { if (m.semente !== undefined) { ultima = m.semente; visto = Date.now(); } if (m.falha) falhas.push(m.falha); if (m.fim) fim(m.aceitos); });
-    w.on('error', (e) => { falhas.push(`semente ${ultima}: derrubou a thread (${e.message})`); fim(); });
+    w.on('error', (e: Error) => { falhas.push(`semente ${ultima}: derrubou a thread (${e.message})`); fim(); });
   });
 }
 

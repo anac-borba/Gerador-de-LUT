@@ -6,10 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Projetos · Projeto Lumière</title>
 <meta name="description" content="A central do Projeto Lumière: todos os projetos salvos no navegador, o quadro de planos e o dossiê de produção em PDF.">
-<meta name="theme-color" content="#121315">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="icone.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="projetos.css">
 </head>
 <body>
@@ -22,9 +21,10 @@
   </section>
   <section id="aberto" class="aberto" hidden aria-labelledby="nome">
     <div class="cabeca">
-      <div><h1 id="nome"></h1><p id="resumo"></p></div>
+      <h1 id="nome"></h1>
       <div class="acoes"><button class="primario" id="gerarDossie" data-t="dossie"></button><button id="baixarProjeto" data-t="baixarProjeto"></button></div>
     </div>
+    <dl id="resumo"></dl>
     <div id="quadro"></div>
     <div id="soltos"></div>
   </section>

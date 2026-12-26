@@ -198,8 +198,8 @@ for (const [zona, input, fn] of [['zVideo', 'fVideo', (f: File) => abrirVideo(UR
 
 $('exemplo').addEventListener('click', async () => {
   await abrirVideo(URL.createObjectURL(await (await fetch('exemplos/composicao.webm')).blob()));
-  abrirFundo('exemplos/referencia.jpg');
-  ponto = { x: (400 / 640) * tela.width, y: (80 / 360) * tela.height };
+  abrirFundo('exemplos/fundo.jpg');
+  ponto = { x: (340.4 / 640) * tela.width, y: (101.2 / 360) * tela.height };
   $('estadoRastro').textContent = t('pontoEm', { x: Math.round(ponto.x), y: Math.round(ponto.y) });
   desenhar();
 });

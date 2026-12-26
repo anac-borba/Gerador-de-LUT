@@ -18,7 +18,8 @@ const TEXTOS: Dicionario = {
   fazerCont: { pt: 'Comparar takes', en: 'Compare takes' }, fazerAnalise: { pt: 'Analisar quadro', en: 'Analyze frame' }, fazerCor: { pt: 'Criar visual', en: 'Create look' },
   semPlanos: { pt: 'Este projeto ainda não tem planos. Salve um enquadramento na Previs e ele aparece aqui.', en: 'This project has no shots yet. Save a framing in Previs and it shows up here.' },
   abrirPrevis: { pt: 'Abrir a Previs', en: 'Open Previs' },
-  resumo: { pt: '{p} · {c} com continuidade conferida · {a} com fotografia analisada · {l} com cor', en: '{p} · {c} with continuity checked · {a} with cinematography analyzed · {l} with color' },
+  resumo: { pt: '{p}, {c} com continuidade conferida, {a} com fotografia analisada e {l} com cor', en: '{p}, {c} with continuity checked, {a} with cinematography analyzed and {l} with color' },
+  colPlanos: { pt: 'Planos', en: 'Shots' }, atualizadoEm: { pt: 'Atualizado em', en: 'Updated' },
   planosN: { pt: '{n} planos', en: '{n} shots' }, plano1: { pt: '1 plano', en: '1 shot' },
   filmesN: { pt: '{n} filmes no Caderno', en: '{n} films in the Notebook' }, filme1: { pt: '1 filme no Caderno', en: '1 film in the Notebook' },
   difN: { pt: '{n} diferenças', en: '{n} differences' }, dif1: { pt: '1 diferença', en: '1 difference' }, dif0: { pt: 'Nenhuma diferença', en: 'No differences' },
@@ -72,9 +73,9 @@ function resumoDiferencas(c: Comparacao): string {
 }
 
 function fichaTecnica(pl: Plano): string {
-  return [pl.focal ? `${num(pl.focal)} mm` : '', pl.lente, pl.camera, pl.proporcao ? `${num(pl.proporcao, 2)}:1` : ''].filter(Boolean).join(' · ');
+  return [pl.focal ? `${num(pl.focal)} mm` : '', pl.lente, pl.camera, pl.proporcao ? `${num(pl.proporcao, 2)}:1` : ''].filter(Boolean).join(', ');
 }
-const tituloDoPlano = (pl: Plano) => [pl.tipo ? rotulo(`plano-${pl.tipo}`) : '', pl.sujeito].filter(Boolean).join(' · ');
+const tituloDoPlano = (pl: Plano) => [pl.tipo ? rotulo(`plano-${pl.tipo}`) : '', pl.sujeito].filter(Boolean).join(', ');
 const paleta = (a: Analise) => `<div class="paleta">${(a.paleta ?? []).filter(corValida).map((c) => `<i style="background:${c}"></i>`).join('')}</div>`;
 const zonas = (a: Analise) => {
   const z = (a.exposicao?.zonas ?? []).map(Number), maior = Math.max(...z);
@@ -204,7 +205,7 @@ function desenhar(p: Projeto) {
   if (cheio) {
     const tem = (f: (c: Conjunto) => unknown) => p.planos.filter((x) => f(doPlano(p, x.id))).length;
     $('nome').textContent = nomeDe(p);
-    $('resumo').textContent = p.planos.length ? t('resumo', { p: contar(p.planos.length, 'plano1', 'planosN'), c: tem((c) => c.comparacao), a: tem((c) => c.analise), l: tem((c) => c.look) }) : t('atualizado', { d: data(p.atualizadoEm) });
+    $('resumo').innerHTML = [[t('colPlanos'), p.planos.length], [t('colCont'), tem((c) => c.comparacao)], [t('colAnalise'), tem((c) => c.analise)], [t('colCor'), tem((c) => c.look)], [t('atualizadoEm'), data(p.atualizadoEm)]].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
     $<HTMLButtonElement>('gerarDossie').disabled = !p.planos.length;
     if (!$('quadro').contains(document.activeElement) || !document.activeElement?.matches('input,textarea')) desenharQuadro(p);
     desenharSoltos(p);
@@ -319,9 +320,14 @@ function folhaDoPlano(p: Projeto, pl: Plano, i: number): string {
   </section>`;
 }
 
+function resumoTexto(p: Projeto): string {
+  const tem = (f: (c: Conjunto) => unknown) => p.planos.filter((x) => f(doPlano(p, x.id))).length;
+  return t('resumo', { p: contar(p.planos.length, 'plano1', 'planosN'), c: tem((c) => c.comparacao), a: tem((c) => c.analise), l: tem((c) => c.look) });
+}
+
 async function montarDossie() {
   const p = obterProjeto(), caixa = $('dossie');
-  caixa.innerHTML = `<header><p>${t('dossieSub')}</p><h1>${esc(nomeDe(p))}</h1><p>${esc($('resumo').textContent)}<br>${esc(data(p.atualizadoEm))}</p><div class="contato">${p.planos.map((pl, i) => (imagem(pl.quadro) ? `<figure><img src="${imagem(pl.quadro)}" alt=""><figcaption>${i + 1}. ${esc(pl.nome)}</figcaption></figure>` : '')).join('')}</div></header>${p.planos.map((pl, i) => folhaDoPlano(p, pl, i)).join('')}`;
+  caixa.innerHTML = `<header><p>${t('dossieSub')}</p><h1>${esc(nomeDe(p))}</h1><p>${esc(resumoTexto(p))}<br>${esc(data(p.atualizadoEm))}</p><div class="contato">${p.planos.map((pl, i) => (imagem(pl.quadro) ? `<figure><img src="${imagem(pl.quadro)}" alt=""><figcaption>${i + 1}. ${esc(pl.nome)}</figcaption></figure>` : '')).join('')}</div></header>${p.planos.map((pl, i) => folhaDoPlano(p, pl, i)).join('')}`;
   await preencherPrevias(caixa, p);
   await Promise.all([...caixa.querySelectorAll('img')].map((im) => im.decode().catch(() => undefined)));
 }

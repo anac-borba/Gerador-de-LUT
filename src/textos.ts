@@ -7,6 +7,7 @@ export const TEXTOS: Dicionario = {
   referenciaDica: { pt: 'O visual que você quer copiar', en: 'The look you want to copy' },
   material: { pt: 'Imagem ou vídeo', en: 'Image or video' },
   materialDica: { pt: 'O material que vai receber a cor', en: 'The footage that gets the color' },
+  visualExemplo: { pt: 'ambar_e_petroleo', en: 'amber_and_teal' },
   exemplo: { pt: 'Exemplo', en: 'Example' },
   exemploLog: { pt: 'Exemplo em LogC4', en: 'LogC4 example' },
   cor: { pt: 'Espaços de cor', en: 'Color spaces' },

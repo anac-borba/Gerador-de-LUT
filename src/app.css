@@ -1,5 +1,5 @@
 .app{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 56px)}
-aside{border-right:1px solid var(--linha);padding:18px;overflow:auto}
+aside{border-right:1px solid var(--linha);padding:18px 24px 28px 28px;overflow:auto}
 aside h2{font-size:17px;color:var(--texto);font-weight:500;margin:22px 0 10px}
 aside h2:first-child{margin-top:0}
 .zona{border:1px dashed var(--linha);padding:10px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px;transition:.2s}
@@ -21,13 +21,13 @@ aside h2:first-child{margin-top:0}
 .grade-refs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
 .mini-ref{aspect-ratio:16/10;background:#000 center/cover;padding:0;position:relative;overflow:hidden;align-items:flex-end;justify-content:flex-start}
 .mini-ref span{font-size:13px;background:rgba(0,0,0,.6);color:#fff;padding:1px 5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.palco{padding:18px 20px;min-width:0}
+.palco{padding:18px 28px;min-width:0}
 .resumo{margin:0 0 10px;font-size:15.5px;color:var(--suave);font-family:var(--mono)}
 #visor{position:relative;background:#000;overflow:hidden;touch-action:none;user-select:none;border:1px solid var(--linha)}
 #visor canvas{display:block;width:100%;height:auto}
 #visor .vazio{padding:110px 20px;text-align:center;color:#b5b9be}
 #cortina{position:absolute;top:0;bottom:0;width:2px;background:var(--marca);display:none;pointer-events:none}
-#cortina::after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--marca);color:var(--sobre-marca);border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+#cortina::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--marca);width:7px;height:52px}
 .rot{position:absolute;top:8px;font-size:14px;background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;display:none}
 .rot.esq{left:8px}.rot.dir{right:8px}
 #visor.com-midia #cortina,#visor.com-midia .rot{display:block}

@@ -547,13 +547,13 @@ $('fPastaOcio').addEventListener('change', (e) => {
 $('baixarCcc').addEventListener('click', () => cdlAtual && baixar(new Blob([toCcc([{ id: nomeRef, cdl: cdlAtual.cdl, descricao: `${t('visualDe', { n: nomeRef })} (Projeto Lumière)` }])], { type: 'application/xml' }), `${nomeRef}.ccc`));
 $('exemplo').addEventListener('click', async () => {
   $<HTMLSelectElement>('entrada').value = 'srgb';
-  await definirRef('exemplos/referencia.jpg', 'teal_orange');
+  await definirRef('exemplos/referencia.jpg', t('visualExemplo'));
   await definirAlvo('exemplos/original.jpg', false);
 });
 $('exemploLog').addEventListener('click', async () => {
   $<HTMLSelectElement>('entrada').value = 'arri-logc4-awg4';
   $<HTMLSelectElement>('saida').value = 'rec709-g24';
-  await definirRef('exemplos/referencia.jpg', 'teal_orange');
+  await definirRef('exemplos/referencia.jpg', t('visualExemplo'));
   await definirAlvo('exemplos/original-logc4.jpg', false);
 });
 

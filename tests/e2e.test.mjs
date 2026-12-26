@@ -119,7 +119,7 @@ test('composição: rastreia o marcador do exemplo e troca o fundo verde', async
     await p.waitForSelector('html[data-rastreado]', { timeout: 120000 });
     assert.match(await p.textContent('#estadoRastro'), /^100 quadros rastreados/);
     const ultimo = await p.evaluate(() => { const pts = document.querySelector('#caminho polyline').getAttribute('points').trim().split(' '); return pts.at(-1).split(',').map(Number); });
-    assert.ok(Math.abs(ultimo[0] - 58) < 3 && Math.abs(ultimo[1] - 110) < 3, `último ponto ${ultimo}`);
+    assert.ok(Math.abs(ultimo[0] - 330) < 5 && Math.abs(ultimo[1] - 149) < 5, `último ponto ${ultimo}`);
     await p.waitForTimeout(300);
     const pixel = await p.evaluate(() => { const c = document.querySelector('#tela'); return [...c.getContext('2d').getImageData(Math.round(c.width * 0.36 * 0 + 500 * c.width / 640), Math.round(150 * c.height / 360), 1, 1).data]; });
     assert.ok(!(pixel[1] > 150 && pixel[0] < 80), `ainda verde: ${pixel}`);

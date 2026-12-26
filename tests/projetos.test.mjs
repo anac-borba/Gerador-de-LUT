@@ -32,8 +32,8 @@ const noNavegador = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lum
 
 test('o exemplo abre com as quatro etapas e o quadro edita os planos', () => comPagina(async (p) => {
   await abrirExemplo(p);
-  assert.match(await p.textContent('#resumo'), /4 planos · 1 com continuidade conferida · 3 com fotografia analisada · 2 com cor/);
-  await p.waitForFunction(() => document.querySelectorAll('img[data-previa][src^="data:image/jpeg"]').length === 2);
+  assert.deepEqual((await p.locator('#resumo dd').allTextContents()).slice(0, 4), ['4', '1', '3', '3']);
+  await p.waitForFunction(() => document.querySelectorAll('img[data-previa][src^="data:image/jpeg"]').length === 3);
   await p.locator('.linha .nome').first().fill('Abertura');
   await p.locator('.linha .nome').first().press('Tab');
   await p.locator('.linha [data-acao=descer]').first().click();

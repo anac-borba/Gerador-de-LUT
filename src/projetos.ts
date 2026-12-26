@@ -1,6 +1,7 @@
 import { cdlToFunction, createProject, parseProject, removeFromProject, serializeProject, type Analise, type Comparacao, type Look, type Plano, type Projeto, type Referencia } from 'cor-cinema';
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, trocarProjeto, type Dicionario } from '../lumiere-ui/ui';
 import { arquivar, comUid, listarBiblioteca, prepararImportado, temConteudo, tirarDaBiblioteca, uidDe } from '../lumiere-ui/biblioteca';
+import { lerProjeto } from '../lumiere-ui/sanear';
 
 const TEXTOS: Dicionario = {
   chamada: { pt: 'O filme inteiro num projeto só', en: 'The whole film in one project' },
@@ -299,7 +300,7 @@ addEventListener('drop', async (e) => {
   const f = e.dataTransfer?.files[0];
   if (!f) return;
   e.preventDefault();
-  try { await trocarProjeto(await prepararImportado(parseProject(await f.text()))); } catch (err) { avisar((err as Error).message, 6000); }
+  try { await trocarProjeto(await prepararImportado(lerProjeto(await f.text()).projeto)); } catch (err) { avisar((err as Error).message, 6000); }
 });
 
 function folhaDoPlano(p: Projeto, pl: Plano, i: number): string {

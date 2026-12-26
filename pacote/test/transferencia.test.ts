@@ -39,3 +39,14 @@ test('estatísticas antigas, sem covariância, continuam funcionando', () => {
   assert.ok(createTransfer(ref, alvo)(0.5, 0.5, 0.5).every(Number.isFinite));
   assert.ok(rgbToLab(0.5, 0.5, 0.5)[0] > 50);
 });
+
+test('material quase cinza não tem os degraus dos 8 bits ampliados', () => {
+  const data = new Uint8ClampedArray(100 * 100 * 4);
+  for (let i = 0; i < data.length; i += 4) { const v = 80 + ((i / 4) % 100); data.set([v, v + ((i / 400) | 0) % 2, v, 255], i); }
+  const alvo = { width: 100, height: 100, data }, cor = createTransfer(imageStats(imagem(0.7, 11)), imageStats(alvo));
+  const degrau = (f: (r: number, g: number, b: number) => number[]) => {
+    const [, a, b] = rgbToLab(...f(0.5, 0.5, 0.5) as M), [, c, d] = rgbToLab(...f(0.5, 0.5 + 1 / 255, 0.5) as M);
+    return Math.hypot(a - c, b - d);
+  };
+  assert.ok(degrau(cor) < 1.6 * degrau((r, g, b) => [r, g, b]), `${degrau(cor)}`);
+});

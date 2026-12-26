@@ -139,11 +139,17 @@ export function mongeKantorovitch(de: Simetrica, para: Simetrica): Simetrica {
   return cercar(inversa(r), raiz(cercar(r, para)));
 }
 
+/**
+ * Quanto a cor do material pode ser ampliada. Em material quase cinza, a variação que sobra é o degrau dos 8 bits,
+ * e ampliar esse degrau cria faixas de cor: o ganho fica em 1 até 1,5 de desvio em Lab e chega a 3 a partir de 3.
+ */
+const ganhoMaximo = ([aa, , bb]: Simetrica) => 1 + 2 * Math.max(0, Math.min(1, (Math.sqrt((aa + bb) / 2) - 1.5) / 1.5));
+
 export function createTransfer(ref: ImageStats, alvo: ImageStats, opcoes: { contraste?: number } = {}): ColorFn {
   const contraste = opcoes.contraste ?? 1;
   const razao = (r: number, t: number) => Math.max(0.5, Math.min(2, r / t));
   const [aa, ab, bb]: Simetrica = ref.covariancia && alvo.covariancia
-    ? limitar(mongeKantorovitch(alvo.covariancia, ref.covariancia), 1 / 3, 3)
+    ? limitar(mongeKantorovitch(alvo.covariancia, ref.covariancia), 1 / 3, ganhoMaximo(alvo.covariancia))
     : [razao(ref.desvio.a, alvo.desvio.a), 0, razao(ref.desvio.b, alvo.desvio.b)];
   return (r, g, b) => {
     const [L, a, c] = rgbToLab(r, g, b);

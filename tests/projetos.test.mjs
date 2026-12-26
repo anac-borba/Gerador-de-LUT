@@ -32,7 +32,7 @@ const noNavegador = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('lum
 
 test('o exemplo abre com as quatro etapas e o quadro edita os planos', () => comPagina(async (p) => {
   await abrirExemplo(p);
-  assert.deepEqual((await p.locator('#resumo dd').allTextContents()).slice(0, 4), ['4', '1', '3', '3']);
+  assert.deepEqual((await p.locator('#resumo dd').allTextContents()).slice(0, 4), ['4', '1', '4', '3']);
   await p.waitForFunction(() => document.querySelectorAll('img[data-previa][src^="data:image/jpeg"]').length === 3);
   await p.locator('.linha .nome').first().fill('Abertura');
   await p.locator('.linha .nome').first().press('Tab');
@@ -55,9 +55,9 @@ test('projetos diferentes ficam guardados, trocam e são excluídos', () => comP
   await p.fill('#lm-titulo', 'Curta');
   await p.press('#lm-titulo', 'Enter');
   await p.waitForFunction(() => document.querySelectorAll('#lista li').length === 2);
-  await p.locator('#lista li', { hasText: 'Jantar às Nove' }).locator('.folha').click();
+  await p.locator('#lista li', { hasText: 'Metrópolis' }).locator('.folha').click();
   await p.waitForFunction(() => document.querySelectorAll('.linha').length === 4);
-  await p.locator('#lista li', { hasText: 'Jantar às Nove' }).locator('[data-acao=duplicar]').click();
+  await p.locator('#lista li', { hasText: 'Metrópolis' }).locator('[data-acao=duplicar]').click();
   await p.waitForFunction(() => document.querySelectorAll('#lista li').length === 3);
   await p.locator('#lista li', { hasText: 'Curta' }).locator('[data-acao=excluir]').click();
   await p.waitForFunction(() => document.querySelectorAll('#lista li').length === 2);
@@ -102,9 +102,9 @@ test('outra aba acompanha a troca de projeto', () => comPagina(async (p) => {
   await abrirExemplo(p);
   const outra = await p.context().newPage();
   await outra.goto(p.url().replace('projetos.html', ''));
-  await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === 'Jantar às Nove');
+  await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === 'Metrópolis');
   await p.click('#novoProjeto');
   await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === '' && document.querySelectorAll('#plano option').length === 1);
   await p.locator('#lista li').locator('.folha').click();
-  await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === 'Jantar às Nove');
+  await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === 'Metrópolis');
 }));

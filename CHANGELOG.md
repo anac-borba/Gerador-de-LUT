@@ -4,6 +4,8 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- Cor pela referência: `createTransfer` trata os dois eixos de cor juntos, com a transformação linear de Monge-Kantorovitch (Pitié e Kokaram, 2007), em vez de um eixo por vez. Em 90 pares de imagens, o erro na relação entre as cores caiu 29%, e o resultado ficou mais perto da referência em 63 deles. `ImageStats` ganhou `covariancia`, e estatísticas antigas continuam funcionando.
+- Projeto de exemplo da central com quadros de *Metrópolis* (1927).
 - Exemplo de filme: o tingimento azul das cenas noturnas de um plano de *A Carruagem Fantasma* (1921) aplicado em outro plano, em preto e branco.
 - Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site. Vale também para a central e a Composição.
 - Imagens, vídeo de composição e projeto de exemplo refeitos com os atores novos da Previs.

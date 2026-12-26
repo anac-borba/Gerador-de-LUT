@@ -11,7 +11,8 @@ const ler = (mudar) => { const p = structuredClone(modelo); mudar(p); return ler
 test('projeto certo passa sem nenhuma mudança', () => {
   const r = lerProjeto(JSON.stringify(modelo));
   assert.equal(r.consertado, false);
-  assert.deepEqual({ ...r.projeto }, { filmes: [], ...JSON.parse(JSON.stringify(modelo), (_, v) => v ?? undefined) });
+  const semNulos = (x) => JSON.parse(JSON.stringify(x), (_, v) => v ?? undefined);
+  assert.deepEqual(semNulos(r.projeto), semNulos({ filmes: [], ...modelo }));
 });
 
 test('id repetido ganha outro id, e item vazio sai', () => {

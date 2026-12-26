@@ -38,7 +38,7 @@ test('regressão visual: a imagem gradada dos dois exemplos continua igual (grad
         return Array.from(g.getImageData(0, 0, 12, 6).data).filter((_, i) => i % 4 !== 3);
       });
     };
-    const atual = { srgb: await medir('#exemplo', 'original.jpg'), logc4: await medir('#exemploLog', 'original-logc4.jpg') };
+    const atual = { srgb: await medir('#exemplo', 'carruagem.jpg'), logc4: await medir('#exemploLog', 'original-logc4.jpg') };
     if (!existsSync(BASE) || process.env.ATUALIZAR_REFERENCIA) { await writeFile(BASE, JSON.stringify(atual)); return; }
     const ref = JSON.parse(await readFile(BASE, 'utf8'));
     for (const k of Object.keys(ref)) {

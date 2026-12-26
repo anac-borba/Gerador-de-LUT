@@ -4,6 +4,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- Exemplo de filme: o tingimento azul das cenas noturnas de um plano de *A Carruagem Fantasma* (1921) aplicado em outro plano, em preto e branco.
 - Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site. Vale também para a central e a Composição.
 - Imagens, vídeo de composição e projeto de exemplo refeitos com os atores novos da Previs.
 - Ataque com entradas aleatórias (fuzzing) nos leitores de `.cube`, `.3dl`, CDL, `.lumiere`, OTIO, OpenColorIO e OpenEXR, a cada mudança e com 150 mil entradas por formato toda semana. Uma falha imprime a semente que repete a entrada.

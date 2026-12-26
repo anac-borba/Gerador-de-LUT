@@ -2,7 +2,7 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Próxima versão
+## 2.7.0 — 2026-12-26
 
 - Cor pela referência: `createTransfer` trata os dois eixos de cor juntos, com a transformação linear de Monge-Kantorovitch (Pitié e Kokaram, 2007), em vez de um eixo por vez. Em 90 pares de imagens, o erro na relação entre as cores caiu 29%, e o resultado ficou mais perto da referência em 63 deles. `ImageStats` ganhou `covariancia`, e estatísticas antigas continuam funcionando.
 - Projeto de exemplo da central com quadros de *Metrópolis* (1927).

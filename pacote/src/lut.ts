@@ -27,7 +27,8 @@ export interface ImageStats {
   covariancia?: Simetrica;
 }
 
-type Simetrica = [number, number, number];
+/** Matriz simétrica 2×2: [aa, ab, bb]. */
+export type Simetrica = [number, number, number];
 
 export type ColorFn = (r: number, g: number, b: number) => Rgb;
 export type Interpolacao = 'trilinear' | 'tetraedrica';

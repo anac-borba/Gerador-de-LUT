@@ -231,7 +231,10 @@ function convertida(img: ImageData): ImageData {
   return out;
 }
 
+const marcarExemplo = (id = '') => ['exemplo', 'exemploLog'].forEach((b) => $(b).setAttribute('aria-pressed', String(b === id)));
+
 async function definirRef(src: string, nome: string) {
+  marcarExemplo();
   const im = await carregarImg(src);
   estRef = imageStats(comoImageData(im, im.naturalWidth, im.naturalHeight));
   nomeRef = nome.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') || 'referencia';
@@ -245,6 +248,7 @@ async function definirRef(src: string, nome: string) {
 }
 
 async function definirAlvo(src: string, video: boolean) {
+  marcarExemplo();
   if (midia instanceof HTMLVideoElement) midia.pause();
   if (video) {
     const v = document.createElement('video');
@@ -549,12 +553,14 @@ $('exemplo').addEventListener('click', async () => {
   $<HTMLSelectElement>('entrada').value = 'srgb';
   await definirRef('exemplos/carruagem-tingida.jpg', t('visualFilme'));
   await definirAlvo('exemplos/carruagem.jpg', false);
+  marcarExemplo('exemplo');
 });
 $('exemploLog').addEventListener('click', async () => {
   $<HTMLSelectElement>('entrada').value = 'arri-logc4-awg4';
   $<HTMLSelectElement>('saida').value = 'rec709-g24';
   await definirRef('exemplos/referencia.jpg', t('visualExemplo'));
   await definirAlvo('exemplos/original-logc4.jpg', false);
+  marcarExemplo('exemploLog');
 });
 
 $('pbModo').addEventListener('change', aplicarPreset);

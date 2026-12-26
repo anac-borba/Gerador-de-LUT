@@ -11,10 +11,6 @@ aside h2:first-child{margin-top:0}
 .campo label{color:var(--suave);font-size:15.5px}
 .campo output{font-family:var(--mono);font-size:14.5px;text-align:right}
 .campo select{grid-column:2/4;min-width:0}
-.dupla,.tripla{display:grid;gap:8px;grid-template-columns:1fr 1fr}
-.tripla{grid-template-columns:1fr 1fr 1fr}
-.coluna{display:grid;gap:8px;margin-top:8px}
-.largo{width:100%;margin-top:6px}
 .dica{color:var(--fraco);font-size:14.5px;margin:6px 0}
 #paleta{display:flex;height:22px;overflow:hidden;margin-top:6px}
 #paleta i{flex:1}
@@ -46,5 +42,19 @@ aside h2:first-child{margin-top:0}
 @keyframes tremor{0%{transform:translate(0,0)}33%{transform:translate(.4px,-.6px)}66%{transform:translate(-.3px,.5px)}100%{transform:translate(.2px,.2px)}}
 @media (prefers-reduced-motion:reduce){#visor.tremor canvas{animation:none}}
 #legendaExposicao[hidden]{display:none}
-.tripla.quadrupla{grid-template-columns:repeat(4,1fr)}
-.linha-ocio{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.linha-ocio{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.linha-ocio select{grid-column:1/3}
+.app button:not(.mini-ref),.app select{height:36px;white-space:nowrap}
+.app button:not(.mini-ref){background:var(--painel2);border-color:transparent;padding:0 13px}
+.app button:not(.mini-ref):hover:enabled{border-color:var(--linha)}
+.app button.primario{background:var(--acento);color:var(--sobre-acento)}
+.app button.primario:hover:enabled{background:color-mix(in srgb,var(--acento) 84%,var(--fundo))}
+.campo>span{color:var(--suave);font-size:15.5px}
+.seletor{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--painel2)}
+.app .seletor button{height:30px;padding:0 8px;background:none;color:var(--suave)}
+.app .seletor button[aria-pressed=true]{background:var(--acento);color:var(--sobre-acento);font-weight:600}
+.barra,.formatos,.salvar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.barra{justify-content:space-between;gap:10px 24px;margin:14px 0 8px}
+.formatos>span{color:var(--suave);margin-right:6px}
+.salvar select{max-width:180px}
+@media (max-width:600px){.formatos>span{width:100%}.formatos button{flex:1 1 30%}.salvar{width:100%}.salvar>button,.salvar select{flex:1 1 40%;max-width:none}#salvarLook{flex-basis:100%}}

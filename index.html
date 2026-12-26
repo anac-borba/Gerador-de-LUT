@@ -16,13 +16,13 @@
     <h2 data-t="imagens"></h2>
     <label class="zona" id="zRef"><span class="mini" id="mRef"></span><div><b data-t="referencia"></b><small data-t="referenciaDica"></small></div><input type="file" accept="image/*" hidden id="fRef"></label>
     <label class="zona" id="zAlvo"><span class="mini" id="mAlvo"></span><div><b data-t="material"></b><small data-t="materialDica"></small></div><input type="file" accept="image/*,video/*,.exr" hidden id="fAlvo"></label>
-    <div class="dupla"><button id="exemplo" data-t="exemplo"></button><button id="exemploLog" data-t="exemploLog"></button></div>
+    <div class="campo"><span id="rotExemplo" data-t="exemplos"></span><div class="seletor" role="group" aria-labelledby="rotExemplo"><button id="exemplo" aria-pressed="false" data-t="exemploFilme"></button><button id="exemploLog" aria-pressed="false">LogC4</button></div></div>
     <p class="dica"><a href="composicao.html" data-t="irComposicao"></a></p>
 
     <h2 data-t="cor"></h2>
     <div class="campo"><label for="entrada" data-t="entrada"></label><select id="entrada"></select></div>
     <div class="campo"><label for="saida" data-t="saida"></label><select id="saida"></select></div>
-    <div class="linha-ocio"><button class="pequeno" id="abrirOcio" data-t="abrirOcio"></button><input type="file" accept=".ocio" hidden id="fOcio"><button class="pequeno" id="abrirPastaOcio" data-t="abrirPastaOcio"></button><input type="file" webkitdirectory hidden id="fPastaOcio"><select id="vistaOcio" hidden data-t-title="vistaOcio" aria-label="Vista"></select></div>
+    <div class="linha-ocio"><button id="abrirOcio" data-t="abrirOcio"></button><input type="file" accept=".ocio" hidden id="fOcio"><button id="abrirPastaOcio" data-t="abrirPastaOcio"></button><input type="file" webkitdirectory hidden id="fPastaOcio"><select id="vistaOcio" hidden data-t-title="vistaOcio" aria-label="Vista"></select></div>
     <p class="dica" id="ocioInfo"></p>
     <div class="campo"><label for="altas" data-t="altas"></label><select id="altas"><option value="suave" data-t="altasSuave"></option><option value="cortar" data-t="altasCortar"></option></select></div>
     <p class="dica" data-t="corDica"></p>
@@ -54,30 +54,31 @@
     <div class="campo"><label for="tamanho" data-t="tamanho"></label><select id="tamanho"><option>17</option><option selected>33</option><option>65</option></select></div>
     <div id="paleta" data-t-title="paleta"></div>
 
-    <h2 data-t="exportar"></h2>
-    <div class="tripla quadrupla">
-      <button class="primario" id="baixarCube" disabled>.cube</button>
-      <button id="baixar3dl" disabled>.3dl</button>
-      <button id="baixarCdl" disabled>CDL .cc</button>
-      <button id="baixarCcc" disabled>.ccc</button>
-      <button id="baixarDctl" disabled data-t-title="baixarDctl">DaVinci .dctl</button>
-    </div>
-    <p class="dica" id="cdlInfo"></p>
-    <div class="coluna">
-      <button id="baixarPng" disabled data-t="baixarPng"></button>
-      <button id="abrirLut" data-t="abrirLut"></button>
-      <input type="file" accept=".cube,.3dl,.cc,.cdl,.ccc" hidden id="fLut">
-    </div>
-
     <h2 data-t="noProjeto"></h2>
     <p class="dica" data-t="refsDoProjeto"></p>
     <div id="projRefs" class="grade-refs"></div>
-    <div class="campo"><label for="plano" data-t="plano"></label><select id="plano"></select></div>
-    <button id="salvarLook" disabled data-t="salvarLook" class="largo"></button>
   </aside>
   <section class="palco">
     <p class="resumo" id="resumo"></p>
     <div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><canvas id="efeitos" hidden></canvas><div id="cortina"></div><span class="rot esq" data-t="antes"></span><span class="rot dir" data-t="depois"></span></div>
+    <div class="barra">
+      <div class="formatos" role="group" aria-labelledby="rotExportar">
+        <span id="rotExportar" data-t="exportar"></span>
+        <button class="primario" id="baixarCube" disabled>.cube</button>
+        <button id="baixar3dl" disabled>.3dl</button>
+        <button id="baixarCdl" disabled>.cc</button>
+        <button id="baixarCcc" disabled>.ccc</button>
+        <button id="baixarDctl" disabled data-t-title="baixarDctl">.dctl</button>
+        <button id="baixarPng" disabled data-t-title="baixarPng">.png</button>
+      </div>
+      <div class="salvar">
+        <button id="abrirLut" data-t="abrirLut"></button>
+        <input type="file" accept=".cube,.3dl,.cc,.cdl,.ccc" hidden id="fLut">
+        <select id="plano" data-t-aria="plano"></select>
+        <button class="primario" id="salvarLook" disabled data-t="salvarLook"></button>
+      </div>
+    </div>
+    <p class="dica" id="cdlInfo"></p>
     <div class="visualizar"><label for="visualizar" data-t="visualizar"></label><select id="visualizar"><option value="" data-t="visNormal"></option><option value="falsaCor" data-t="visFalsaCor"></option><option value="zonas" data-t="visZonas"></option></select>
       <div id="legendaExposicao" hidden><span style="--c:#8000a0" data-t="lg-preto"></span><span style="--c:#143cc8" data-t="lg-sombraProfunda"></span><span style="--c:#2878a0" data-t="lg-sombra"></span><span style="--c:#28aa3c" data-t="lg-cinza"></span><span style="--c:#e678a0" data-t="lg-pele"></span><span style="--c:#ebd728" data-t="lg-alta"></span><span style="--c:#dc1e1e" data-t="lg-estourado"></span></div></div>
     <p class="dica" data-t="info"></p>

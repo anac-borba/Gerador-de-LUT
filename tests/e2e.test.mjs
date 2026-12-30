@@ -55,7 +55,7 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     await p.waitForFunction(() => /14 de 14/.test(document.querySelector('#ocioInfo').textContent));
     assert.doesNotMatch(await p.textContent('#ocioInfo'), /Faltam/);
     assert.equal(await p.locator('#entrada option[value="ocio:visual linear"]').count(), 1);
-    assert.equal(await p.locator('#saida option[value="ocio:visual linear"]').count(), 0);
+    assert.equal(await p.locator('#saida option[value="ocio:visual linear"]').count(), 1);
     await p.selectOption('#entrada', 'ocio:visual linear');
     await p.waitForFunction(() => /não tem o espaço ACES2065-1/.test(document.querySelector('#resumo').textContent));
     assert.ok(await p.isDisabled('#baixarCube'));

@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import {
-  applyLut, applyCdl, createProject, exrRgb, fromOtio, generateLut, parse3dl, parseCdl, parseCube, parseCubeFile, parseOcioConfig, parseProject, readExr,
+  applyLut, applyCdl, createProject, exrRgb, fromOtio, generateLut, parse3dl, parseCdl, parseCube, parseCubeFile, parseSpi1d, parseSpi3d, parseOcioConfig, parseProject, readExr,
   serializeProject, supportedColorSpaces, to3dl, toCdlXml, toCube, toOtio, type Rgb,
 } from '../src/index.ts';
 
@@ -73,6 +73,8 @@ const projeto = { ...createProject('Teste'), planos: [{ id: 'p1', nome: 'Plano 1
 export const ALVOS: Record<string, (s: Sorte) => void | Promise<void>> = {
   cube: (s) => { const l = parseCube(mexerTexto(toCube(lut), s)); finito(applyLut(l, 0.3, 0.6, 0.9), 'applyLut'); },
   'cube avulso': (s) => { parseCubeFile(mexerTexto(s() < 0.5 ? toCube(lut) : 'LUT_1D_SIZE 4\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 1 1 1\n0 0 0\n0.3 0.3 0.3\n0.6 0.6 0.6\n1 1 1\n', s)); },
+  spi1d: (s) => { parseSpi1d(mexerTexto('Version 1\nFrom -0.1 1.2\nLength 3\nComponents 1\n{\n0\n0.4\n1\n}\n', s)); },
+  spi3d: (s) => { parseSpi3d(mexerTexto(`SPILUT 1.0\n3 3\n2 2 2\n${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `${i & 1} ${(i >> 1) & 1} ${i >> 2} ${i & 1} 0.5 ${i >> 2}`).join('\n')}\n`, s)); },
   '3dl': (s) => { finito(applyLut(parse3dl(mexerTexto(to3dl(lut), s)), 0.3, 0.6, 0.9), 'applyLut'); },
   cdl: (s) => { for (const { cdl } of parseCdl(mexerTexto(toCdlXml([{ id: 'a', cdl: { slope: [1.1, 1, 0.9], offset: [0.01, 0, 0], power: [1, 1.2, 1], saturacao: 0.9 } }, { id: 'b', cdl: { slope: [1, 1, 1], offset: [0, 0, 0], power: [1, 1, 1], saturacao: 1 } }]), s))) finito(applyCdl(cdl, [0.3, 0.6, 0.9]), 'applyCdl'); },
   lumiere: (s) => { serializeProject(parseProject(mexerTexto(JSON.stringify(projeto, null, 1), s))); },

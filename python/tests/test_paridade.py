@@ -22,14 +22,14 @@ def cube_do_typescript(de, para, altas):
 
 
 @pytest.mark.parametrize('de,para,altas', [('arri-logc4-awg4', 'srgb', 'suave'), ('sony-slog3-sgamut3', 'rec709-g24', 'cortar'), ('acescct', 'display-p3', 'suave'),
-                                           ('canon-clog3-cgamut', 'rec709-g24', 'suave'), ('apple-log-rec2020', 'srgb', 'suave'), ('apple-log2-applewg', 'rec709-g24', 'cortar'), ('acescg', 'canon-clog3-cgamut', 'cortar')])
+                                           ('canon-clog3-cgamut', 'rec709-g24', 'suave'), ('canon-clog2-cgamut', 'rec709-g24', 'suave'), ('arri-logc3-ei1600-awg3', 'srgb', 'suave'), ('apple-log-rec2020', 'srgb', 'suave'), ('apple-log2-applewg', 'rec709-g24', 'cortar'), ('acescg', 'canon-clog3-cgamut', 'cortar')])
 def test_lut_igual_a_do_typescript(de, para, altas):
     ts = ler_cube(cube_do_typescript(de, para, altas))
     py = ler_cube(para_cube(gerar_lut(criar_conversao(de, para, altas_luzes=altas), 17), 'x'))
     assert np.max(np.abs(ts - py)) <= 1.5e-6
 
 
-@pytest.mark.parametrize('curva', ['clog3', 'applelog'])
+@pytest.mark.parametrize('curva', ['clog2', 'clog3', 'applelog', 'logc3', 'logc3-ei160', 'logc3-ei1600'])
 def test_curva_igual_a_do_typescript(curva):
     x = np.linspace(-0.2, 1.2, 281)
     ts = json.loads(rodar_typescript(f"import {{ CURVAS }} from './src/index.ts'; const c = CURVAS['{curva}'], x = {json.dumps(x.tolist())};"

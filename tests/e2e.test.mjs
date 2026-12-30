@@ -50,9 +50,9 @@ test('fluxo completo no navegador: exemplo em LogC4, exportações, idioma e pro
     assert.ok(await p.isVisible('#vistaOcio'));
     assert.match(await p.inputValue('#vistaOcio'), /^ACES 2\.0 - SDR/);
     await p.setInputFiles('#fOcio', 'pacote/validacao/config-luts/config.ocio');
-    await p.waitForFunction(() => /Faltam 6 LUTs/.test(document.querySelector('#ocioInfo').textContent));
+    await p.waitForFunction(() => /Faltam 9 LUTs/.test(document.querySelector('#ocioInfo').textContent));
     await p.setInputFiles('#fPastaOcio', 'pacote/validacao/config-luts');
-    await p.waitForFunction(() => /11 de 11/.test(document.querySelector('#ocioInfo').textContent));
+    await p.waitForFunction(() => /14 de 14/.test(document.querySelector('#ocioInfo').textContent));
     assert.doesNotMatch(await p.textContent('#ocioInfo'), /Faltam/);
     assert.equal(await p.locator('#entrada option[value="ocio:visual linear"]').count(), 1);
     assert.equal(await p.locator('#saida option[value="ocio:visual linear"]').count(), 0);

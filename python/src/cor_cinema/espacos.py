@@ -33,13 +33,27 @@ GAMUTS = {g.id: g for g in [
     Gamut('rwg', 'RED Wide Gamut RGB', ((0.780308, 0.304253), (0.121595, 1.493994), (0.095612, -0.084589)), D65),
 ]}
 
-_LOGC3 = dict(cut=0.010591, a=5.555556, b=0.052272, c=0.24719, d=0.385537, e=5.367655, f=0.092809)
+# A curva LogC3 muda com o índice de exposição (EI) da câmera. Constantes publicadas pela ARRI para SUP 3.x.
+_LOGC3 = {
+    160: dict(cut=0.005561, a=5.555556, b=0.080216, c=0.269036, d=0.381991, e=5.842037, f=0.092778),
+    200: dict(cut=0.006208, a=5.555556, b=0.076621, c=0.266007, d=0.382478, e=5.776265, f=0.092782),
+    250: dict(cut=0.006871, a=5.555556, b=0.072941, c=0.262978, d=0.382966, e=5.710494, f=0.092786),
+    320: dict(cut=0.007622, a=5.555556, b=0.068768, c=0.259627, d=0.383508, e=5.637732, f=0.092791),
+    400: dict(cut=0.008318, a=5.555556, b=0.064901, c=0.256598, d=0.383999, e=5.57196, f=0.092795),
+    500: dict(cut=0.009031, a=5.555556, b=0.060939, c=0.253569, d=0.384493, e=5.506188, f=0.0928),
+    640: dict(cut=0.00984, a=5.555556, b=0.056443, c=0.250219, d=0.38504, e=5.433426, f=0.092805),
+    800: dict(cut=0.010591, a=5.555556, b=0.052272, c=0.24719, d=0.385537, e=5.367655, f=0.092809),
+    1000: dict(cut=0.011361, a=5.555556, b=0.047996, c=0.244161, d=0.386036, e=5.301883, f=0.092814),
+    1280: dict(cut=0.012235, a=5.555556, b=0.043137, c=0.24081, d=0.38659, e=5.229121, f=0.092819),
+    1600: dict(cut=0.013047, a=5.555556, b=0.038625, c=0.237781, d=0.387093, e=5.16335, f=0.092824),
+}
 _A4 = (2 ** 18 - 16) / 117.45
 _B4 = (1023 - 95) / 1023
 _C4 = 95 / 1023
 _S4 = (7 * math.log(2) * 2 ** (7 - (14 * _C4) / _B4)) / (_A4 * _B4)
 _T4 = (2 ** (14 * (-_C4 / _B4) + 6) - 64) / _A4
-# A entrada da curva da Canon é a reflexão dividida por 0,9: o branco de 90% entra como 1.
+# A entrada das curvas da Canon é a reflexão dividida por 0,9: o branco de 90% entra como 1.
+_CLOG2 = dict(a=87.09937546, b=0.24136077, meio=0.092864125, branco=0.9)
 _CLOG3 = dict(a=14.98325, b=0.36726845, baixo=0.12783901, alto=0.12240537, incl=1.9754798, meio=0.12512219, corte=0.014, corte_baixo=0.097465473, corte_alto=0.15277891, branco=0.9)
 _APPLE = dict(r0=-0.05641088, rt=0.01, c=47.28711236, beta=0.00964052, gama=0.08550479, delta=0.69336945)
 _APPLE_PT = _APPLE['c'] * (_APPLE['rt'] - _APPLE['r0']) ** 2
@@ -69,14 +83,9 @@ def _log(x, base=10):
     return np.log(np.maximum(x, 1e-38)) / math.log(base)
 
 
-def _logc3_lin(t):
-    k = _LOGC3
-    return np.where(t > k['e'] * k['cut'] + k['f'], (10 ** ((t - k['d']) / k['c']) - k['b']) / k['a'], (t - k['f']) / k['e'])
-
-
-def _logc3_cod(x):
-    k = _LOGC3
-    return np.where(x > k['cut'], k['c'] * _log(k['a'] * x + k['b']) + k['d'], k['e'] * x + k['f'])
+def _logc3(k):
+    return (lambda t: np.where(t > k['e'] * k['cut'] + k['f'], (10 ** ((t - k['d']) / k['c']) - k['b']) / k['a'], (t - k['f']) / k['e']),
+            lambda x: np.where(x > k['cut'], k['c'] * _log(k['a'] * x + k['b']) + k['d'], k['e'] * x + k['f']))
 
 
 def _logc4_lin(E):
@@ -110,6 +119,17 @@ def _red_lin(y):
 def _red_cod(x):
     v = x + 0.01
     return np.where(v < 0, v * 15.1927, 0.224282 * _log(v * 155.975327 + 1))
+
+
+def _clog2_lin(v):
+    k = _CLOG2
+    d = v - k['meio']
+    return np.sign(d) * (10 ** (np.abs(d) / k['b']) - 1) / k['a'] * k['branco']
+
+
+def _clog2_cod(x):
+    k = _CLOG2
+    return k['meio'] + np.sign(x) * k['b'] * _log(k['a'] * np.abs(x) / k['branco'] + 1)
 
 
 def _clog3_lin(v):
@@ -158,9 +178,10 @@ CURVAS = {
     'srgb': (_srgb_lin, _srgb_cod),
     'srgb-espelho': (_espelho(_srgb_lin), _espelho(_srgb_cod)),
     'g24': _gama(2.4), 'g22': _gama(2.2), 'g26': _gama(2.6),
-    'logc3': (_logc3_lin, _logc3_cod), 'logc4': (_logc4_lin, _logc4_cod),
+    **{'logc3' if ei == 800 else f'logc3-ei{ei}': _logc3(k) for ei, k in _LOGC3.items()},
+    'logc4': (_logc4_lin, _logc4_cod),
     'slog3': (_slog3_lin, _slog3_cod), 'vlog': (_vlog_lin, _vlog_cod), 'log3g10': (_red_lin, _red_cod),
-    'clog3': (_clog3_lin, _clog3_cod), 'applelog': (_apple_lin, _apple_cod),
+    'clog2': (_clog2_lin, _clog2_cod), 'clog3': (_clog3_lin, _clog3_cod), 'applelog': (_apple_lin, _apple_cod),
     'acescct': (_cct_lin, _cct_cod), 'acescc': (_cc_lin, _cc_cod),
 }
 
@@ -181,9 +202,11 @@ ESPACOS = {e.id: e for e in [
     EspacoDeCor('sony-slog3-sgamut3cine', 'Sony S-Log3 / S-Gamut3.Cine', 'camera', 'sgamut3cine', 'slog3'),
     EspacoDeCor('panasonic-vlog-vgamut', 'Panasonic V-Log / V-Gamut', 'camera', 'vgamut', 'vlog'),
     EspacoDeCor('red-log3g10-rwg', 'RED Log3G10 / RWG', 'camera', 'rwg', 'log3g10'),
+    EspacoDeCor('canon-clog2-cgamut', 'Canon Log 2 / Cinema Gamut', 'camera', 'cgamut', 'clog2'),
     EspacoDeCor('canon-clog3-cgamut', 'Canon Log 3 / Cinema Gamut', 'camera', 'cgamut', 'clog3'),
     EspacoDeCor('apple-log-rec2020', 'Apple Log / Rec.2020', 'camera', 'rec2020', 'applelog'),
     EspacoDeCor('apple-log2-applewg', 'Apple Log 2 / Apple Wide Gamut', 'camera', 'applewg', 'applelog'),
+    *(EspacoDeCor(f'arri-logc3-ei{ei}-awg3', f'ARRI LogC3 (EI {ei}) / AWG3', 'camera', 'awg3', f'logc3-ei{ei}') for ei in _LOGC3 if ei != 800),
     EspacoDeCor('aces2065-1', 'ACES2065-1', 'aces', 'ap0', 'linear'),
     EspacoDeCor('acescg', 'ACEScg', 'aces', 'ap1', 'linear'),
     EspacoDeCor('acescct', 'ACEScct', 'aces', 'ap1', 'acescct'),
@@ -199,7 +222,7 @@ ESPACOS = {e.id: e for e in [
 APELIDOS = {
     'logc3': 'arri-logc3-awg3', 'logc4': 'arri-logc4-awg4', 'slog3': 'sony-slog3-sgamut3', 'slog3cine': 'sony-slog3-sgamut3cine',
     'vlog': 'panasonic-vlog-vgamut', 'log3g10': 'red-log3g10-rwg',
-    'clog3': 'canon-clog3-cgamut', 'applelog': 'apple-log-rec2020', 'applelog2': 'apple-log2-applewg', 'aces': 'aces2065-1', 'rec709': 'rec709-g24', 'p3': 'display-p3',
+    'clog2': 'canon-clog2-cgamut', 'clog3': 'canon-clog3-cgamut', 'applelog': 'apple-log-rec2020', 'applelog2': 'apple-log2-applewg', 'aces': 'aces2065-1', 'rec709': 'rec709-g24', 'p3': 'display-p3',
 }
 
 _BRADFORD = np.array([[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]])

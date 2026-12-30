@@ -18,6 +18,7 @@ export const TEXTOS: Dicionario = {
   altas: { pt: 'Altas luzes', en: 'Highlights' },
   altasSuave: { pt: 'Suave (comprime)', en: 'Soft (compress)' },
   altasCortar: { pt: 'Cortar (técnico)', en: 'Clip (technical)' },
+  grupoEi: { pt: 'ARRI LogC3 em outros EI', en: 'ARRI LogC3 at other EIs' },
   grupoCamera: { pt: 'Câmeras (log)', en: 'Cameras (log)' },
   grupoTela: { pt: 'Telas', en: 'Displays' },
   ajustes: { pt: 'Ajustes', en: 'Adjustments' },

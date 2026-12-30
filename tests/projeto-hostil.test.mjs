@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
+import { deflateSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 
 const PAGINAS = ['', 'composicao.html', 'projetos.html'];
@@ -52,5 +53,10 @@ test('um arquivo de projeto hostil não coloca código na página', { timeout: 1
       assert.deepEqual(erros, [], pagina || 'página inicial');
       await p.close();
     }
+    const p = await b.newPage({ locale: 'pt-BR' });
+    await p.goto(`http://localhost:${servidor.address().port}/revisao.html#1.${deflateSync(JSON.stringify({ ...PROJETO, looks: [{ ...PROJETO.looks[0], plano: 'p2' }], comparacoes: [{ ...PROJETO.comparacoes[0], filme: undefined, plano: 'p2' }] })).toString('base64url')}`);
+    await p.waitForSelector('html[data-pronto]');
+    assert.equal(await p.locator('#revisao li').count(), 2);
+    assert.deepEqual(await p.evaluate(() => [window.invadiu ?? 0, document.querySelectorAll('[onerror],[onload],[onfocus]').length]), [0, 0], 'link de revisão');
   } finally { await b.close(); servidor.close(); }
 });

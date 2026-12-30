@@ -37,7 +37,31 @@ test('recusa um bloco PIZ corrompido', async () => {
 test('avisa quando a compressão não é suportada', async () => {
   const b = abrir('none-half'), bytes = new Uint8Array(b);
   const nome = 'compression\0compression\0';
-  const DWAA = 8;
-  bytes[Buffer.from(b).indexOf(nome, 0, 'latin1') + nome.length + 4] = DWAA;
+  const B44 = 6;
+  bytes[Buffer.from(b).indexOf(nome, 0, 'latin1') + nome.length + 4] = B44;
   await assert.rejects(readExr(b), ExrNaoSuportado);
+});
+
+for (const tipo of ['dwaa', 'dwab']) for (const nome of ['completa', 'flutuante', 'cinza']) {
+  test(`lê ${tipo.toUpperCase()} como a biblioteca OpenEXR lê (${nome})`, async () => {
+    const dwa = await readExr(abrir(`${tipo}-${nome}`)), lido = await readExr(abrir(`${tipo}-${nome}-lido`));
+    assert.equal(dwa.compressao, tipo.toUpperCase());
+    assert.deepEqual(Object.keys(dwa.canais), Object.keys(lido.canais));
+    for (const [canal, esperado] of Object.entries(lido.canais)) {
+      const semPerda = ['A', 'Z', 'id'].includes(canal);
+      let diferentes = 0;
+      esperado.forEach((v, i) => {
+        const d = Math.abs(v - dwa.canais[canal][i]);
+        if (d > 0) diferentes++;
+        assert.ok(semPerda ? d === 0 : d <= 0.004 * Math.max(Math.abs(v), 1e-3), `${canal} na posição ${i}: ${dwa.canais[canal][i]} x ${v}`);
+      });
+      assert.ok(diferentes <= esperado.length * 0.004, `${canal}: ${diferentes} valores diferentes`);
+    }
+  });
+}
+
+test('recusa um bloco DWA corrompido', async () => {
+  const b = abrir('dwaa-completa');
+  new Uint8Array(b, b.byteLength - 3000, 1500).fill(0xa5);
+  await assert.rejects(readExr(b), /corrompido/);
 });

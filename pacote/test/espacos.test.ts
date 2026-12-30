@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CURVAS, ESPACOS, criarConversao, converter, comprimirAltasLuzes, type Rgb } from '../src/index.ts';
+import { CURVAS, ESPACOS, idLogC3, criarConversao, converter, comprimirAltasLuzes, type Rgb } from '../src/index.ts';
 
 const ref = JSON.parse(readFileSync(new URL('../validacao/referencia-ocio.json', import.meta.url), 'utf8'));
 
@@ -81,4 +81,15 @@ test('altas luzes suaves: igual abaixo do joelho, nunca passa do branco e manté
   const suave = converter([0.9, 0.85, 0.8], 'arri-logc4-awg4', 'rec709-g24', { altasLuzes: 'suave' });
   assert.ok(cortado.some((v) => v >= 1) && suave.every((v) => v < 1));
   assert.ok(suave[0] > suave[1] && suave[1] > suave[2]);
+});
+
+test('LogC3 em cada EI bate com a biblioteca colour-science, e o cinza médio fica perto de 0,391 em todos', () => {
+  const ref = JSON.parse(readFileSync(new URL('../validacao/referencia-logc3-ei.json', import.meta.url), 'utf8')) as { entrada: number[]; saida: Record<string, number[]> };
+  assert.equal(Object.keys(ref.saida).length, 11);
+  for (const [ei, saida] of Object.entries(ref.saida)) {
+    const c = CURVAS[idLogC3(+ei)];
+    ref.entrada.forEach((x, i) => assert.ok(Math.abs(c.deLinear(x) - saida[i]) < 1e-9, `EI ${ei} em ${x}`));
+    for (const v of [0.05, 0.12, 0.3, 0.6, 0.95]) assert.ok(Math.abs(c.deLinear(c.paraLinear(v)) - v) < 1e-9);
+    assert.ok(Math.abs(c.deLinear(0.18) - 0.391) < 1e-3);
+  }
 });

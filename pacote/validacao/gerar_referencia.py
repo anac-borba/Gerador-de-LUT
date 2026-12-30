@@ -8,6 +8,7 @@ CASOS = {
     'sony-slog3-sgamut3cine': ['SONY_SLOG3-SGAMUT3.CINE_to_ACES2065-1'],
     'panasonic-vlog-vgamut': ['PANASONIC_VLOG-VGAMUT_to_ACES2065-1'],
     'red-log3g10-rwg': ['RED_LOG3G10-RWG_to_ACES2065-1'],
+    'canon-clog2-cgamut': ['CANON_CLOG2-CGAMUT_to_ACES2065-1'],
     'canon-clog3-cgamut': ['CANON_CLOG3-CGAMUT_to_ACES2065-1'],
     'apple-log-rec2020': ['APPLE_LOG_to_ACES2065-1'],
     'apple-log2-applewg': ['APPLE_LOG-APPLEWG_to_ACES2065-1'],
@@ -22,6 +23,7 @@ TELAS = {
     'rec2020-g24': 'DISPLAY - CIE-XYZ-D65_to_REC.1886-REC.2020',
 }
 CURVAS = {
+    'clog2': 'CURVE - CANON_CLOG2_to_LINEAR',
     'clog3': 'CURVE - CANON_CLOG3_to_LINEAR',
     'applelog': 'CURVE - APPLE_LOG_to_LINEAR',
 }

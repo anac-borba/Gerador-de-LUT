@@ -2,6 +2,14 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.8.0 — 2026-12-30
+
+- **Link de revisão.** A central copia um link com os planos do projeto, para outra pessoa ver no computador ou no celular sem poder mudar nada. O projeto vai dentro do próprio endereço, com imagens menores, e não passa por servidor.
+- `readExr` lê EXR com compressão DWAA e DWAB, conferido contra a biblioteca OpenEXR em arquivos com cor, alfa, profundidade e camadas.
+- `FileTransform` das configurações do OpenColorIO aceita `.spi1d` e `.spi3d`, além de `.cube`.
+- Inversa exata de LUT 3D: um espaço definido por uma LUT 3D agora serve também de saída. Conferida contra o OpenColorIO.
+- Curva Canon Log 2, com os dois `BuiltinTransform` dela, e ARRI LogC3 nos EI de 160 a 1600, também em Python e no DCTL do DaVinci Resolve.
+
 ## 2.7.1 — 2026-12-26
 
 - Correção: copiar a cor de uma referência muito colorida para um material quase cinza de 8 bits criava faixas de cor. `createTransfer` agora limita o ganho nesse caso, e o resultado não muda em material colorido.

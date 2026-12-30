@@ -12,7 +12,7 @@ const PASTA = new URL('./fixtures/', import.meta.url);
 const amostras = readdirSync(PASTA).filter((n) => n.endsWith('.exr'));
 const ler = (n: string) => new Uint8Array(readFileSync(new URL(n, PASTA)));
 const abrir = (b: Uint8Array) => readExr(b.slice().buffer as ArrayBuffer);
-const conhecido = (e: unknown) => e instanceof ExrCorrompido || e instanceof ExrNaoSuportado || (e instanceof Error && /OpenEXR|PIZ corrompido/.test(e.message));
+const conhecido = (e: unknown) => e instanceof ExrCorrompido || e instanceof ExrNaoSuportado || (e instanceof Error && /OpenEXR|(PIZ|DWA) corrompido|compressão DWA/.test(e.message));
 
 test('EXR cortado em qualquer ponto é recusado sem travar', async () => {
   for (const n of ['zip-half.exr', 'piz-half.exr', 'none-half.exr'])

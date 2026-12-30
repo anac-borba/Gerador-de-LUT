@@ -19,7 +19,7 @@ Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)
 
 ![Quadro de planos do projeto de exemplo](docs/central.png)
 
-Cada linha é um plano, com o que cada ferramenta salvou para ele. A central guarda vários projetos no navegador, tem um projeto de exemplo pronto para explorar e gera o dossiê de produção em PDF.
+Cada linha é um plano, com o que cada ferramenta salvou para ele. A central guarda vários projetos no navegador, tem um projeto de exemplo pronto para explorar e gera o dossiê de produção em PDF. Um link de revisão mostra os planos a outra pessoa, só para leitura: o projeto vai dentro do próprio endereço e não passa por servidor.
 
 ## Documentação, Python e linha de comando
 
@@ -40,14 +40,14 @@ O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como
 - Exportação em DCTL para o DaVinci Resolve Studio, com a conversão de câmera em ponto flutuante e o visual no mesmo arquivo.
 - Transformações de saída do ACES 2.0 nas configurações do OpenColorIO, com um seletor para escolher a vista entre cena e tela.
 - Telas HDR (PQ, HLG de 1000 nits e Display P3 HDR) e o ADX10/ADX16 dos scanners de película, também pelas configurações do OpenColorIO.
-- Canon Log 3, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python.
+- Canon Log 2 e Log 3, Apple Log e Apple Log 2 como espaços de câmera, em TypeScript e em Python.
 - Imagens OpenEXR com compressão PIZ.
 - LUTs `.cube` citadas numa configuração do OpenColorIO: escolha a pasta da configuração e elas são aplicadas.
 - Correção: o domínio de um `.cube` (`DOMAIN_MIN` e `DOMAIN_MAX`) vale para a entrada, como no OpenColorIO.
 
 ## Novo na versão 2.4
 
-- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída. Se ele cita LUTs `.cube`, abra a pasta inteira.
+- Configurações do OpenColorIO: abra um `.ocio` e use os espaços de cor dele na entrada e na saída. Se ele cita LUTs `.cube`, `.spi1d` ou `.spi3d`, abra a pasta inteira.
 - Imagens OpenEXR como material, convertidas para ACEScct na prévia.
 - CDL também em `.ccc`.
 - Na biblioteca: OpenTimelineIO, EDL, leitura de EXR e interpretador de configurações do OpenColorIO, todos conferidos com as bibliotecas oficiais.
@@ -65,7 +65,7 @@ O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como
 
 ## Novo na versão 2.0
 
-- **Log de câmera e ACES.** Entrada em ARRI LogC3 e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, Canon Log 3, Apple Log e Apple Log 2, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
+- **Log de câmera e ACES.** Entrada em ARRI LogC3 (EI 160 a 1600) e LogC4, Sony S-Log3, Panasonic V-Log, RED Log3G10, Canon Log 3, Apple Log e Apple Log 2, ACEScct, ACEScc e ACEScg; saída para Rec.709, sRGB, Display P3 e Rec.2020. As conversões batem com o **OpenColorIO** com erro abaixo de 0,2%, conferido a cada mudança no CI.
 - **Mais formatos.** Exporta `.cube`, `.3dl` e **ASC CDL** (`.cc`); abre LUTs `.cube` e `.3dl` e CDLs.
 - **Projeto Lumière.** Usa como referência os quadros salvos na Previs, na Continuidade e no Analisador, e salva o visual (com a CDL) no projeto.
 - **Regressão visual.** O CI compara a imagem gradada dos dois exemplos com uma referência gravada.

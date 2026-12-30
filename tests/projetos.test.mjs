@@ -108,3 +108,29 @@ test('outra aba acompanha a troca de projeto', () => comPagina(async (p) => {
   await p.locator('#lista li').locator('.folha').click();
   await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === 'Metrópolis');
 }));
+
+test('o link de revisão mostra os planos e não mexe no navegador de quem abre', () => comPagina(async (p) => {
+  await abrirExemplo(p);
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.locator('.linha .notas').first().fill('Mais fumaça no fundo');
+  await p.locator('.linha .notas').first().press('Tab');
+  await p.click('#linkRevisao');
+  await p.locator('.lm-aviso', { hasText: 'Link copiado' }).waitFor();
+  const link = await p.evaluate(() => navigator.clipboard.readText());
+  assert.ok(link.length <= 60000 && link.includes('revisao.html#1.'));
+  const outro = await (await p.context().browser().newContext({ locale: 'pt-BR' })).newPage(), pedidos = [];
+  outro.on('request', (r) => pedidos.push(r.url() + (r.postData() ?? '')));
+  await outro.goto(link);
+  await outro.waitForSelector('html[data-pronto]');
+  assert.equal(await outro.locator('#revisao li').count(), 4);
+  assert.match(await outro.textContent('#revisao'), /Metrópolis.*Mais fumaça no fundo/s);
+  await outro.waitForFunction(() => document.querySelectorAll('img[data-previa][src^="data:image/jpeg"]').length === 3);
+  assert.equal(await outro.locator('input, textarea, button, select').count(), 0);
+  assert.equal(await outro.evaluate(() => localStorage.getItem('lumiere:projeto')), null);
+  assert.ok(pedidos.every((x) => !x.includes(link.slice(-40))), 'o conteúdo do link não vai para servidor nenhum');
+  await outro.goto('about:blank');
+  await outro.goto(link.slice(0, 900));
+  await outro.waitForSelector('html[data-pronto]');
+  assert.match(await outro.textContent('#revisao'), /incompleto/);
+  await outro.context().close();
+}));

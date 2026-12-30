@@ -113,6 +113,33 @@ colorspaces:
     to_scene_reference: !<FileTransform> {src: ../extras/planos/%PLANO%.cube, interpolation: tetrahedral}
 
   - !<ColorSpace>
+    name: filme spi
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: filme.spi1d}
+
+  - !<ColorSpace>
+    name: filme spi 3 canais
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: filme3.spi1d, interpolation: linear}
+
+  - !<ColorSpace>
+    name: copia spi
+    family: ""
+    equalitygroup: ""
+    bitdepth: unknown
+    isdata: false
+    allocation: uniform
+    to_scene_reference: !<FileTransform> {src: copia.spi3d, interpolation: tetrahedral}
+
+  - !<ColorSpace>
     name: grupo
     family: ""
     equalitygroup: ""

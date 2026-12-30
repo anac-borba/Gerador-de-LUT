@@ -1,5 +1,5 @@
 import {
-  ESPACOS, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, exrRgb, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
+  ESPACOS, EXTENSOES_DE_LUT, criarConversao, parseOcioConfig, createProcessor, supportedColorSpaces, referencedFiles, NaoSuportado, readExr, exrRgb, toCcc, type ConfigOcio, blackAndWhite, PRESETS_PB, filmLook, PELICULAS, falseColor, zone, luma, imageStats, createTransfer, generateLut, toDctl, toCube, to3dl, parseCube, parse3dl, applyLut,
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
@@ -191,7 +191,7 @@ async function abrirPastaOcio(lista: File[]) {
   if (!ocio) { $('ocioInfo').textContent = t('ocioPastaSemConfig'); return; }
   try {
     const texto = await ocio.text(), base = partes(ocio).slice(0, -1);
-    const cubos = new Map(lista.filter((f) => /\.cube$/i.test(f.name)).map((f) => [caminhoRelativo(base, partes(f)), f]));
+    const cubos = new Map(lista.filter((f) => EXTENSOES_DE_LUT.test(f.name)).map((f) => [caminhoRelativo(base, partes(f)), f]));
     const citados = referencedFiles(parseOcioConfig(texto, Object.fromEntries([...cubos.keys()].map((k) => [k, '']))));
     const chaves = [...new Set(citados.flatMap((r) => r.chave ?? []))];
     const conteudo = await Promise.all(chaves.map(async (k) => [k, await cubos.get(k)!.text()] as const));
@@ -494,12 +494,14 @@ function desenharPaleta() {
   }).join('');
 }
 
+/** A LogC3 em EI diferente de 800 fica num grupo à parte, para a lista das câmeras continuar curta. */
+const deOutroEi = (e: { curva: string }) => e.curva.startsWith('logc3-ei');
 function preencherEspacos() {
   const grupos: Record<string, string> = { camera: t('grupoCamera'), aces: 'ACES', tela: t('grupoTela') };
   const opcoes = (filtro: (tipo: string) => boolean) => Object.entries(grupos).filter(([g]) => filtro(g))
-    .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`).join('');
+    .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g && !deOutroEi(e)).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`).join('');
   const antes = { entrada: entrada(), saida: saida() };
-  $('entrada').innerHTML = opcoes(() => true);
+  $('entrada').innerHTML = opcoes(() => true) + `<optgroup label="${t('grupoEi')}">${Object.values(ESPACOS).filter(deOutroEi).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`;
   $('saida').innerHTML = opcoes((g) => g === 'tela');
   preencherOcio();
   reescolherEspacos(antes);

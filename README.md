@@ -15,6 +15,10 @@ Os projetos das quatro ferramentas ficam na **[central do Lumière](https://anac
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Uma cena, quatro ferramentas
+
+A abertura de *Big Buck Bunny*, da Blender Foundation, passou pelas quatro ferramentas do Lumière: os planos e as cores, a câmera remontada, o que mudou dentro de um plano e a cor de um levada para o outro. **[Ver o estudo](docs/estudo-big-buck-bunny.md)**, com o que funcionou e o que não.
+
 ## Central de projetos
 
 ![Quadro de planos do projeto de exemplo](docs/central.png)

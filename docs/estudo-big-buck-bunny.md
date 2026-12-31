@@ -12,7 +12,7 @@ O [Analisador](https://anac-borba.github.io/Analisador-de-Fotografia/) achou os 
 
 As cores mudam a cada plano. O céu rosa da abertura mede perto de 6.200 K e o azul atrás do pássaro, 9.100 K.
 
-O trecho começa no segundo 2 por um motivo. Desde o zero, ele contava a tela preta do início como um plano a mais.
+O trecho começa no segundo 2 porque, desde o zero, ele contava a tela preta do início como um plano a mais. Isso já foi corrigido: a imagem que surge do preto conta como um plano só.
 
 ## 2. Como remontar
 
@@ -30,13 +30,13 @@ O outro plano refaz a descida da abertura: 24 mm, com a câmera inclinando de 24
 
 A [Continuidade](https://anac-borba.github.io/Comparador-de-Continuidade/) comparou o segundo 18 com o 21,9, do mesmo plano. Ela disse que a câmera e a exposição são iguais e que algo sumiu no meio do quadro: o pássaro, que caiu do galho.
 
-Também marcou o tronco como "mais claro", com importância alta. Isso é um alarme que eu não chamaria de erro de continuidade, porque a luz da animação muda ali.
+Também marcou o tronco como "mais claro", porque a luz da animação muda ali. No começo, a importância saía alta. Agora ela sai média: a textura do tronco é a mesma, e só a luz mudou.
 
 ## 4. A cor de um plano no outro
 
 ![Gerador de LUT com a cor da abertura aplicada no pássaro](estudo/4-cor.jpg)
 
-O [Gerador de LUT](https://anac-borba.github.io/Gerador-de-LUT/) levou a cor da abertura para o plano do pássaro. O verde e o amarelo se aproximaram, mas o céu, que era liso, ganhou manchas. A abertura quase não tem azul, então a LUT precisou esticar poucos tons. Para usar de verdade, eu baixaria a intensidade ou escolheria outra referência.
+O [Gerador de LUT](https://anac-borba.github.io/Gerador-de-LUT/) levou a cor da abertura para o plano do pássaro. O verde e o amarelo se aproximaram, e o céu azul ficou cinza, porque a abertura quase não tem azul. Na primeira vez, esse céu liso ganhou manchas: a LUT esticava alguns tons mais de dez vezes. O estudo mostrou o defeito, e agora a curva tem um limite.
 
 ## 5. Tudo junto
 

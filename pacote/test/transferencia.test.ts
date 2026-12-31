@@ -50,3 +50,16 @@ test('material quase cinza não tem os degraus dos 8 bits ampliados', () => {
   };
   assert.ok(degrau(cor) < 1.6 * degrau((r, g, b) => [r, g, b]), `${degrau(cor)}`);
 });
+
+test('um tom que cobre um céu inteiro não é esticado quando a referência quase não o tem', () => {
+  const cinzas = (niveis: (i: number) => number) => {
+    const data = new Uint8ClampedArray(10000 * 4);
+    for (let i = 0; i < 10000; i++) { const [r, g, b] = labToRgb(niveis(i / 10000), 0, 0); data.set([r * 255, g * 255, b * 255, 255], i * 4); }
+    return { width: 100, height: 100, data };
+  };
+  const ceu = cinzas((p) => (p < 0.3 ? 20 + p * 100 : p < 0.9 ? 60 + (p - 0.3) * 5 : 65 + (p - 0.9) * 200));
+  const ref = cinzas((p) => 15 + p * 75), cor = createTransfer(imageStats(ref), imageStats(ceu));
+  const L = (x: number) => rgbToLab(...cor(...labToRgb(x, 0, 0)))[0];
+  assert.ok((L(63) - L(61)) / 2 < 1.8, `${(L(63) - L(61)) / 2}`);
+  for (let x = 1; x < 100; x++) assert.ok(L(x) >= L(x - 1) - 0.05, `a curva desce em ${x}`);
+});

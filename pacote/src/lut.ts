@@ -140,6 +140,23 @@ export function mongeKantorovitch(de: Simetrica, para: Simetrica): Simetrica {
 }
 
 /**
+ * A curva de luminosidade que leva o histograma do material ao da referência, com a inclinação limitada. Sem o limite, um tom
+ * que cobre um céu inteiro é esticado mais de dez vezes quando a referência quase não tem esse tom, e o que era liso ganha manchas.
+ * O limite acompanha a diferença de contraste entre as duas imagens, para não prender um material em log.
+ */
+function curvaDeLuz(ref: number[], alvo: number[]): (L: number) => number {
+  const faixa = (q: number[]) => q[95] - q[5];
+  const maximo = Math.max(1.5, 1.1 * faixa(ref) / Math.max(1, faixa(alvo)));
+  const exata = Array.from({ length: 101 }, (_, L) => quantil(ref, cdf(alvo, L)));
+  const curva = [exata[0]];
+  for (let L = 1; L <= 100; L++) curva.push(curva[L - 1] + Math.min(maximo, exata[L] - exata[L - 1]));
+  const ler = (L: number) => { const x = Math.max(0, Math.min(100, L)), i = Math.min(99, Math.floor(x)); return curva[i] + (curva[i + 1] - curva[i]) * (x - i); };
+  const sobra = alvo.reduce((s, L, i) => s + ref[i] - ler(L), 0) / alvo.length;
+  if (curva.every((v, L) => Math.abs(v - exata[L]) < 1e-9)) return (L) => quantil(ref, cdf(alvo, L));
+  return (L) => Math.max(0, Math.min(100, ler(L) + sobra));
+}
+
+/**
  * Quanto a cor do material pode ser ampliada. Em material quase cinza, a variação que sobra é o degrau dos 8 bits,
  * e ampliar esse degrau cria faixas de cor: o ganho fica em 1 até 1,5 de desvio em Lab e chega a 3 a partir de 3.
  */
@@ -151,9 +168,10 @@ export function createTransfer(ref: ImageStats, alvo: ImageStats, opcoes: { cont
   const [aa, ab, bb]: Simetrica = ref.covariancia && alvo.covariancia
     ? limitar(mongeKantorovitch(alvo.covariancia, ref.covariancia), 1 / 3, ganhoMaximo(alvo.covariancia))
     : [razao(ref.desvio.a, alvo.desvio.a), 0, razao(ref.desvio.b, alvo.desvio.b)];
+  const luz = curvaDeLuz(ref.quantis, alvo.quantis);
   return (r, g, b) => {
     const [L, a, c] = rgbToLab(r, g, b);
-    const Lm = quantil(ref.quantis, cdf(alvo.quantis, L));
+    const Lm = luz(L);
     const L2 = L + (Lm - L) * contraste;
     const [ta, tb] = corDaFaixa(alvo.faixas, L);
     const [ra, rb] = corDaFaixa(ref.faixas, L2);

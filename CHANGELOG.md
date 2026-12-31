@@ -2,6 +2,10 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## Próxima versão
+
+- Correção: a LUT de uma referência podia manchar um céu liso, porque a curva de luz chegava a esticar um tom mais de dez vezes. Agora a inclinação tem limite, que acompanha a diferença de contraste entre as duas imagens.
+
 ## 2.8.0 — 2026-12-30
 
 - **Link de revisão.** A central copia um link com os planos do projeto, para outra pessoa ver no computador ou no celular sem poder mudar nada. O projeto vai dentro do próprio endereço, com imagens menores, e não passa por servidor.

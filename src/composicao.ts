@@ -46,6 +46,7 @@ const TEXTOS: Dicionario = {
   renderizar: { pt: 'Gravar vídeo', en: 'Record video' },
   baixarRastro: { pt: 'Rastro (.csv)', en: 'Track (.csv)' },
   semGravacao: { pt: 'Este navegador não grava vídeo. Abra a página em outro para exportar.', en: 'This browser cannot record video. Open the page in another one to export.' },
+  videoRuim: { pt: 'Este navegador não conseguiu abrir o vídeo. Tente em MP4 ou WebM.', en: 'This browser could not open the video. Try MP4 or WebM.' },
   gravando: { pt: 'Gravando o vídeo composto…', en: 'Recording the composite…' },
   voltarLut: { pt: '← Voltar ao Gerador de LUT', en: '← Back to the LUT Generator' },
   vazio: { pt: 'Abra um vídeo ou use o exemplo.', en: 'Open a video or use the example.' },
@@ -61,12 +62,21 @@ let fundo: HTMLImageElement | null = null, ponto: { x: number; y: number } | nul
 let ocupado = false;
 
 const esperar = (alvo: EventTarget, ev: string) => new Promise<void>((ok) => alvo.addEventListener(ev, () => ok(), { once: true }));
-async function buscar(tempo: number) { video.currentTime = tempo; await esperar(video, 'seeked'); }
+const pausa = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+/** O Safari avisa que achou o instante antes de o quadro dele estar pronto para desenhar. */
+async function buscar(tempo: number) {
+  const mostrado = 'requestVideoFrameCallback' in video ? new Promise<void>((ok) => video.requestVideoFrameCallback(() => ok())) : pausa(60);
+  const achado = esperar(video, 'seeked');
+  video.currentTime = tempo;
+  await achado;
+  await Promise.race([mostrado, pausa(120)]);
+}
 const tc = (s: number) => { const f = Math.floor((s % 1) * FPS); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}:${String(f).padStart(2, '0')}`; };
 
 async function abrirVideo(url: string) {
+  const abriu = Promise.race([esperar(video, 'loadeddata').then(() => true), esperar(video, 'error').then(() => false)]);
   video.src = url;
-  await esperar(video, 'loadeddata');
+  if (!(await abriu)) { avisar(t('videoRuim')); return false; }
   const e = Math.min(1, 960 / video.videoWidth);
   tela.width = Math.round(video.videoWidth * e); tela.height = Math.round(video.videoHeight * e);
   $('caminho').setAttribute('viewBox', `0 0 ${tela.width} ${tela.height}`);
@@ -79,6 +89,7 @@ async function abrirVideo(url: string) {
   const mini = document.createElement('canvas'); mini.width = 168; mini.height = 92;
   mini.getContext('2d')!.drawImage(video, 0, 0, 168, 92);
   $('mVideo').style.backgroundImage = `url(${mini.toDataURL()})`;
+  return true;
 }
 
 function abrirFundo(url: string) {
@@ -334,7 +345,7 @@ for (const [zona, input, fn] of [['zVideo', 'fVideo', (f: File) => abrirVideo(UR
 }
 
 $('exemplo').addEventListener('click', async () => {
-  await abrirVideo(URL.createObjectURL(await (await fetch('exemplos/composicao.webm')).blob()));
+  if (!(await abrirVideo(URL.createObjectURL(await (await fetch('exemplos/composicao.webm')).blob())))) return;
   abrirFundo('exemplos/fundo.jpg');
   ponto = { x: (340.4 / 640) * tela.width, y: (101.2 / 360) * tela.height };
   $('estadoRastro').textContent = t('pontoEm', { x: Math.round(ponto.x), y: Math.round(ponto.y) });
@@ -343,7 +354,7 @@ $('exemplo').addEventListener('click', async () => {
 
 $('exemploTela').addEventListener('click', async () => {
   if (ocupado) return;
-  await abrirVideo(URL.createObjectURL(await (await fetch('exemplos/composicao.webm')).blob()));
+  if (!(await abrirVideo(URL.createObjectURL(await (await fetch('exemplos/composicao.webm')).blob())))) return;
   $<HTMLInputElement>('chaveAtiva').checked = false;
   const e = tela.width / 1280;
   await abrirTela('exemplos/carruagem.jpg');

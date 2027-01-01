@@ -6,7 +6,7 @@ import { extname, join } from 'node:path';
 import * as pw from 'playwright-core';
 
 const NAVEGADOR = process.env.NAVEGADOR;
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/json' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.webm': 'video/webm', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/json' };
 
 test(`Gerador de LUT funciona no ${NAVEGADOR ?? '(defina NAVEGADOR)'}`, { skip: !NAVEGADOR }, async () => {
   const s = createServer(async (q, r) => {

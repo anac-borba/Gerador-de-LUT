@@ -2,8 +2,9 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Próxima versão
+## 2.8.1 — 2027-01-01
 
+- Quem recebe o link da ferramenta no LinkedIn ou no WhatsApp vê uma imagem dela.
 - Correção: a LUT de uma referência podia manchar um céu liso, porque a curva de luz chegava a esticar um tom mais de dez vezes. Agora a inclinação tem limite, que acompanha a diferença de contraste entre as duas imagens.
 
 ## 2.8.0 — 2026-12-30

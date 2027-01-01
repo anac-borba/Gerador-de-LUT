@@ -18,7 +18,9 @@ writeFileSync(`${SAIDA}/composicao.css`, readFileSync('lumiere-ui/ui.css', 'utf8
 writeFileSync(`${SAIDA}/app.css`, readFileSync('lumiere-ui/ui.css', 'utf8') + readFileSync('src/app.css', 'utf8'));
 for (const f of ['index.html', 'composicao.html', 'projetos.html', 'revisao.html', 'monitor.js', 'manifest.webmanifest', 'icone.svg', 'capa.jpg', 'capa-central.jpg', 'exemplos']) cpSync(f, `${SAIDA}/${f}`, { recursive: true });
 cpSync('lumiere-ui/archivo.woff2', `${SAIDA}/archivo.woff2`);
-const versao = createHash('sha1').update(readFileSync(`${SAIDA}/app.js`)).update(readFileSync(`${SAIDA}/app.css`)).update(readFileSync(`${SAIDA}/projetos.js`)).update(readFileSync(`${SAIDA}/projetos.css`)).update(readFileSync(`${SAIDA}/revisao.js`)).update(readFileSync(`${SAIDA}/revisao.css`)).digest('hex').slice(0, 10);
 const arquivos = ['./', './index.html', './app.js', './app.css', './composicao.html', './composicao.js', './composicao.css', './projetos.html', './projetos.js', './projetos.css', './revisao.html', './revisao.js', './revisao.css', './exemplos/projeto.lumiere', './monitor.js', './archivo.woff2', './manifest.webmanifest', './icone.svg', './exemplos/carruagem.jpg', './exemplos/carruagem-tingida.jpg', './exemplos/referencia.jpg', './exemplos/fundo.jpg', './exemplos/original-logc4.jpg'];
+const soma = createHash('sha1');
+for (const f of arquivos.slice(1)) soma.update(readFileSync(`${SAIDA}/${f}`));
+const versao = soma.digest('hex').slice(0, 10);
 writeFileSync(`${SAIDA}/sw.js`, readFileSync('lumiere-ui/sw-modelo.js', 'utf8').replace('NOME-VERSAO', `lut-${versao}`).replace("['./', './index.html', './app.js', './app.css']", JSON.stringify(arquivos)));
 console.log(`site pronto (${versao})`);

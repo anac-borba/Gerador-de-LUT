@@ -29,6 +29,11 @@ The project follows [semantic versioning](https://semver.org/). The Cor Cinema p
 
 The **DaVinci .dctl** button exports a DCTL with the camera conversion written as code, in floating point, with the look embedded in the same file. Unlike a LUT, the conversion loses no precision between grid points. To use it, open *Project Settings → Color Management → Open LUT Folder* in Resolve, copy the file there and restart Resolve; it shows up in each node's LUT menu. DCTL only works in DaVinci Resolve Studio; in the free version, use the `.cube`. In the tests, every DCTL is compiled as C and checked against Cor Cinema for every camera and display combination.
 
+## New on the site
+
+- **Color of the whole film.** The project's shots side by side with the look applied, flagging the one that stands out.
+- **Screen replacement**, in Compositing: four tracked corners and the image in perspective on a TV, sign or window.
+
 ## New in 2.5
 
 - DCTL export for DaVinci Resolve Studio, with the camera conversion in floating point and the look in the same file.

@@ -1,4 +1,5 @@
-import { toGray, trackPoint, chromaKey, type Rastro } from 'cor-cinema';
+import { toGray, chromaKey, type Rastro } from 'cor-cinema';
+import { convexo, inserir, seguir, seguirCantos, tamanho, type Cantos, type Pixels } from './perspectiva';
 import { iniciar, t, avisar, baixar, type Dicionario } from '../lumiere-ui/ui';
 
 const TEXTOS: Dicionario = {
@@ -19,6 +20,20 @@ const TEXTOS: Dicionario = {
   rastreando: { pt: 'Rastreando… quadro {i} de {n}', en: 'Tracking… frame {i} of {n}' },
   rastreado: { pt: '{n} quadros rastreados, confiança média {c}%.', en: '{n} frames tracked, average confidence {c}%.' },
   perdido: { pt: 'O ponto se perdeu no quadro {i}. Escolha um ponto com mais contraste.', en: 'The point was lost at frame {i}. Pick a point with more contrast.' },
+  telaTitulo: { pt: 'Imagem numa tela', en: 'Screen replacement' },
+  telaImagem: { pt: 'Imagem da tela', en: 'Screen image' },
+  telaImagemDica: { pt: 'Entra numa TV, placa ou janela, em perspectiva.', en: 'Goes on a TV, sign or window, in perspective.' },
+  rastrearCantos: { pt: 'Rastrear cantos', en: 'Track corners' },
+  tirar: { pt: 'Tirar', en: 'Remove' },
+  cantosPosicione: { pt: 'Arraste os quatro cantos até os da tela e rastreie.', en: 'Drag the four corners onto the screen’s and track.' },
+  cantosCruzados: { pt: 'Os cantos estão cruzados. Cada um precisa ficar no seu lado da tela.', en: 'The corners are crossed. Each one has to stay on its own side of the screen.' },
+  cantosRastreados: { pt: '{n} quadros rastreados, confiança média {c}%. Para ajustar, volte ao começo do vídeo.', en: '{n} frames tracked, average confidence {c}%. To adjust, go back to the start of the video.' },
+  cantosPerdidos: { pt: 'Dois cantos se perderam no quadro {i}, e a imagem para ali. Ajuste os cantos sobre pontos com mais contraste.', en: 'Two corners were lost at frame {i}, and the image stops there. Move the corners onto points with more contrast.' },
+  telaImagemRuim: { pt: 'Não deu para abrir essa imagem.', en: 'That image could not be opened.' },
+  canto: { pt: 'Canto {n} da tela', en: 'Screen corner {n}' },
+  brilho: { pt: 'Brilho', en: 'Brightness' },
+  reflexos: { pt: 'Manter reflexos', en: 'Keep reflections' },
+  exemploTela: { pt: 'Ver com o exemplo', en: 'See it on the example' },
   chave: { pt: 'Fundo verde', en: 'Green screen' },
   chaveAtiva: { pt: 'Trocar o fundo', en: 'Replace it' },
   tolerancia: { pt: 'Tolerância', en: 'Tolerance' },
@@ -58,6 +73,7 @@ async function abrirVideo(url: string) {
   $('vazio').hidden = true;
   ['rastrear', 'tocar', 'tempo', 'renderizar'].forEach((id) => (($(id) as HTMLButtonElement).disabled = false));
   $('estadoRastro').textContent = t('semPonto');
+  reposicionar();
   await buscar(0); desenhar();
   const mini = document.createElement('canvas'); mini.width = 168; mini.height = 92;
   mini.getContext('2d')!.drawImage(video, 0, 0, 168, 92);
@@ -74,6 +90,84 @@ function posicaoNoTempo(tempo: number): { x: number; y: number } | null {
   if (!rastro.length) return null;
   const i = Math.min(rastro.length - 1, Math.max(0, Math.round(tempo * FPS)));
   return rastro[i];
+}
+
+let telaImagem: HTMLImageElement | null = null, telaPixels: Pixels | null = null, cantos: Cantos | null = null, trilha: { cantos: Cantos; confianca: number }[] = [];
+const cantosAgora = () => (trilha.length ? trilha[Math.round(video.currentTime * FPS)]?.cantos ?? null : cantos);
+const noComeco = () => video.currentTime < 0.5 / FPS;
+
+function abrirTela(url: string) {
+  return new Promise<void>((ok) => {
+    const im = new Image();
+    im.onload = async () => {
+      telaImagem = im;
+      $('mTela').style.backgroundImage = `url(${url})`;
+      $('telaCampos').hidden = false;
+      if (video.videoWidth) { if (!cantos) reposicionar(); video.pause(); await buscar(0); }
+      prepararTela(); desenhar(); ok();
+    };
+    im.onerror = () => { avisar(t('telaImagemRuim')); ok(); };
+    im.src = url;
+  });
+}
+
+function reposicionar(novos?: Cantos) {
+  const W = tela.width, H = tela.height;
+  trilha = [];
+  cantos = novos ?? (telaImagem ? [{ x: W * 0.35, y: H * 0.3 }, { x: W * 0.65, y: H * 0.3 }, { x: W * 0.65, y: H * 0.65 }, { x: W * 0.35, y: H * 0.65 }] : null);
+  $('estadoCantos').textContent = t('cantosPosicione');
+  prepararTela();
+}
+
+/** Corta a imagem na proporção da tela e a reduz ao tamanho em que aparece, para não serrilhar. */
+function prepararTela() {
+  if (!telaImagem || !cantos) return;
+  const { largura, altura } = tamanho(cantos), im = telaImagem, w = Math.max(2, Math.min(im.width, Math.round(largura * 1.25))), h = Math.max(2, Math.round((w * altura) / Math.max(1, largura)));
+  const e = Math.max(w / im.width, h / im.height), c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const q = c.getContext('2d')!;
+  q.imageSmoothingQuality = 'high';
+  q.drawImage(im, (w - im.width * e) / 2, (h - im.height * e) / 2, im.width * e, im.height * e);
+  telaPixels = { dados: q.getImageData(0, 0, w, h).data, largura: w, altura: h };
+}
+
+function porNaTela(dados: Uint8ClampedArray) {
+  const q = cantosAgora();
+  if (q && telaPixels) inserir({ dados, largura: tela.width, altura: tela.height }, telaPixels, q, { brilho: +$<HTMLInputElement>('brilho').value / 100, reflexos: $<HTMLInputElement>('reflexos').checked });
+}
+
+const pegas = [0, 1, 2, 3].map((i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  const mover = (x: number, y: number) => {
+    if (!cantos || ocupado) return;
+    const novos = cantos.map((p) => ({ ...p })) as Cantos;
+    novos[i] = { x: Math.max(0, Math.min(tela.width, x)), y: Math.max(0, Math.min(tela.height, y)) };
+    reposicionar(novos);
+    if (!convexo(novos)) $('estadoCantos').textContent = t('cantosCruzados');
+    desenhar();
+  };
+  b.addEventListener('click', (e) => e.stopPropagation());
+  b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); e.preventDefault(); b.focus(); });
+  b.addEventListener('pointermove', (e) => {
+    if (!b.hasPointerCapture(e.pointerId)) return;
+    const r = tela.getBoundingClientRect();
+    mover(((e.clientX - r.left) / r.width) * tela.width, ((e.clientY - r.top) / r.height) * tela.height);
+  });
+  b.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d || !cantos) return;
+    e.preventDefault();
+    const k = e.shiftKey ? 10 : 1;
+    mover(cantos[i].x + d[0] * k, cantos[i].y + d[1] * k);
+  });
+  $('cantos').append(b);
+  return b;
+});
+
+function desenharPegas() {
+  $('cantos').hidden = !cantos || !telaImagem || ocupado || !noComeco() || !video.paused;
+  if (cantos) pegas.forEach((b, i) => { b.style.left = `${(cantos![i].x / tela.width) * 100}%`; b.style.top = `${(cantos![i].y / tela.height) * 100}%`; b.setAttribute('aria-label', t('canto', { n: i + 1 })); });
 }
 
 function desenhar() {
@@ -94,6 +188,7 @@ function desenhar() {
       ag.drawImage(fundo, (W - fundo.width * e) / 2 + dx, (H - fundo.height * e) / 2 + dy, fundo.width * e, fundo.height * e);
       fd = ag.getImageData(0, 0, W, H).data;
     }
+    if (telaPixels && !matte) porNaTela((fd ??= new Uint8ClampedArray(W * H * 4)));
     for (let i = 0; i < d.length; i += 4) {
       const k = chromaKey(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, op);
       if (matte) { d[i] = d[i + 1] = d[i + 2] = k.alfa * 255; continue; }
@@ -102,7 +197,12 @@ function desenhar() {
       d[i] = k.rgb[0] * 255 * a + br * (1 - a); d[i + 1] = k.rgb[1] * 255 * a + bg * (1 - a); d[i + 2] = k.rgb[2] * 255 * a + bb * (1 - a);
     }
     g.putImageData(img, 0, 0);
+  } else if (telaPixels && cantosAgora()) {
+    const img = g.getImageData(0, 0, W, H);
+    porNaTela(img.data);
+    g.putImageData(img, 0, 0);
   }
+  desenharPegas();
   desenharCaminho();
   $('tc').textContent = tc(video.currentTime);
   $<HTMLInputElement>('tempo').value = String(Math.round((video.currentTime / (video.duration || 1)) * 1000));
@@ -139,7 +239,7 @@ async function rastrear() {
   for (let i = 1; i < n; i++) {
     await buscar(i / FPS);
     const atual = quadroCinza();
-    const r = trackPoint(anterior, atual, pos.x, pos.y, { janela: 9, busca: 28 });
+    const r = seguir(anterior, atual, pos);
     if (r.confianca < 0.5) { $('estadoRastro').textContent = t('perdido', { i }); perdeu = true; break; }
     rastro.push({ ...r, t: i / FPS });
     pos = r; anterior = atual;
@@ -162,6 +262,39 @@ $('baixarRastro').addEventListener('click', () => {
   const linhas = ['frame,x,y,confianca', ...rastro.map((r, i) => `${i},${r.x.toFixed(2)},${r.y.toFixed(2)},${r.confianca.toFixed(3)}`)];
   baixar(new Blob([linhas.join('\n')], { type: 'text/csv' }), 'rastreamento.csv');
 });
+
+$('rastrearCantos').addEventListener('click', async () => {
+  if (ocupado) return;
+  if (!video.videoWidth || !cantos) { avisar(t('vazio')); return; }
+  if (!convexo(cantos)) { avisar(t('cantosCruzados')); return; }
+  ocupado = true;
+  video.pause();
+  const n = Math.floor(video.duration * FPS);
+  await buscar(0);
+  let anterior = quadroCinza(), perdeu = 0;
+  const base = { quadro: anterior, cantos };
+  trilha = [{ cantos, confianca: 1 }];
+  for (let i = 1; i < n; i++) {
+    await buscar(i / FPS);
+    const atual = quadroCinza(), r = seguirCantos(anterior, atual, trilha[i - 1].cantos, base);
+    if (!r) { perdeu = i; break; }
+    trilha.push(r);
+    anterior = atual;
+    if (i % 5 === 0) $('estadoCantos').textContent = t('rastreando', { i, n });
+  }
+  ocupado = false;
+  $('estadoCantos').textContent = perdeu ? t('cantosPerdidos', { i: perdeu }) : t('cantosRastreados', { n: trilha.length, c: Math.round((trilha.reduce((a, r) => a + r.confianca, 0) / trilha.length) * 100) });
+  await buscar(0); desenhar();
+  document.documentElement.dataset.cantos = String(trilha.length);
+});
+$('tirarTela').addEventListener('click', () => {
+  if (ocupado) return;
+  telaImagem = telaPixels = cantos = null; trilha = [];
+  $('telaCampos').hidden = true; $('mTela').style.backgroundImage = '';
+  desenhar();
+});
+$('brilho').addEventListener('input', () => { $('oBrilho').textContent = $<HTMLInputElement>('brilho').value; desenhar(); });
+$('reflexos').addEventListener('change', desenhar);
 
 let animando = 0;
 function loop() { desenhar(); if (!video.paused && !video.ended) animando = requestAnimationFrame(loop); else $('tocar').textContent = '▶'; }
@@ -189,7 +322,7 @@ $('renderizar').addEventListener('click', async () => {
   baixar(new Blob(partes, { type: 'video/webm' }), 'composicao.webm');
 });
 
-for (const [zona, input, fn] of [['zVideo', 'fVideo', (f: File) => abrirVideo(URL.createObjectURL(f))], ['zFundo', 'fFundo', (f: File) => abrirFundo(URL.createObjectURL(f))]] as const) {
+for (const [zona, input, fn] of [['zVideo', 'fVideo', (f: File) => abrirVideo(URL.createObjectURL(f))], ['zFundo', 'fFundo', (f: File) => abrirFundo(URL.createObjectURL(f))], ['zTela', 'fTela', (f: File) => abrirTela(URL.createObjectURL(f))]] as const) {
   $(input).addEventListener('change', (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) fn(f); });
   $(zona).addEventListener('dragover', (e) => { e.preventDefault(); $(zona).classList.add('sobre'); });
   $(zona).addEventListener('dragleave', () => $(zona).classList.remove('sobre'));
@@ -201,6 +334,16 @@ $('exemplo').addEventListener('click', async () => {
   abrirFundo('exemplos/fundo.jpg');
   ponto = { x: (340.4 / 640) * tela.width, y: (101.2 / 360) * tela.height };
   $('estadoRastro').textContent = t('pontoEm', { x: Math.round(ponto.x), y: Math.round(ponto.y) });
+  desenhar();
+});
+
+$('exemploTela').addEventListener('click', async () => {
+  if (ocupado) return;
+  await abrirVideo(URL.createObjectURL(await (await fetch('exemplos/composicao.webm')).blob()));
+  $<HTMLInputElement>('chaveAtiva').checked = false;
+  const e = tela.width / 1280;
+  await abrirTela('exemplos/carruagem.jpg');
+  reposicionar([[767, 146], [1187, 147], [1187, 450], [766, 451]].map(([x, y]) => ({ x: x * e, y: y * e })) as Cantos);
   desenhar();
 });
 

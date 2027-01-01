@@ -131,3 +131,56 @@ test('composição: rastreia o marcador do exemplo e troca o fundo verde', async
     await b.close(); servidor.close();
   }
 });
+
+test('composição: põe uma imagem na tela em perspectiva e ela acompanha a câmera', async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: navegador });
+  try {
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', viewport: { width: 1360, height: 900 } }), erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(`http://localhost:${servidor.address().port}/composicao.html`);
+    await p.waitForSelector('html[data-pronto]');
+    await p.click('#exemploTela');
+    await p.waitForSelector('#cantos:visible');
+    const verdes = () => p.evaluate(() => { const c = document.querySelector('#tela'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] - Math.max(d[i], d[i + 2]) > 60) n++; return n / (d.length / 4); });
+    assert.ok(await verdes() < 0.004, 'a imagem cobre a tela verde');
+    await p.click('#rastrearCantos');
+    await p.waitForSelector('html[data-cantos]', { timeout: 120000 });
+    assert.match(await p.textContent('#estadoCantos'), /^100 quadros rastreados/);
+    await p.fill('#tempo', '985'); await p.dispatchEvent('#tempo', 'input');
+    await p.waitForFunction(() => document.querySelector('#tc').textContent > '00:00:03:20');
+    assert.ok(!(await p.isVisible('#cantos')), 'os cantos só se ajustam no começo');
+    assert.ok(await verdes() < 0.01, `no fim ainda cobre: ${await verdes()}`);
+    await p.click('#tirarTela');
+    assert.ok(await verdes() > 0.1);
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});
+
+test('cor do filme inteiro: mostra os planos com o visual, aponta o que destoa e abre o escolhido', async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: navegador });
+  try {
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', viewport: { width: 1360, height: 900 } }), erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(`http://localhost:${servidor.address().port}/`);
+    await p.waitForSelector('html[data-pronto]');
+    assert.match(await p.textContent('#filmeResumo'), /^$|aparecem aqui/);
+    const fotos = await p.evaluate(() => ['#7a6a58', '#806f5c', '#75664f', '#20304a'].map((cor) => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = c.getContext('2d'); g.fillStyle = cor; g.fillRect(0, 0, 64, 36); return c.toDataURL('image/png').split(',')[1]; }));
+    await p.setInputFiles('#fFilme', fotos.map((f, i) => ({ name: `cena ${i + 1}.png`, mimeType: 'image/png', buffer: Buffer.from(f, 'base64') })));
+    await p.waitForFunction(() => document.querySelectorAll('#filmeGrade button').length === 4);
+    assert.equal(await p.textContent('#filmeResumo'), 'cena 4 destoa dos outros.');
+    assert.match(await p.textContent('#filmeGrade .destoa small'), /Mais (escuro e frio|frio e escuro)/);
+    await p.selectOption('#saida', 'rec709-g24');
+    await p.click('#filmeOriginal');
+    assert.equal(await p.getAttribute('#filmeOriginal', 'aria-pressed'), 'true');
+    await p.waitForTimeout(400);
+    const pixel = await p.evaluate(() => [...document.querySelector('#filmeGrade canvas').getContext('2d').getImageData(5, 5, 1, 1).data.slice(0, 3)]);
+    assert.deepEqual(pixel, [0x7a, 0x6a, 0x58]);
+    await p.click('#filmeGrade .destoa');
+    await p.waitForFunction(() => !document.querySelector('#tela').hidden);
+    await p.click('#filmeLimpar');
+    await p.waitForFunction(() => !document.querySelector('#filmeGrade button'));
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});

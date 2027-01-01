@@ -3,6 +3,7 @@ import {
   labToRgb, fitCdl, toCc, parseCdl, cdlToFunction, addToProject, novoId,
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
+import { criarFilme } from './filme';
 import { esc, imagem, iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura, planoDoEndereco } from '../lumiere-ui/ui';
 import { TEXTOS } from './textos';
 
@@ -414,14 +415,14 @@ function atualizarEfeitos() {
   pintarEfeitos(g, tela, tela.width, tela.height, x0);
 }
 
-function funcaoCompleta(): ColorFn | null {
-  const f = funcaoBase();
+function funcaoCompleta(semConversao = false): ColorFn | null {
+  const f = funcaoBase(semConversao);
   return f ? comPb(f) : f;
 }
 
-function funcaoBase(): ColorFn | null {
+function funcaoBase(semConversao = false): ColorFn | null {
   if (externa) return externa.fn;
-  const tec = conversaoTecnica();
+  const tec: ColorFn = semConversao ? (r, g, b) => [r, g, b] : conversaoTecnica();
   const intensidade = +$<HTMLInputElement>('intensidade').value / 100;
   if (!estRef || !estAlvo) return tec;
   const look = createTransfer(estRef, estAlvo, { contraste: +$<HTMLInputElement>('contraste').value / 100 });
@@ -453,6 +454,17 @@ function baixarDctl() {
   baixar(new Blob([texto], { type: 'text/plain' }), `${nomeBase().replace(/[^\w-]+/g, '_')}.dctl`);
 }
 
+const filme = criarFilme({
+  luts: () => {
+    const fn = externa || entrada() === saida() ? null : funcaoCompleta(true);
+    return { camera: lut, tela: fn ? generateLut(fn, 33, 1) : lut };
+  },
+  abrir: async (f) => {
+    if (!f.avulso) { $<HTMLSelectElement>('entrada').value = 'srgb'; $<HTMLSelectElement>('saida').value = 'srgb'; $<HTMLSelectElement>('plano').value = f.id; }
+    await definirAlvo(f.src, false);
+    $('visor').scrollIntoView({ block: 'nearest' });
+  },
+});
 let agendado = 0;
 function recalcular() {
   versaoVisual++;
@@ -461,6 +473,7 @@ function recalcular() {
     const erro = externa ? null : erroDaConversao(), fn = erro ? null : funcaoCompleta();
     lut = fn ? generateLut(fn, +$<HTMLSelectElement>('tamanho').value, 1) : null;
     if (lut) enviarLut(lut);
+    filme.atualizar();
     const look = erro ? null : lookNoDisplay();
     cdlAtual = look && !externa ? fitCdl(look) : null;
     const erroCdl = cdlAtual ? cdlAtual.erroMedio * 255 : 0;
@@ -521,6 +534,7 @@ function listarReferencias(p: Projeto) {
     const r = itens.find((x) => x.id === b.dataset.id)!;
     definirRef(r.imagem, r.nome);
   }));
+  filme.planos(p.planos.flatMap((x) => { const src = imagem(p.referencias.find((r) => r.plano === x.id && r.origem === 'continuidade')?.imagem ?? x.quadro); return src ? [{ id: x.id, nome: x.nome, src, avulso: false }] : []; }));
   const sel = $<HTMLSelectElement>('plano');
   const atual = sel.value || planoDoEndereco();
   sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');

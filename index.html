@@ -92,6 +92,11 @@
       <div id="legendaExposicao" hidden><span style="--c:#8000a0" data-t="lg-preto"></span><span style="--c:#143cc8" data-t="lg-sombraProfunda"></span><span style="--c:#2878a0" data-t="lg-sombra"></span><span style="--c:#28aa3c" data-t="lg-cinza"></span><span style="--c:#e678a0" data-t="lg-pele"></span><span style="--c:#ebd728" data-t="lg-alta"></span><span style="--c:#dc1e1e" data-t="lg-estourado"></span></div></div>
     <p class="dica" data-t="info"></p>
     <div id="ref" hidden><small data-t="referencia"></small><img id="refImg" alt=""></div>
+    <section id="filme" aria-labelledby="filmeTitulo">
+      <header><div><h2 id="filmeTitulo" data-t="filmeTitulo"></h2><p class="dica" id="filmeResumo" aria-live="polite"></p></div>
+      <div class="filmeAcoes"><button id="filmeOriginal" aria-pressed="false" disabled data-t="filmeOriginal"></button><button id="filmeLimpar" hidden data-t="filmeLimpar"></button><button id="filmeAdicionar" data-t="filmeAdicionar"></button><input type="file" accept="image/*" multiple hidden id="fFilme"></div></header>
+      <div id="filmeGrade"></div>
+    </section>
   </section>
 </main>
 <script src="monitor.js"></script>

@@ -41,6 +41,11 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/). A 
 
 O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como código, em ponto flutuante, e o visual embutido no mesmo arquivo. Diferente de uma LUT, a conversão não perde precisão entre os pontos da grade. Para usar, abra no Resolve *Project Settings → Color Management → Open LUT Folder*, copie o arquivo para lá e reinicie o Resolve; ele aparece no menu de LUTs de cada nó. DCTL só funciona no DaVinci Resolve Studio; na versão gratuita, use o `.cube`. Nos testes, cada DCTL é compilado como C e conferido com a Cor Cinema em todas as combinações de câmera e tela.
 
+## Novo no site
+
+- **Cor do filme inteiro.** Os planos do projeto lado a lado com o visual aplicado, com um aviso no que destoa dos outros.
+- **Imagem numa tela**, na Composição: quatro cantos rastreados e a imagem em perspectiva numa TV, placa ou janela.
+
 ## Novo na versão 2.5
 
 - Exportação em DCTL para o DaVinci Resolve Studio, com a conversão de câmera em ponto flutuante e o visual no mesmo arquivo.

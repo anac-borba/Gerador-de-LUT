@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Composição · Projeto Lumière</title>
-<meta name="description" content="Rastreamento de ponto e fundo verde no navegador: acompanha um ponto quadro a quadro, troca o fundo verde e exporta o vídeo composto.">
+<meta name="description" content="Rastreamento de ponto e fundo verde no navegador: acompanha um ponto quadro a quadro, troca o fundo verde, põe uma imagem numa tela em perspectiva e exporta o vídeo composto.">
 <meta property="og:title" content="Composição · Projeto Lumière">
 <meta property="og:description" content="Rastreamento de ponto e fundo verde no navegador: acompanha um ponto quadro a quadro, troca o fundo verde e exporta o vídeo composto.">
 <meta property="og:image" content="https://anac-borba.github.io/Gerador-de-LUT/capa.jpg">
@@ -32,6 +32,16 @@
     <div class="dupla"><button id="rastrear" disabled data-t="rastrear"></button><button id="limparRastro" disabled data-t="limpar"></button></div>
     <p class="dica" id="estadoRastro"></p>
 
+    <h2 data-t="telaTitulo"></h2>
+    <label class="zona" id="zTela"><span class="mini" id="mTela"></span><div><b data-t="telaImagem"></b><small data-t="telaImagemDica"></small></div><input type="file" accept="image/*" hidden id="fTela"></label>
+    <div id="telaCampos" hidden>
+      <div class="dupla"><button id="rastrearCantos" data-t="rastrearCantos"></button><button id="tirarTela" data-t="tirar"></button></div>
+      <p class="dica" id="estadoCantos" aria-live="polite"></p>
+      <div class="campo"><label for="brilho" data-t="brilho"></label><input type="range" id="brilho" min="20" max="150" value="100"><output id="oBrilho">100</output></div>
+      <div class="campo"><label for="reflexos" data-t="reflexos"></label><input type="checkbox" id="reflexos"><span></span></div>
+    </div>
+    <button id="exemploTela" class="largura-total" data-t="exemploTela"></button>
+
     <h2 data-t="chave"></h2>
     <div class="campo"><label for="chaveAtiva" data-t="chaveAtiva"></label><input type="checkbox" id="chaveAtiva"><span></span></div>
     <div class="campo"><label for="tol" data-t="tolerancia"></label><input type="range" id="tol" min="0" max="100" value="25"><output id="oTol">25</output></div>
@@ -46,7 +56,7 @@
     <p class="dica"><a href="./" data-t="voltarLut"></a></p>
   </aside>
   <section class="palco">
-    <div id="visor"><canvas id="tela" width="640" height="360"></canvas><svg id="caminho" viewBox="0 0 640 360" preserveAspectRatio="none"></svg><div class="vazio" id="vazio" data-t="vazio"></div></div>
+    <div id="visor"><canvas id="tela" width="640" height="360"></canvas><svg id="caminho" viewBox="0 0 640 360" preserveAspectRatio="none"></svg><div id="cantos" hidden></div><div class="vazio" id="vazio" data-t="vazio"></div></div>
     <div class="linha-tempo"><button id="tocar" class="pequeno" disabled data-t-aria="tocar">▶</button><input type="range" id="tempo" data-t-aria="tempo" min="0" max="1000" value="0" disabled><span id="tc">00:00:00</span></div>
   </section>
 </main>

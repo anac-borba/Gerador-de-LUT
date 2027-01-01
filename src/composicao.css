@@ -10,3 +10,12 @@
 .largura-total{width:100%}
 .campo input[type=checkbox]{justify-self:start}
 #visor .vazio[hidden]{display:none}
+#visor{position:relative}
+#cantos{position:absolute;inset:0;pointer-events:none}
+#cantos[hidden]{display:none}
+#cantos button{pointer-events:auto;position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;padding:0;border:0;background:none;touch-action:none;cursor:grab}
+#cantos button:active{cursor:grabbing}
+#cantos button::after{content:"";position:absolute;inset:9px;border:2px solid #fff;border-radius:50%;background:#0006;box-shadow:0 0 0 1px #0009}
+#cantos button:focus-visible::after{outline:2px solid #fff;outline-offset:3px}
+#telaCampos{display:grid;gap:10px}
+#telaCampos[hidden]{display:none}

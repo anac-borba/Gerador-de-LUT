@@ -59,3 +59,17 @@ aside h2:first-child{margin-top:0}
 .formatos>span{color:var(--suave);margin-right:6px}
 .salvar select{max-width:180px}
 @media (max-width:600px){.formatos>span{width:100%}.formatos button{flex:1 1 30%}.salvar{width:100%}.salvar>button,.salvar select{flex:1 1 40%;max-width:none}#salvarLook{flex-basis:100%}}
+#filme{margin-top:28px;border-top:1px solid var(--linha);padding-top:18px}
+#filme header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;margin-bottom:12px}
+#filme h2{margin:0 0 4px}
+#filme .dica{margin:0}
+.filmeAcoes{display:flex;flex-wrap:wrap;gap:6px}
+#filmeGrade{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px 12px}
+.app #filmeGrade button{height:auto;display:grid;grid-template-rows:auto auto auto;gap:2px;justify-items:start;align-content:start;padding:0;border:0;background:none;text-align:left;white-space:normal}
+#filmeGrade canvas{width:100%;height:auto;display:block;margin-bottom:5px;outline:1px solid transparent;outline-offset:3px}
+#filmeGrade button:hover canvas{outline-color:var(--linha)}
+#filmeGrade .destoa canvas{outline-color:var(--texto)}
+#filmeGrade b{font-weight:600}
+#filmeGrade small{color:var(--texto);min-height:1.4em}
+@media (max-width:720px){#filmeGrade{grid-template-columns:1fr 1fr}}
+.app button[hidden]{display:none}

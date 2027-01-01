@@ -2,6 +2,15 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## Site, 2027-01-01
+
+Mudanças só nas ferramentas do site. A biblioteca Cor Cinema continua na 2.8.1.
+
+- **Cor do filme inteiro.** Os planos do projeto aparecem lado a lado com o visual aplicado, e a ferramenta mostra qual destoa dos outros e por quê: mais claro, mais escuro, mais quente ou mais frio. Dá para adicionar quadros do computador.
+- **Composição: imagem numa tela.** Marque os quatro cantos de uma TV, placa ou janela, e a imagem entra em perspectiva e acompanha a câmera. Se um canto some atrás de alguém, a posição dele sai dos outros três.
+- O rastreamento de um ponto não soma mais o arredondamento de cada quadro.
+- Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
+
 ## 2.8.1 — 2027-01-01
 
 - Quem recebe o link da ferramenta no LinkedIn ou no WhatsApp vê uma imagem dela.

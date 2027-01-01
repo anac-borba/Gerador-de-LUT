@@ -11,6 +11,7 @@ Mudanças só nas ferramentas do site. A biblioteca Cor Cinema continua na 2.8.1
 - O rastreamento de um ponto não soma mais o arredondamento de cada quadro.
 - Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
 - A Composição grava em MP4 quando o navegador não grava WebM, e avisa quando não grava nenhum dos dois.
+- Correção: na Composição, um vídeo que o navegador não abre deixava a página esperando para sempre. Agora ela avisa.
 - O projeto de exemplo aparece em inglês para quem usa o site em inglês.
 
 ## 2.8.1 — 2027-01-01

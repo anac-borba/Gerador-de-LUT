@@ -43,8 +43,9 @@ const TEXTOS: Dicionario = {
   fundoSegue: { pt: 'Fundo segue o rastro', en: 'Background follows track' },
   chaveDica: { pt: 'Com o rastreamento, o fundo novo se move junto com a câmera, como se estivesse mesmo atrás da janela.', en: 'With tracking, the new background moves with the camera, as if it really were behind the window.' },
   exportar: { pt: 'Exportar', en: 'Export' },
-  renderizar: { pt: 'Gravar vídeo (.webm)', en: 'Record video (.webm)' },
+  renderizar: { pt: 'Gravar vídeo', en: 'Record video' },
   baixarRastro: { pt: 'Rastro (.csv)', en: 'Track (.csv)' },
+  semGravacao: { pt: 'Este navegador não grava vídeo. Abra a página em outro para exportar.', en: 'This browser cannot record video. Open the page in another one to export.' },
   gravando: { pt: 'Gravando o vídeo composto…', en: 'Recording the composite…' },
   voltarLut: { pt: '← Voltar ao Gerador de LUT', en: '← Back to the LUT Generator' },
   vazio: { pt: 'Abra um vídeo ou use o exemplo.', en: 'Open a video or use the example.' },
@@ -307,9 +308,11 @@ $('tempo').addEventListener('input', async (e) => { video.pause(); await buscar(
 
 $('renderizar').addEventListener('click', async () => {
   if (ocupado) return;
+  const tipo = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find((m) => globalThis.MediaRecorder?.isTypeSupported(m));
+  if (!tipo) { avisar(t('semGravacao')); return; }
   ocupado = true;
   avisar(t('gravando'));
-  const fluxo = tela.captureStream(FPS), gravador = new MediaRecorder(fluxo, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm' });
+  const fluxo = tela.captureStream(FPS), gravador = new MediaRecorder(fluxo, { mimeType: tipo });
   const partes: Blob[] = [];
   gravador.ondataavailable = (e) => e.data.size && partes.push(e.data);
   const fim = new Promise<void>((ok) => (gravador.onstop = () => ok()));
@@ -319,7 +322,8 @@ $('renderizar').addEventListener('click', async () => {
   await new Promise<void>((ok) => { const passo = () => { desenhar(); if (video.ended || video.paused) ok(); else requestAnimationFrame(passo); }; passo(); });
   gravador.stop(); await fim;
   ocupado = false;
-  baixar(new Blob(partes, { type: 'video/webm' }), 'composicao.webm');
+  const formato = tipo.split(';')[0];
+  baixar(new Blob(partes, { type: formato }), `composicao.${formato === 'video/mp4' ? 'mp4' : 'webm'}`);
 });
 
 for (const [zona, input, fn] of [['zVideo', 'fVideo', (f: File) => abrirVideo(URL.createObjectURL(f))], ['zFundo', 'fFundo', (f: File) => abrirFundo(URL.createObjectURL(f))], ['zTela', 'fTela', (f: File) => abrirTela(URL.createObjectURL(f))]] as const) {

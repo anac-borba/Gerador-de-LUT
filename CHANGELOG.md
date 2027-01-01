@@ -10,6 +10,8 @@ Mudanças só nas ferramentas do site. A biblioteca Cor Cinema continua na 2.8.1
 - **Composição: imagem numa tela.** Marque os quatro cantos de uma TV, placa ou janela, e a imagem entra em perspectiva e acompanha a câmera. Se um canto some atrás de alguém, a posição dele sai dos outros três.
 - O rastreamento de um ponto não soma mais o arredondamento de cada quadro.
 - Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
+- A Composição grava em MP4 quando o navegador não grava WebM, e avisa quando não grava nenhum dos dois.
+- O projeto de exemplo aparece em inglês para quem usa o site em inglês.
 
 ## 2.8.1 — 2027-01-01
 

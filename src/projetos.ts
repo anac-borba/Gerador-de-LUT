@@ -146,10 +146,28 @@ $('lista').addEventListener('click', async (e) => {
   }
 });
 
+const EXEMPLO_EN: Record<string, string> = {
+  'Metrópolis': 'Metropolis', 'O laboratório': 'The laboratory', 'A cidade': 'The city', 'O gongo': 'The gong', 'O inventor e a máquina': 'The inventor and the machine',
+  'Recriado na Previs com a câmera no mesmo lugar. Os takes comparados são da recriação.': 'Rebuilt in Previs with the camera in the same place. The compared takes come from the rebuild.',
+  'Os prédios escuros dos lados levam o olhar até a torre.': 'The dark buildings on the sides lead the eye to the tower.',
+  'A luz forte no disco separa a figura do fundo.': 'The strong light on the disc separates the figure from the background.',
+  'Três olhares em alturas diferentes no mesmo quadro.': 'Three gazes at different heights in the same frame.',
+  'Azul noturno': 'Night blue', 'Âmbar': 'Amber', 'Preto e prata': 'Black and silver',
+  'Robô': 'Robot', 'Cadeira': 'Chair', 'Cápsula': 'Capsule', 'Esfera': 'Sphere', 'Parede': 'Wall', 'Principal': 'Key',
+};
+
 async function lerExemplo(): Promise<Projeto> {
   const r = await fetch('exemplos/projeto.lumiere');
   if (!r.ok) throw new Error(String(r.status));
-  return parseProject(await r.text());
+  const p = parseProject(await r.text());
+  if (idiomaAtual() !== 'en') return p;
+  p.titulo = EXEMPLO_EN[p.titulo] ?? p.titulo;
+  for (const x of [...p.planos, ...p.referencias, ...p.analises, ...p.looks] as { nome: string; notas?: string }[]) {
+    x.nome = EXEMPLO_EN[x.nome] ?? x.nome;
+    if (x.notas) x.notas = EXEMPLO_EN[x.notas] ?? x.notas;
+  }
+  for (const i of ((p.extras?.previs as { itens?: { nome: string }[] } | undefined)?.itens ?? [])) i.nome = EXEMPLO_EN[i.nome] ?? i.nome;
+  return p;
 }
 
 async function mostrarAmostra() {

@@ -28,6 +28,23 @@ test(`Gerador de LUT funciona no ${NAVEGADOR ?? '(defina NAVEGADOR)'}`, { skip: 
     await p.waitForFunction(() => document.querySelectorAll('#entrada optgroup[data-ocio] option').length > 40, null, { timeout: 30000 });
     await p.setInputFiles('#fAlvo', 'tests/fixture.exr');
     await p.waitForFunction(() => /EXR lido/.test(document.querySelector('#ocioInfo').textContent), null, { timeout: 30000 });
+    await p.evaluate(() => { for (const [id, v] of [['entrada', 'srgb'], ['saida', 'srgb']]) { document.getElementById(id).value = v; document.getElementById(id).dispatchEvent(new Event('change')); } });
+    const quadros = await p.evaluate(() => ['#7a6a58', '#806f5c', '#20304a'].map((cor) => { const c = document.createElement('canvas'); c.width = 64; c.height = 36; const g = c.getContext('2d'); g.fillStyle = cor; g.fillRect(0, 0, 64, 36); return c.toDataURL('image/png').split(',')[1]; }));
+    await p.setInputFiles('#fFilme', quadros.map((f, i) => ({ name: `cena ${i + 1}.png`, mimeType: 'image/png', buffer: Buffer.from(f, 'base64') })));
+    await p.waitForFunction(() => document.querySelectorAll('#filmeGrade canvas').length === 3);
+
+    const c = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
+    c.on('pageerror', (e) => erros.push(e.message));
+    await c.goto(`http://localhost:${s.address().port}/composicao.html`);
+    await c.waitForSelector('html[data-pronto]');
+    await c.click('#exemploTela');
+    await c.waitForSelector('#cantos:visible');
+    await c.click('#rastrearCantos');
+    await c.waitForSelector('html[data-cantos]', { timeout: 120000 });
+    assert.match(await c.textContent('#estadoCantos'), /^(9\d|100) quadros rastreados/);
+    const video = c.waitForEvent('download', { timeout: 60000 });
+    await c.click('#renderizar');
+    assert.match((await video).suggestedFilename(), /^composicao\.(webm|mp4)$/);
     assert.deepEqual(erros, []);
   } finally {
     await b.close(); s.close();

@@ -106,6 +106,7 @@ function comoImageData(el: CanvasImageSource, w: number, h: number) {
 
 const carregarImg = (src: string) => new Promise<HTMLImageElement>((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; });
 
+const nomeDoEspaco = (nome: string) => (idiomaAtual() === 'en' ? nome.replace('gama', 'gamma') : nome);
 const lim = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const entrada = () => $<HTMLSelectElement>('entrada').value;
 const saida = () => $<HTMLSelectElement>('saida').value;
@@ -492,7 +493,7 @@ function recalcular() {
 }
 
 function resumo() {
-  const nome = (id: string) => (id.startsWith('ocio:') ? id.slice(5) : ESPACOS[id]?.nome ?? id);
+  const nome = (id: string) => (id.startsWith('ocio:') ? id.slice(5) : nomeDoEspaco(ESPACOS[id]?.nome ?? id));
   const e = { nome: nome(entrada()) }, s = { nome: nome(saida()) };
   const pe = opcoesPelicula();
   const pb = ($<HTMLSelectElement>('pbModo').value ? ` · ${t('pb').toLowerCase()}` : '') + (pe ? ` · ${t('pe-' + $<HTMLSelectElement>('pelicula').value)}` : '');
@@ -512,9 +513,9 @@ const deOutroEi = (e: { curva: string }) => e.curva.startsWith('logc3-ei');
 function preencherEspacos() {
   const grupos: Record<string, string> = { camera: t('grupoCamera'), aces: 'ACES', tela: t('grupoTela') };
   const opcoes = (filtro: (tipo: string) => boolean) => Object.entries(grupos).filter(([g]) => filtro(g))
-    .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g && !deOutroEi(e)).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`).join('');
+    .map(([g, rotulo]) => `<optgroup label="${rotulo}">${Object.values(ESPACOS).filter((e) => e.tipo === g && !deOutroEi(e)).map((e) => `<option value="${e.id}">${nomeDoEspaco(e.nome)}</option>`).join('')}</optgroup>`).join('');
   const antes = { entrada: entrada(), saida: saida() };
-  $('entrada').innerHTML = opcoes(() => true) + `<optgroup label="${t('grupoEi')}">${Object.values(ESPACOS).filter(deOutroEi).map((e) => `<option value="${e.id}">${e.nome}</option>`).join('')}</optgroup>`;
+  $('entrada').innerHTML = opcoes(() => true) + `<optgroup label="${t('grupoEi')}">${Object.values(ESPACOS).filter(deOutroEi).map((e) => `<option value="${e.id}">${nomeDoEspaco(e.nome)}</option>`).join('')}</optgroup>`;
   $('saida').innerHTML = opcoes((g) => g === 'tela');
   preencherOcio();
   reescolherEspacos(antes);

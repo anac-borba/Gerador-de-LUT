@@ -36,7 +36,7 @@ export const TEXTOS: Dicionario = {
   ocioSemAces: { pt: 'Esta configuração não tem o espaço ACES2065-1, que liga os espaços dela aos da ferramenta. Escolha a entrada e a saída na própria configuração.', en: 'This config has no ACES2065-1 space to connect its color spaces to the built-in ones. Pick both input and output from the config.' },
   ocioSemConfig: { pt: 'Abra uma configuração .ocio primeiro.', en: 'Open an .ocio config first.' },
   exrComoAcescct: { pt: 'EXR lido como {e} e codificado em ACEScct para a prévia. A entrada passou para ACEScct.', en: 'EXR read as {e} and encoded to ACEScct for the preview. The input was set to ACEScct.' },
-  irComposicao: { pt: 'Composição: rastreamento e fundo verde →', en: 'Compositing: tracking and green screen →' },
+  irComposicao: { pt: 'Composição: troca de tela e fundo verde →', en: 'Compositing: screens and green screen →' },
   pelicula: { pt: 'Película', en: 'Film stock' },
   peEstoque: { pt: 'Estoque', en: 'Stock' },
   peDesligada: { pt: 'Desligada', en: 'Off' },

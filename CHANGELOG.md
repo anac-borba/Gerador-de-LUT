@@ -16,6 +16,9 @@ Mudanças só nas ferramentas do site. A biblioteca Cor Cinema continua na 2.8.1
 - **Composição: máscara que acompanha a câmera**, para mudar a cor, desfocar ou apagar um objeto pequeno preso à cena.
 - **Composição: câmera tremida.** Mede o movimento de cada quadro, tira o tremor e mantém a panorâmica.
 - No computador, o painel de ajustes rola sozinho, e a imagem fica sempre à vista.
+- **Central: andamento do filme.** Uma linha com todos os planos mostra o que está planejado, gravado, finalizado e aprovado. Dá para aprovar, pedir para refazer e escolher o take.
+- **Resposta na revisão.** Quem recebe o link de revisão aprova, pede para refazer ou comenta, e manda a resposta em outro link. Nada muda no projeto até você aceitar. Continua sem servidor.
+- Um passeio curto pela ferramenta na primeira visita, e de novo no botão "?".
 - **Cor do filme inteiro.** Os planos do projeto aparecem lado a lado com o visual aplicado, e a ferramenta mostra qual destoa dos outros e por quê: mais claro, mais escuro, mais quente ou mais frio. Dá para adicionar quadros do computador.
 - **Composição: imagem numa tela.** Marque os quatro cantos de uma TV, placa ou janela, e a imagem entra em perspectiva e acompanha a câmera. Se um canto some atrás de alguém, a posição dele sai dos outros três.
 - O rastreamento de um ponto não soma mais o arredondamento de cada quadro.

@@ -7,11 +7,8 @@ O que segue são ideias para quem quiser continuar, sem data.
 ## Ideias em aberto
 
 - EXR em blocos (tiled) e com várias partes.
-- Importar uma linha do tempo `.otio` no Analisador e analisar só os planos dela.
 - Medir a Continuidade com takes gravados, seguindo o roteiro em `eval/GRAVACAO.md`.
-- Reconhecer o movimento dos atores ao comparar dois takes.
-- Aprovar takes e planos no quadro da central.
-- Plugin para o DaVinci Resolve que use a Cor Cinema.
+- Testar o script `resolve/Lumiere.lua` dentro do DaVinci Resolve. Hoje ele só foi testado com uma linha do tempo simulada.
 - Exportar a planta de luz da Previs para o add-on do Blender com área de luz difusa em vez de spot.
 
 Sugestões entram como issue com o modelo "Ideia".

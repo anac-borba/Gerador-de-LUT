@@ -109,6 +109,42 @@ test('outra aba acompanha a troca de projeto', () => comPagina(async (p) => {
   await outra.waitForFunction(() => document.querySelector('#lm-titulo').value === 'Metrópolis');
 }));
 
+test('etapa, aprovação e take escolhido ficam no projeto, e a resposta da revisão entra só quando aceita', () => comPagina(async (p) => {
+  await abrirExemplo(p);
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  assert.equal(await p.textContent('#andamento p'), 'Gravados: 3 de 4. Finalizados: 1. Aprovados: 2.');
+  const linha = (i) => p.locator('.linha').nth(i);
+  await linha(3).locator('[data-etapa]').selectOption('gravado');
+  await linha(0).locator('[data-take]').nth(1).click();
+  assert.equal(await linha(0).locator('[data-take]').nth(1).textContent(), 'Take 2 escolhido');
+  await p.locator('#andamento p', { hasText: '4 de 4' }).waitFor();
+  await p.reload();
+  await p.waitForSelector('html[data-pronto]');
+  await p.locator('#andamento p', { hasText: '4 de 4' }).waitFor();
+  await p.click('#linkRevisao');
+  await p.locator('.lm-aviso', { hasText: 'Link copiado' }).waitFor();
+  const outro = await p.context().newPage();
+  await outro.goto(await p.evaluate(() => navigator.clipboard.readText()));
+  await outro.waitForSelector('html[data-pronto]');
+  assert.ok(await outro.isDisabled('#copiarResposta'));
+  await outro.locator('.parecer').nth(1).locator('[data-v=refazer]').click();
+  await outro.locator('.parecer').nth(1).locator('input').fill('<b>foco</b>');
+  await outro.fill('#quem', 'Bia');
+  await outro.click('#copiarResposta');
+  await outro.locator('.lm-aviso', { hasText: 'Resposta copiada' }).waitFor();
+  const resposta = await outro.evaluate(() => navigator.clipboard.readText());
+  await outro.close();
+  await p.goto(resposta);
+  await p.waitForSelector('#resposta:visible');
+  assert.match(await p.textContent('#resposta p'), /^Bia respondeu a revisão\. Aprovados: 0\. Para refazer: 1\.$/);
+  assert.equal(await linha(1).locator('[data-parecer=sim]').getAttribute('aria-pressed'), 'true');
+  await p.click('[data-r=sim]');
+  await linha(1).locator('.recado').waitFor();
+  assert.equal(await linha(1).locator('.recado').textContent(), '<b>foco</b> (Bia)');
+  assert.equal(await linha(1).locator('[data-parecer=refazer]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await p.evaluate(() => location.hash), '');
+}));
+
 test('o link de revisão mostra os planos e não mexe no navegador de quem abre', () => comPagina(async (p) => {
   await abrirExemplo(p);
   await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -125,7 +161,6 @@ test('o link de revisão mostra os planos e não mexe no navegador de quem abre'
   assert.equal(await outro.locator('#revisao li').count(), 4);
   assert.match(await outro.textContent('#revisao'), /Metrópolis.*Mais fumaça no fundo/s);
   await outro.waitForFunction(() => document.querySelectorAll('img[data-previa][src^="data:image/jpeg"]').length === 3);
-  assert.equal(await outro.locator('input, textarea, button, select').count(), 0);
   assert.equal(await outro.evaluate(() => localStorage.getItem('lumiere:projeto')), null);
   assert.ok(pedidos.every((x) => !x.includes(link.slice(-40))), 'o conteúdo do link não vai para servidor nenhum');
   await outro.goto('about:blank');

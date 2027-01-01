@@ -4,7 +4,8 @@ import { arquivar, comUid, listarBiblioteca, prepararImportado, temConteudo, tir
 import { lerProjeto } from '../lumiere-ui/sanear';
 
 import { TEXTOS, num, data, rotulo, nomeDe, contar, doPlano, referencia, quadroDaAnalise, resumoDiferencas, fichaTecnica, tituloDoPlano, paleta, zonas, luz, takes, preencherPrevias, visual, type Conjunto } from './partes';
-import { linkDeRevisao } from './revisao-link';
+import { lerLinkDeResposta, linkDeRevisao } from './revisao-link';
+import { aplicarResposta, ETAPAS, mudarSituacao, situacaoDe, type Etapa, type Parecer } from './producao';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const arquivoDe = (p: Projeto) => `${p.titulo.normalize('NFD').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'projeto'}.lumiere`;
@@ -20,6 +21,8 @@ const FERRAMENTA = { cont: '/Comparador-de-Continuidade/', analise: '/Analisador
 
 function linha(p: Projeto, pl: Plano, i: number): string {
   const { comparacao, analise, look } = doPlano(p, pl.id), src = imagem(pl.quadro), destino = `?plano=${encodeURIComponent(pl.id)}`;
+  const s = situacaoDe(p, pl.id), parecer = (v: Parecer, chave: string) => `<button type="button" class="pequeno" data-parecer="${v}" aria-pressed="${s.aprovado === v}">${t(s.aprovado === v ? `parecer-${v}` : chave)}</button>`;
+  const escolha = comparacao ? [comparacao.takeA, comparacao.takeB].map((id, k) => `<button type="button" class="pequeno" data-take="${esc(id)}" aria-pressed="${s.take === id}">${t(s.take === id ? 'takeEscolhido' : 'usarTake', { n: k + 1 })}</button>`).join('') : '';
   const fazer = (url: string, chave: string) => `<a class="fazer" href="${url}${destino}">${t(chave)}</a>`;
   return `<li class="linha" data-id="${esc(pl.id)}">
     <div class="celula plano">
@@ -31,14 +34,27 @@ function linha(p: Projeto, pl: Plano, i: number): string {
       </div>
       <p>${esc(tituloDoPlano(pl))}</p><p class="tecnica">${esc(fichaTecnica(pl))}</p>
       <textarea rows="1" class="notas" aria-label="${esc(t('notas'))}" placeholder="${esc(t('notasDica'))}">${esc(pl.notas)}</textarea>
+      ${s.nota ? `<p class="recado">${esc(s.nota)}</p>` : ''}
+      <div class="situacao"><select data-etapa aria-label="${esc(t('etapaDoPlano'))}">${ETAPAS.map((e) => `<option value="${e}" ${e === s.etapa ? 'selected' : ''}>${t(`etapa-${e}`)}</option>`).join('')}</select>${parecer('sim', 'aprovar')}${parecer('refazer', 'refazer')}</div>
     </div>
-    <div class="celula"><h2>${t('colCont')}</h2>${comparacao ? `${takes(p, comparacao)}<p>${esc(resumoDiferencas(comparacao))}</p>` : fazer(FERRAMENTA.cont, 'fazerCont')}</div>
+    <div class="celula"><h2>${t('colCont')}</h2>${comparacao ? `${takes(p, comparacao)}<p>${esc(resumoDiferencas(comparacao))}</p><div class="escolha">${escolha}</div>` : fazer(FERRAMENTA.cont, 'fazerCont')}</div>
     <div class="celula"><h2>${t('colAnalise')}</h2>${analise ? `${paleta(analise)}${zonas(analise)}<p>${esc(luz(analise))}</p>` : fazer(FERRAMENTA.analise, 'fazerAnalise')}</div>
     <div class="celula"><h2>${t('colCor')}</h2>${look ? `${visual(p, pl, look)}<p>${esc(look.nome)}</p>` : fazer(FERRAMENTA.cor, 'fazerCor')}</div>
   </li>`;
 }
 
+/** Um bloco por plano, na ordem do filme e do tamanho da duração dele no Animatic. */
+function desenharAndamento(p: Projeto) {
+  const caixa = $('andamento');
+  caixa.hidden = p.planos.length < 2;
+  if (caixa.hidden) return;
+  const duracoes = (p.extras?.duracoes ?? {}) as Record<string, unknown>, s = p.planos.map((x) => situacaoDe(p, x.id)), n = (f: (x: (typeof s)[number]) => boolean) => s.filter(f).length;
+  caixa.innerHTML = `<div class="cabeca"><h2>${t('andamento')}</h2><p>${esc(t('resumoAndamento', { g: n((x) => x.etapa !== 'planejado'), n: s.length, f: n((x) => x.etapa === 'finalizado'), a: n((x) => x.aprovado === 'sim') }))}</p></div>
+    <ol class="trilho">${p.planos.map((pl, i) => { const d = Number(duracoes[pl.id]); return `<li style="flex-grow:${d > 0 && d < 600 ? Math.max(1.5, d) : 3}"><button type="button" data-ir="${esc(pl.id)}" data-etapa="${s[i].etapa}" title="${esc(t('irAoPlano'))}"><b>${i + 1}</b><span>${esc(pl.nome)}</span><small>${t(`etapa-${s[i].etapa}`)}${s[i].aprovado ? `, ${t(`parecer-${s[i].aprovado}`).toLowerCase()}` : ''}</small></button></li>`; }).join('')}</ol>`;
+}
+
 function desenharQuadro(p: Projeto) {
+  desenharAndamento(p);
   $('quadro').innerHTML = p.planos.length
     ? `<div class="colunas" aria-hidden="true"><span>${t('colPlano')}</span><span>${t('colCont')}</span><span>${t('colAnalise')}</span><span>${t('colCor')}</span></div><ol>${p.planos.map((pl, i) => linha(p, pl, i)).join('')}</ol>`
     : `<div class="nada"><p>${t('semPlanos')}</p><a class="botao" href="/Previs-3D/">${t('abrirPrevis')}</a></div>`;
@@ -99,10 +115,18 @@ function mudarPlano(id: string, mudanca: Partial<Plano>) {
 $('quadro').addEventListener('change', (e) => {
   const campo = e.target as HTMLInputElement, id = campo.closest<HTMLElement>('.linha')?.dataset.id;
   if (!id) return;
+  if (campo.matches('[data-etapa]')) { atualizarProjeto(mudarSituacao(obterProjeto(), id, { etapa: campo.value as Etapa })); return; }
   if (campo.classList.contains('nome')) mudarPlano(id, { nome: campo.value.trim() || t('colPlano') });
   if (campo.classList.contains('notas')) mudarPlano(id, { notas: campo.value.trim() || undefined });
 });
 $('quadro').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-parecer],[data-take]'), de = b?.closest<HTMLElement>('.linha')?.dataset.id;
+  if (b && de) {
+    const marcado = b.getAttribute('aria-pressed') === 'true', seletor = b.dataset.parecer ? `[data-parecer=${b.dataset.parecer}]` : `[data-take="${CSS.escape(b.dataset.take!)}"]`;
+    atualizarProjeto(mudarSituacao(obterProjeto(), de, b.dataset.parecer ? { aprovado: marcado ? undefined : (b.dataset.parecer as Parecer) } : { take: marcado ? undefined : b.dataset.take }));
+    document.querySelector<HTMLElement>(`.linha[data-id="${CSS.escape(de)}"] ${seletor}`)?.focus({ preventScroll: true });
+    return;
+  }
   const botao = (e.target as HTMLElement).closest<HTMLElement>('[data-acao]'), id = botao?.closest<HTMLElement>('.linha')?.dataset.id;
   if (!botao || !id) return;
   const p = obterProjeto(), i = p.planos.findIndex((x) => x.id === id), acao = botao.dataset.acao;
@@ -118,6 +142,19 @@ $('quadro').addEventListener('click', (e) => {
   const novo = [...document.querySelectorAll<HTMLElement>('.linha')].find((x) => x.dataset.id === id);
   (novo?.querySelector<HTMLButtonElement>(`[data-acao=${acao}]:not(:disabled)`) ?? novo?.querySelector<HTMLButtonElement>('[data-acao]:not(:disabled)'))?.focus();
 });
+$('andamento').addEventListener('click', (e) => { const id = (e.target as HTMLElement).closest<HTMLElement>('[data-ir]')?.dataset.ir; if (id) document.querySelector(`.linha[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+
+async function mostrarResposta() {
+  const r = await lerLinkDeResposta(location.hash), caixa = $('resposta');
+  caixa.hidden = !r;
+  if (!r) return;
+  const p = obterProjeto(), { projeto, planos } = aplicarResposta(p, r), v = Object.values(r.planos), fechar = () => { caixa.hidden = true; history.replaceState(null, '', location.pathname + location.search); };
+  caixa.innerHTML = `<p>${esc(planos ? t('respostaDe', { q: r.quem || t('alguem'), a: v.filter((x) => x.aprovado === 'sim').length, r: v.filter((x) => x.aprovado === 'refazer').length }) : t('respostaOutro', { t: r.titulo }))}</p><div class="acoes">${planos ? `<button class="primario" data-r="sim">${t('aplicarResposta')}</button>` : ''}<button data-r="nao">${t('agoraNao')}</button></div>`;
+  caixa.querySelector('[data-r=sim]')?.addEventListener('click', () => { atualizarProjeto(projeto); fechar(); avisar(t('respostaAplicada')); });
+  caixa.querySelector('[data-r=nao]')!.addEventListener('click', fechar);
+}
+addEventListener('hashchange', () => void mostrarResposta());
+
 $('soltos').addEventListener('change', (e) => {
   const s = e.target as HTMLSelectElement, p = obterProjeto(), secao = s.dataset.secao as 'looks' | 'analises' | 'comparacoes', id = s.dataset.id, plano = s.value;
   if (!plano) return;
@@ -246,5 +283,6 @@ iniciar({ ferramenta: 'projetos', titulo: { pt: 'Projetos', en: 'Projects' }, te
 aoMudarProjeto(desenhar);
 if (temConteudo(obterProjeto())) void arquivar(obterProjeto()).then(desenharEstante);
 desenhar(obterProjeto());
+setTimeout(() => void mostrarResposta(), 150);
 void navigator.storage?.persist?.().catch(() => undefined);
 document.documentElement.dataset.pronto = idiomaAtual();

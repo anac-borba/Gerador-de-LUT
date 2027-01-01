@@ -25,7 +25,7 @@ A abertura de *Big Buck Bunny*, da Blender Foundation, passou pelas quatro ferra
 
 ![Quadro de planos do projeto de exemplo](docs/central.png)
 
-Cada linha é um plano, com o que cada ferramenta salvou para ele. A central guarda vários projetos no navegador, tem um projeto de exemplo pronto para explorar e gera o dossiê de produção em PDF. Um link de revisão mostra os planos a outra pessoa, só para leitura: o projeto vai dentro do próprio endereço e não passa por servidor.
+Cada linha é um plano, com o que cada ferramenta salvou para ele. A central guarda vários projetos no navegador, tem um projeto de exemplo pronto para explorar e gera o dossiê de produção em PDF. Um link de revisão mostra os planos a outra pessoa, que pode aprovar, pedir para refazer e comentar, sem mudar o projeto: tudo vai dentro do próprio endereço e não passa por servidor.
 
 ## Documentação, Python e linha de comando
 

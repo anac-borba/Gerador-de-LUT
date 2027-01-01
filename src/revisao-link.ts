@@ -2,6 +2,7 @@ import type { Projeto } from 'cor-cinema';
 import { imagem, miniatura } from '../lumiere-ui/ui';
 import { lerProjeto } from '../lumiere-ui/sanear';
 import { doPlano, referencia } from './partes';
+import { lerResposta, situacaoDe, type Resposta } from './producao';
 
 /** O que cabe em uma mensagem de WhatsApp, com folga. */
 const MAXIMO = 60_000;
@@ -55,6 +56,8 @@ async function resumir(p: Projeto, largura: number, qualidade: number): Promise<
       }
     }
     if (analise) r.analises.push({ id: analise.id, plano: pl.id, nome: '', paleta: analise.paleta, luz: analise.luz, exposicao: analise.exposicao });
+    const s = situacaoDe(p, pl.id);
+    if (s.aprovado || s.etapa !== 'planejado') r.extras = { producao: { ...(r.extras?.producao as object), [pl.id]: { etapa: s.etapa, aprovado: s.aprovado } } };
     if (look) r.looks.push({ id: look.id, plano: pl.id, nome: look.nome, espacoEntrada: '', espacoSaida: '', cdl: look.cdl, intensidade: look.intensidade });
   }
   return r;
@@ -74,4 +77,14 @@ export async function lerLink(ancora: string): Promise<Projeto | null> {
   const s = ancora.replace(/^#/, '');
   if (!s.startsWith(VERSAO)) return null;
   try { return lerProjeto(new TextDecoder().decode(await passar(deTexto(s.slice(VERSAO.length)), new DecompressionStream('deflate'), MAXIMO_ABERTO))).projeto; } catch { return null; }
+}
+
+const RESPOSTA = 'r1.';
+export async function linkDeResposta(r: Resposta, pagina: string) {
+  return `${pagina}#${RESPOSTA}${paraTexto(await passar(new TextEncoder().encode(JSON.stringify(r)), new CompressionStream('deflate')))}`;
+}
+export async function lerLinkDeResposta(ancora: string): Promise<Resposta | null> {
+  const s = ancora.replace(/^#/, '');
+  if (!s.startsWith(RESPOSTA)) return null;
+  try { return lerResposta(JSON.parse(new TextDecoder().decode(await passar(deTexto(s.slice(RESPOSTA.length)), new DecompressionStream('deflate'), 400_000)))); } catch { return null; }
 }

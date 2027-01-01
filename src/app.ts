@@ -10,6 +10,7 @@ import { criarMedidores } from './medidores';
 import { criarRodas } from './rodas';
 import { criarVarias } from './varias';
 import { esc, imagem, iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura, planoDoEndereco } from '../lumiere-ui/ui';
+import { criarTour } from '../lumiere-ui/tour';
 import { TEXTOS } from './textos';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -31,6 +32,12 @@ const ehVideo = () => midia instanceof HTMLVideoElement;
 const dimensoes = (m: Midia) => (m instanceof HTMLVideoElement ? [m.videoWidth, m.videoHeight] : [m.naturalWidth, m.naturalHeight]);
 
 iniciar({ ferramenta: 'lut', titulo: { pt: 'Gerador de LUT', en: 'LUT Generator' }, textos: TEXTOS, aoTrocarIdioma: () => { if (document.documentElement.dataset.pronto) preencherEspacos(); }, offline: './sw.js' });
+criarTour('lut', [
+  { alvo: '#zRef', pt: 'Escolha a imagem com a cor que você quer copiar.', en: 'Pick the image whose color you want to copy.' },
+  { alvo: '#zAlvo', pt: 'Depois, a foto ou o vídeo que vai receber essa cor.', en: 'Then the photo or video that gets that color.' },
+  { alvo: '#exemplo', pt: 'Ou veja pronto com um quadro de filme.', en: 'Or see it done with a film frame.' },
+  { alvo: '.barra', pt: 'No fim, exporte o .cube e abra no seu programa de edição.', en: 'When you’re done, export the .cube and open it in your editor.' },
+]);
 
 const tela = $<HTMLCanvasElement>('tela');
 const gl = tela.getContext('webgl2', { preserveDrawingBuffer: true });

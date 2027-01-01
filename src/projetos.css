@@ -117,3 +117,20 @@
   .paleta{height:14mm;margin:0}
   .zonas{height:9mm;margin:2mm 0 0}
 }
+
+#andamento{margin-top:34px}
+#andamento .cabeca p{color:var(--suave)}
+.trilho{list-style:none;display:flex;gap:3px;margin:14px 0 0;padding:0;overflow-x:auto}
+.trilho li{flex:1 1 0;min-width:96px}
+.trilho button{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-content:start;width:100%;height:100%;min-height:66px;padding:10px 12px;border:0;text-align:left;white-space:normal;background:var(--painel);color:var(--texto)}
+.trilho button:hover:not([data-etapa=finalizado]){background:color-mix(in srgb,var(--painel) 80%,var(--texto) 8%)}
+.trilho [data-etapa=gravado]{background:color-mix(in srgb,var(--texto) 24%,var(--fundo))}
+.trilho [data-etapa=finalizado]{background:var(--texto);color:var(--fundo)}
+.trilho span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trilho small{grid-column:1/-1;font-size:14px}
+.situacao,.escolha{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.situacao select{width:auto}
+.situacao [aria-pressed=true],.escolha [aria-pressed=true]{background:var(--texto);color:var(--fundo);border-color:var(--texto)}
+.recado{margin-top:8px!important;color:var(--texto)!important}
+#resposta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 30px;padding:18px 20px;margin-bottom:28px;background:var(--painel)}
+.trilho button[data-etapa=finalizado]:hover{background:color-mix(in srgb,var(--texto) 86%,var(--fundo))}

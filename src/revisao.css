@@ -25,3 +25,9 @@
 .zonas i{flex:1;background:var(--suave)}
 [hidden]{display:none!important}
 @media (max-width:860px){.revisao li{grid-template-columns:minmax(0,1fr)}}
+
+.parecer{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.parecer input{flex:1 1 180px;min-width:0}
+.parecer [aria-pressed=true]{background:var(--texto);color:var(--fundo);border-color:var(--texto)}
+#responder{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:36px;padding-top:22px;border-top:1px solid var(--linha)}
+#responder p{flex:1 1 320px;margin:0;color:var(--suave)}

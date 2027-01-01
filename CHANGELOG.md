@@ -6,6 +6,16 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 Mudanças só nas ferramentas do site. A biblioteca Cor Cinema continua na 2.8.1.
 
+- **Medidores.** Forma de onda, parada RGB e vetorscópio da imagem já com a cor, com a linha do tom de pele.
+- **Curva e rodas de cor**, com o dedo, o mouse ou o teclado. Entram no `.cube`, na CDL e no DCTL.
+- **Proteger pele.** Devolve o tom original à pele, clara ou escura, e mantém o visual no resto.
+- **Daltonismo.** Mostra a imagem como quem não distingue verde, vermelho ou azul e aponta as cores que passam a se confundir.
+- **Comparar LUTs.** Vários `.cube` e todas as películas na mesma imagem, lado a lado.
+- **Igualar planos.** Leva a luz e a cor de cada plano até as de um plano guia e exporta uma LUT por plano.
+- **Script para o DaVinci Resolve** (`resolve/Lumiere.lua`): põe a LUT ou a CDL em cada clipe e cria os marcadores a partir do projeto. Testado com uma linha do tempo simulada, ainda não dentro do programa.
+- **Composição: máscara que acompanha a câmera**, para mudar a cor, desfocar ou apagar um objeto pequeno preso à cena.
+- **Composição: câmera tremida.** Mede o movimento de cada quadro, tira o tremor e mantém a panorâmica.
+- No computador, o painel de ajustes rola sozinho, e a imagem fica sempre à vista.
 - **Cor do filme inteiro.** Os planos do projeto aparecem lado a lado com o visual aplicado, e a ferramenta mostra qual destoa dos outros e por quê: mais claro, mais escuro, mais quente ou mais frio. Dá para adicionar quadros do computador.
 - **Composição: imagem numa tela.** Marque os quatro cantos de uma TV, placa ou janela, e a imagem entra em perspectiva e acompanha a câmera. Se um canto some atrás de alguém, a posição dele sai dos outros três.
 - O rastreamento de um ponto não soma mais o arredondamento de cada quadro.

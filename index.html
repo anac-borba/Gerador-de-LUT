@@ -63,6 +63,13 @@
     <div class="campo"><label for="tamanho" data-t="tamanho"></label><select id="tamanho"><option>17</option><option selected>33</option><option>65</option></select></div>
     <div id="paleta" data-t-title="paleta"></div>
 
+    <h2 data-t="curvaERodas"></h2>
+    <div id="curvaCaixa"><svg id="curva" viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true"></svg><div id="curvaPontos"></div></div>
+    <div id="rodas"></div>
+    <div class="campo"><label for="pele" data-t="pele"></label><input type="range" id="pele" min="0" max="100" value="0"><output id="oPele">0</output></div>
+    <p class="dica" data-t="peleDica"></p>
+    <button id="finoNeutro" disabled data-t="finoNeutro"></button>
+
     <h2 data-t="noProjeto"></h2>
     <p class="dica" data-t="refsDoProjeto"></p>
     <div id="projRefs" class="grade-refs"></div>
@@ -88,13 +95,24 @@
       </div>
     </div>
     <p class="dica" id="cdlInfo"></p>
-    <div class="visualizar"><label for="visualizar" data-t="visualizar"></label><select id="visualizar"><option value="" data-t="visNormal"></option><option value="falsaCor" data-t="visFalsaCor"></option><option value="zonas" data-t="visZonas"></option></select>
+    <p class="dica"><span data-t="resolveDica"></span> <a href="resolve/Lumiere.lua" download data-t="resolveBaixar"></a></p>
+    <div class="visualizar"><label for="visualizar" data-t="visualizar"></label><select id="visualizar"><option value="" data-t="visNormal"></option><option value="falsaCor" data-t="visFalsaCor"></option><option value="zonas" data-t="visZonas"></option><option value="pele" data-t="visPele"></option><optgroup data-t-label="daltonismo"><option value="deuteranopia" data-t="visDeuteranopia"></option><option value="protanopia" data-t="visProtanopia"></option><option value="tritanopia" data-t="visTritanopia"></option></optgroup></select><div id="confusao" hidden aria-live="polite"></div>
       <div id="legendaExposicao" hidden><span style="--c:#8000a0" data-t="lg-preto"></span><span style="--c:#143cc8" data-t="lg-sombraProfunda"></span><span style="--c:#2878a0" data-t="lg-sombra"></span><span style="--c:#28aa3c" data-t="lg-cinza"></span><span style="--c:#e678a0" data-t="lg-pele"></span><span style="--c:#ebd728" data-t="lg-alta"></span><span style="--c:#dc1e1e" data-t="lg-estourado"></span></div></div>
     <p class="dica" data-t="info"></p>
+    <section id="medidores" hidden aria-labelledby="medTitulo">
+      <header><h2 id="medTitulo" data-t="medidores"></h2><div class="seletor" role="group" data-t-aria="medidores"><button data-grafico="onda" aria-pressed="true" data-t="grafOnda"></button><button data-grafico="parada" aria-pressed="false" data-t="grafParada"></button></div></header>
+      <div class="graficos"><canvas id="grafOnda" width="640" height="260" role="img" data-t-aria="grafOndaAria"></canvas><canvas id="grafVetor" width="260" height="260" role="img" data-t-aria="grafVetorAria"></canvas></div>
+      <p class="dica" data-t="medidoresDica"></p>
+    </section>
     <div id="ref" hidden><small data-t="referencia"></small><img id="refImg" alt=""></div>
+    <section id="varias" class="grade-de-cor" hidden aria-labelledby="variasTitulo">
+      <header><div><h2 id="variasTitulo" data-t="variasTitulo"></h2><p class="dica" id="variasDica" data-t="variasDica"></p></div>
+      <div class="filmeAcoes"><button id="variasLimpar" hidden data-t="filmeLimpar"></button><button id="variasFilmes" data-t="variasFilmes"></button><button id="variasAbrir" data-t="variasAbrir"></button><input type="file" accept=".cube,.3dl" multiple hidden id="fVarias"></div></header>
+      <div id="variasGrade"></div>
+    </section>
     <section id="filme" aria-labelledby="filmeTitulo">
       <header><div><h2 id="filmeTitulo" data-t="filmeTitulo"></h2><p class="dica" id="filmeResumo" aria-live="polite"></p></div>
-      <div class="filmeAcoes"><button id="filmeOriginal" aria-pressed="false" disabled data-t="filmeOriginal"></button><button id="filmeLimpar" hidden data-t="filmeLimpar"></button><button id="filmeAdicionar" data-t="filmeAdicionar"></button><input type="file" accept="image/*" multiple hidden id="fFilme"></div></header>
+      <div class="filmeAcoes"><label id="campoIgualar" hidden><span data-t="igualarCom"></span><select id="igualarCom"></select></label><button id="filmeIgualar" aria-pressed="false" disabled data-t="filmeIgualar"></button><button id="filmeZip" hidden data-t="filmeZip"></button><button id="filmeOriginal" aria-pressed="false" disabled data-t="filmeOriginal"></button><button id="filmeLimpar" hidden data-t="filmeLimpar"></button><button id="filmeAdicionar" data-t="filmeAdicionar"></button><input type="file" accept="image/*" multiple hidden id="fFilme"></div></header>
       <div id="filmeGrade"></div>
     </section>
   </section>

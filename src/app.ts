@@ -4,6 +4,11 @@ import {
   type Lut, type ImageStats, type ColorFn, type Rgb, type Cdl, type Projeto,
 } from 'cor-cinema';
 import { criarFilme } from './filme';
+import { aplicarFino, DALTONISMOS, parecePele, simularDaltonismo } from './ajustefino';
+import { coresPrincipais, pares } from './confusao';
+import { criarMedidores } from './medidores';
+import { criarRodas } from './rodas';
+import { criarVarias } from './varias';
 import { esc, imagem, iniciar, t, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, idiomaAtual, miniatura, planoDoEndereco } from '../lumiere-ui/ui';
 import { TEXTOS } from './textos';
 
@@ -25,7 +30,7 @@ let cdlAtual: { cdl: Cdl; erroMedio: number } | null = null;
 const ehVideo = () => midia instanceof HTMLVideoElement;
 const dimensoes = (m: Midia) => (m instanceof HTMLVideoElement ? [m.videoWidth, m.videoHeight] : [m.naturalWidth, m.naturalHeight]);
 
-iniciar({ ferramenta: 'lut', titulo: { pt: 'Gerador de LUT', en: 'LUT Generator' }, textos: TEXTOS, aoTrocarIdioma: preencherEspacos, offline: './sw.js' });
+iniciar({ ferramenta: 'lut', titulo: { pt: 'Gerador de LUT', en: 'LUT Generator' }, textos: TEXTOS, aoTrocarIdioma: () => { if (document.documentElement.dataset.pronto) preencherEspacos(); }, offline: './sw.js' });
 
 const tela = $<HTMLCanvasElement>('tela');
 const gl = tela.getContext('webgl2', { preserveDrawingBuffer: true });
@@ -94,6 +99,7 @@ function desenhar() {
   }
   $('cortina').style.left = cortina * 100 + '%';
   atualizarEfeitos();
+  medir();
 }
 
 function comoImageData(el: CanvasImageSource, w: number, h: number) {
@@ -388,7 +394,9 @@ function imagemDeExposicao(modo: string): HTMLCanvasElement {
   g.drawImage(tela, 0, 0);
   pintarEfeitos(g, tela, c.width, c.height, 0);
   const img = g.getImageData(0, 0, c.width, c.height), d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
+  if (DALTONISMOS.includes(modo)) simularDaltonismo(d, modo);
+  else for (let i = 0; i < d.length; i += 4) {
+    if (modo === 'pele') { const k = parecePele(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255), v = luma(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255) * 150; for (let c = 0; c < 3; c++) d[i + c] = d[i + c] * k + v * (1 - k); continue; }
     const y = luma(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
     if (modo === 'zonas') { const v = (zone(y) / 10) * 255; d[i] = d[i + 1] = d[i + 2] = v; continue; }
     const f = falseColor(y);
@@ -401,7 +409,7 @@ function imagemDeExposicao(modo: string): HTMLCanvasElement {
 
 function atualizarEfeitos() {
   const op = opcoesEfeitos(), modo = $<HTMLSelectElement>('visualizar').value;
-  $('legendaExposicao').hidden = !modo;
+  $('legendaExposicao').hidden = modo !== 'falsaCor' && modo !== 'zonas';
   efeitos.hidden = (!op && !modo) || tela.hidden;
   if (efeitos.hidden) return;
   if (efeitos.width !== tela.width || efeitos.height !== tela.height) { efeitos.width = tela.width; efeitos.height = tela.height; }
@@ -422,26 +430,29 @@ function funcaoCompleta(semConversao = false): ColorFn | null {
 }
 
 function funcaoBase(semConversao = false): ColorFn | null {
-  if (externa) return externa.fn;
-  const tec: ColorFn = semConversao ? (r, g, b) => [r, g, b] : conversaoTecnica();
-  const intensidade = +$<HTMLInputElement>('intensidade').value / 100;
-  if (!estRef || !estAlvo) return tec;
-  const look = createTransfer(estRef, estAlvo, { contraste: +$<HTMLInputElement>('contraste').value / 100 });
-  return (r, g, b) => {
-    const base = tec(r, g, b), l = look(...base);
-    return [0, 1, 2].map((c) => base[c] + (l[c] - base[c]) * intensidade) as Rgb;
-  };
+  if (externa) { const fora = externa.fn, fino = aplicarFino(rodas.ajuste); return fino ? (r, g, b) => fino(...fora(r, g, b)) : fora; }
+  const tec: ColorFn = semConversao ? (r, g, b) => [r, g, b] : conversaoTecnica(), look = lookNoDisplay();
+  return look ? (r, g, b) => look(...tec(r, g, b)) : tec;
 }
 
-function lookNoDisplay(): ColorFn | null {
+function copiaDaReferencia(): ColorFn | null {
   if (!estRef || !estAlvo) return null;
   const look = createTransfer(estRef, estAlvo, { contraste: +$<HTMLInputElement>('contraste').value / 100 });
   const k = +$<HTMLInputElement>('intensidade').value / 100;
   return (r, g, b) => { const l = look(r, g, b); return [r + (l[0] - r) * k, g + (l[1] - g) * k, b + (l[2] - b) * k]; };
 }
 
+/** O visual inteiro, já no espaço da tela: cópia da referência, curva e rodas, com a pele devolvida no fim. */
+function lookNoDisplay(): ColorFn | null {
+  const copia = copiaDaReferencia(), fino = aplicarFino(rodas.ajuste), pele = rodas.ajuste.pele;
+  if (!copia && !fino) return null;
+  const f: ColorFn = copia && fino ? (r, g, b) => fino(...copia(r, g, b)) : (copia ?? fino)!;
+  if (!pele) return f;
+  return (r, g, b) => { const l = f(r, g, b), k = pele * parecePele(r, g, b); return [l[0] + (r - l[0]) * k, l[1] + (g - l[1]) * k, l[2] + (b - l[2]) * k]; };
+}
+
 function dctlPossivel() {
-  return !entrada().startsWith('ocio:') && !saida().startsWith('ocio:') && !externa && !opcoesPb() && !opcoesPelicula() && (!!estRef || entrada() !== saida());
+  return !entrada().startsWith('ocio:') && !saida().startsWith('ocio:') && !externa && !opcoesPb() && !opcoesPelicula() && (!!lookNoDisplay() || entrada() !== saida());
 }
 
 function baixarDctl() {
@@ -466,6 +477,40 @@ const filme = criarFilme({
     $('visor').scrollIntoView({ block: 'nearest' });
   },
 });
+const rodas = criarRodas(() => recalcular());
+const quadroPequeno = document.createElement('canvas');
+function quadroComCor(): ImageData | null {
+  if (!midia || !lut) return null;
+  const [w, h] = dimensoes(midia);
+  if (!w) return null;
+  quadroPequeno.width = Math.min(320, w); quadroPequeno.height = Math.max(1, Math.round((quadroPequeno.width * h) / w));
+  const g = quadroPequeno.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(midia, 0, 0, quadroPequeno.width, quadroPequeno.height);
+  const im = g.getImageData(0, 0, quadroPequeno.width, quadroPequeno.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const c = applyLut(lut, d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, 'tetraedrica'); d[i] = c[0] * 255; d[i + 1] = c[1] * 255; d[i + 2] = c[2] * 255; }
+  return im;
+}
+const medir = criarMedidores(quadroComCor);
+const compararLuts = criarVarias({
+  atual: () => ({ imagem: quadroAlvo, lut }),
+  base: () => (!externa && erroDaConversao() ? null : funcaoBase()),
+  usar: (nome, fn) => { externa = { nome, fn }; avisar(t('lutExterna', { n: nome })); recalcular(); },
+  escolher: (campo, valor) => {
+    $<HTMLSelectElement>('pelicula').value = ''; $<HTMLSelectElement>('pbModo').value = '';
+    $<HTMLSelectElement>(campo).value = valor;
+    aplicarPreset(); aplicarPelicula();
+  },
+});
+
+function conferirCores() {
+  const tipo = $<HTMLSelectElement>('visualizar').value, caixa = $('confusao');
+  caixa.hidden = !DALTONISMOS.includes(tipo);
+  const im = caixa.hidden ? null : quadroComCor();
+  if (!im) return;
+  const achados = pares(coresPrincipais(im.data), tipo).slice(0, 4);
+  caixa.replaceChildren(document.createTextNode(t(achados.length ? 'confundem' : 'naoConfundem')), ...achados.map((par) => { const s = document.createElement('span'); s.append(...par.map((c) => { const i = document.createElement('i'); i.style.background = `rgb(${c.map(Math.round).join(',')})`; return i; })); return s; }));
+}
+
 let agendado = 0;
 function recalcular() {
   versaoVisual++;
@@ -480,7 +525,7 @@ function recalcular() {
     const erroCdl = cdlAtual ? cdlAtual.erroMedio * 255 : 0;
     $('cdlInfo').textContent = cdlAtual ? t(erroCdl > 10 ? 'cdlAviso' : 'cdlErro', { e: erroCdl.toFixed(1) }) : '';
     $('cdlInfo').classList.toggle('aviso', erroCdl > 10);
-    const pronto = !!lut && (!!estRef || entrada() !== saida() || !!externa || !!opcoesPb() || !!opcoesPelicula());
+    const pronto = !!lut && (!!look || !!aplicarFino(rodas.ajuste) || entrada() !== saida() || !!externa || !!opcoesPb() || !!opcoesPelicula());
     ['baixarCube', 'baixar3dl'].forEach((id) => { ($(id) as HTMLButtonElement).disabled = !pronto; });
     ($('baixarCdl') as HTMLButtonElement).disabled = !cdlAtual;
     ($('baixarCcc') as HTMLButtonElement).disabled = !cdlAtual;
@@ -489,6 +534,8 @@ function recalcular() {
     ($('baixarPng') as HTMLButtonElement).disabled = !lut || !midia || ehVideo();
     $('resumo').textContent = erro ?? resumo();
     desenhar();
+    compararLuts();
+    conferirCores();
   });
 }
 
@@ -519,6 +566,8 @@ function preencherEspacos() {
   $('saida').innerHTML = opcoes((g) => g === 'tela');
   preencherOcio();
   reescolherEspacos(antes);
+  document.querySelector<HTMLOptGroupElement>('#visualizar optgroup')!.label = t('daltonismo');
+  rodas.mostrar(); compararLuts(); conferirCores();
   $('resumo').textContent = (externa ? null : erroDaConversao()) ?? resumo();
   listarReferencias(obterProjeto());
 }
@@ -584,7 +633,7 @@ $('pbModo').addEventListener('change', aplicarPreset);
 $('pelicula').addEventListener('change', aplicarPelicula);
 $('peTremor').addEventListener('change', aplicarPelicula);
 [['peInt', 'oPeInt'], ['peHal', 'oPeHal'], ['peGrao', 'oPeGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
-$('visualizar').addEventListener('change', () => desenhar());
+$('visualizar').addEventListener('change', () => { desenhar(); conferirCores(); });
 $('pbFiltro').addEventListener('change', () => recalcular());
 [['pbExp', 'oExp'], ['pbCon', 'oPbCon'], ['pbHal', 'oHal'], ['pbGrao', 'oGrao']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value; recalcular(); }));
 [['intensidade', 'oInt'], ['contraste', 'oCon']].forEach(([id, out]) => $(id).addEventListener('input', (e) => { $(out).textContent = (e.target as HTMLInputElement).value + '%'; recalcular(); }));

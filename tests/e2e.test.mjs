@@ -184,3 +184,78 @@ test('cor do filme inteiro: mostra os planos com o visual, aponta o que destoa e
     assert.deepEqual(erros, []);
   } finally { await b.close(); servidor.close(); }
 });
+
+test('cor: medidores, curva, rodas, pele, daltonismo, comparação de LUTs e planos igualados', async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: navegador, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', viewport: { width: 1360, height: 900 } }), erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(`http://localhost:${servidor.address().port}/`);
+    await p.waitForSelector('html[data-pronto]');
+    await p.click('#exemplo');
+    await p.waitForSelector('#medidores:visible');
+    const claro = (id) => p.evaluate((x) => { const c = document.getElementById(x), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] > 120; return n; }, id);
+    await p.waitForTimeout(400);
+    assert.ok(await claro('grafOnda') > 500 && await claro('grafVetor') > 50);
+    await p.click('[data-grafico=parada]');
+    assert.equal(await p.getAttribute('[data-grafico=parada]', 'aria-pressed'), 'true');
+    assert.ok(await p.isDisabled('#finoNeutro'));
+    await p.focus('#curvaPontos button:nth-child(3)');
+    for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowUp');
+    assert.match(await p.getAttribute('#curvaPontos button:nth-child(3)', 'aria-label'), /: 60$/);
+    const roda = p.locator('.roda button').first();
+    await roda.scrollIntoViewIfNeeded();
+    const q = await roda.boundingBox();
+    await p.mouse.click(q.x + q.width * 0.8, q.y + q.height * 0.5);
+    assert.ok(parseFloat(await roda.locator('i').evaluate((e) => e.style.left)) > 70);
+    await p.click('#finoNeutro');
+    assert.ok(await p.isDisabled('#finoNeutro'));
+    for (const v of ['pele', 'protanopia', 'tritanopia', 'deuteranopia']) await p.selectOption('#visualizar', v);
+    assert.match(await p.textContent('#confusao'), /cores/i);
+    await p.click('#variasFilmes');
+    await p.waitForFunction(() => document.querySelectorAll('#variasGrade button').length === 10);
+    await p.locator('#variasGrade button').nth(5).click();
+    assert.notEqual(await p.inputValue('#pelicula'), '');
+    await p.setInputFiles('#fFilme', ['carruagem.jpg', 'fundo.jpg', 'referencia.jpg'].map((f) => `exemplos/${f}`));
+    await p.waitForFunction(() => document.querySelectorAll('#filmeGrade button').length === 3);
+    await p.click('#filmeIgualar');
+    await p.waitForSelector('#filmeZip:visible');
+    const zip = p.waitForEvent('download');
+    await p.click('#filmeZip');
+    assert.equal((await zip).suggestedFilename(), 'luts_por_plano.zip');
+    assert.equal((await p.request.get(`http://localhost:${servidor.address().port}/resolve/Lumiere.lua`)).status(), 200);
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});
+
+test('composição: apaga a marca da parede em todos os quadros e estabiliza', { timeout: 180000 }, async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: navegador });
+  try {
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', viewport: { width: 1360, height: 900 } }), erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(`http://localhost:${servidor.address().port}/composicao.html`);
+    await p.waitForSelector('html[data-pronto]');
+    await p.click('#exemploApagar');
+    await p.waitForSelector('html[data-mascara]', { timeout: 120000 });
+    assert.match(await p.textContent('#mEstado'), /^A máscara acompanha os 100 quadros/);
+    const faixa = (x, y) => p.evaluate(([X, Y]) => { const d = document.querySelector('#tela').getContext('2d').getImageData(X - 20, Y - 20, 40, 40).data, v = []; for (let i = 0; i < d.length; i += 4) v.push(d[i]); return Math.max(...v) - Math.min(...v); }, [x, y]);
+    assert.ok(await faixa(510, 152) < 40, 'a marca some no começo');
+    await p.locator('#tempo').fill('950');
+    await p.waitForTimeout(500);
+    assert.ok(await faixa(331, 149) < 40, 'e continua fora no fim, com a câmera em outro lugar');
+    await p.check('#estAtivo');
+    await p.waitForSelector('html[data-estavel]', { timeout: 120000 });
+    assert.match(await p.textContent('#estInfo'), /^Estável/);
+    await p.evaluate(() => scrollTo(0, 0));
+    await p.click('#mDesenhar');
+    const q = await p.locator('#tela').boundingBox();
+    for (const [x, y] of [[0.3, 0.38], [0.4, 0.38], [0.43, 0.9]]) await p.mouse.click(q.x + q.width * x, q.y + q.height * y);
+    await p.click('#mDesenhar');
+    await p.waitForSelector('#caminho polygon');
+    await p.selectOption('#mUso', 'desfocar');
+    assert.ok(await p.isVisible('#mBlur') && !(await p.isVisible('#mLuz')));
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});

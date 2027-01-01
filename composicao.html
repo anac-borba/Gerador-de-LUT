@@ -51,6 +51,24 @@
     <div class="campo"><label for="fundoSegue" data-t="fundoSegue"></label><input type="checkbox" id="fundoSegue" checked><span></span></div>
     <p class="dica" data-t="chaveDica"></p>
 
+    <h2 data-t="mascara"></h2>
+    <p class="dica" data-t="mascaraDica"></p>
+    <div class="dupla"><button id="mDesenhar" disabled></button><button id="mLimpar" disabled data-t="limpar"></button></div>
+    <p class="dica" id="mEstado" aria-live="polite"></p>
+    <div id="mCampos" hidden>
+      <div class="campo"><label for="mUso" data-t="mascaraUso"></label><select id="mUso"><option value="cor" data-t="usoCor"></option><option value="desfocar" data-t="usoDesfocar"></option><option value="apagar" data-t="usoApagar"></option></select></div>
+      <div class="campo" data-uso="cor"><label for="mLuz" data-t="mLuz"></label><input type="range" id="mLuz" min="-100" max="100" value="30"><output id="omLuz">30</output></div><div class="campo" data-uso="cor"><label for="mSat" data-t="mSat"></label><input type="range" id="mSat" min="0" max="200" value="100"><output id="omSat">100</output></div><div class="campo" data-uso="cor"><label for="mTemp" data-t="mTemp"></label><input type="range" id="mTemp" min="-100" max="100" value="0"><output id="omTemp">0</output></div><div class="campo" data-uso="desfocar"><label for="mBlur" data-t="mBlur"></label><input type="range" id="mBlur" min="1" max="40" value="12"><output id="omBlur">12</output></div><div class="campo" data-uso="cor desfocar"><label for="mBorda" data-t="mBorda"></label><input type="range" id="mBorda" min="0" max="80" value="12"><output id="omBorda">12</output></div>
+      <div class="campo" data-uso="cor desfocar"><label for="mInverter" data-t="mInverter"></label><input type="checkbox" id="mInverter"><span></span></div>
+      <p class="dica" data-uso="apagar" data-t="apagarDica"></p>
+      <button id="mSeguir" class="largura-total" data-t="mascaraSeguir"></button>
+    </div>
+    <button id="exemploApagar" class="largura-total" data-t="exemploApagar"></button>
+
+    <h2 data-t="estabilizacao"></h2>
+    <div class="campo"><label for="estAtivo" data-t="estabilizar"></label><input type="checkbox" id="estAtivo" disabled><span></span></div>
+    <div class="campo"><label for="estSuave" data-t="estSuave"></label><input type="range" id="estSuave" min="4" max="40" value="18"><output id="oestSuave">18</output></div>
+    <p class="dica" id="estInfo" aria-live="polite"></p>
+
     <h2 data-t="exportar"></h2>
     <div class="dupla"><button class="primario" id="renderizar" disabled data-t="renderizar"></button><button id="baixarRastro" disabled data-t="baixarRastro"></button></div>
     <p class="dica"><a href="./" data-t="voltarLut"></a></p>

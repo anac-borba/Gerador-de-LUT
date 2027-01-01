@@ -53,6 +53,11 @@ The **DaVinci .dctl** button exports a DCTL with the camera conversion written a
 
 ## New in 2.3
 
+- Scopes (waveform, RGB parade and vectorscope), curve, three color wheels and skin protection. `src/graficos.ts` and `src/ajustefino.ts`
+- Color blindness check using the Machado, Oliveira and Fernandes (2009) model, pointing out colors that become confusable
+- Several LUTs compared on the same image, and shots matched to a guide shot with one LUT each
+- DaVinci Resolve script at [`resolve/Lumiere.lua`](resolve/Lumiere.lua), with instructions at the top of the file. The tests run it against a simulated timeline; it has not been tested inside Resolve yet
+- Mask that follows the camera, to change color, blur or erase a small object, and stabilization for shaky footage
 - Compositing (`composicao.html`): point tracking frame by frame with normalized cross-correlation, green screen replacement with edge and despill controls, a background that follows the track, and export of the video as .webm and the track as .csv.
 - Color film emulation: five profiles inspired by kinds of film (500T and 50D negative, a soft cool stock, reversal and cinema print), with reddish halation, grain and gate weave.
 - False color and Ansel Adams zones in the preview, to see how the image is exposed.

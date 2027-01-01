@@ -33,6 +33,12 @@ test(`Gerador de LUT funciona no ${NAVEGADOR ?? '(defina NAVEGADOR)'}`, { skip: 
     await p.setInputFiles('#fFilme', quadros.map((f, i) => ({ name: `cena ${i + 1}.png`, mimeType: 'image/png', buffer: Buffer.from(f, 'base64') })));
     await p.waitForFunction(() => document.querySelectorAll('#filmeGrade canvas').length === 3);
 
+    await p.click('#filmeIgualar');
+    await p.waitForSelector('#filmeZip:visible');
+    await p.click('#variasFilmes');
+    await p.waitForFunction(() => document.querySelectorAll('#variasGrade canvas').length === 10);
+    assert.ok(await p.isVisible('#medidores'));
+
     const c = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     c.on('pageerror', (e) => erros.push(e.message));
     await c.goto(`http://localhost:${s.address().port}/composicao.html`);
@@ -45,6 +51,9 @@ test(`Gerador de LUT funciona no ${NAVEGADOR ?? '(defina NAVEGADOR)'}`, { skip: 
     const video = c.waitForEvent('download', { timeout: 60000 });
     await c.click('#renderizar');
     assert.match((await video).suggestedFilename(), /^composicao\.(webm|mp4)$/);
+    await c.click('#exemploApagar');
+    await c.waitForSelector('html[data-mascara]', { timeout: 120000 });
+    assert.match(await c.textContent('#mEstado'), /acompanha os 100 quadros/);
     assert.deepEqual(erros, []);
   } finally {
     await b.close(); s.close();

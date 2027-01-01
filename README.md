@@ -65,6 +65,11 @@ O botão **DaVinci .dctl** gera um DCTL com a conversão de câmera escrita como
 
 ## Novo na versão 2.3
 
+- Medidores (onda, parada RGB e vetorscópio), curva, três rodas de cor e proteção de pele. `src/graficos.ts` e `src/ajustefino.ts`
+- Conferência para daltonismo pelo modelo de Machado, Oliveira e Fernandes (2009), com aviso das cores que se confundem
+- Comparação de várias LUTs na mesma imagem, e planos igualados a um plano guia com uma LUT para cada um
+- Script para o DaVinci Resolve em [`resolve/Lumiere.lua`](resolve/Lumiere.lua), com as instruções no começo do arquivo. Os testes rodam o script com uma linha do tempo simulada; ele ainda não foi testado dentro do Resolve
+- Máscara que acompanha a câmera, para mudar a cor, desfocar ou apagar um objeto pequeno, e estabilização de câmera tremida
 - Composição (`composicao.html`): rastreamento de um ponto quadro a quadro por correlação cruzada normalizada, troca do fundo verde com controle de borda e de derramamento, fundo que acompanha o rastro e exportação do vídeo em .webm e do rastro em .csv.
 - Emulação de película em cor: cinco perfis inspirados em tipos de filme (negativo 500T e 50D, uma película suave e fria, reversível e cópia de cinema), com halação avermelhada, grão e tremor do quadro.
 - Falsa cor e zonas de Ansel Adams na prévia, para ver como a imagem está exposta.

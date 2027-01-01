@@ -1,4 +1,4 @@
-import { rgbToLab } from 'cor-cinema';
+import { labToRgb, rgbToLab, type ColorFn, type Rgb } from 'cor-cinema';
 
 type Lab = [number, number, number];
 type Cor = (r: number, g: number, b: number) => ArrayLike<number>;
@@ -30,4 +30,12 @@ export function comparar(cores: Lab[]): Situacao[] {
     const fortes = pesos.map(([v, m]): [number, Motivo] => [Math.abs(v), m]).sort((x, y) => y[0] - x[0]).filter(([v], k, t) => k === 0 || (v > 5 && v > t[0][0] * 0.4));
     return { distancia: dist[i], destoa, motivos: destoa ? fortes.slice(0, 2).map(([, m]) => m) : [] };
   });
+}
+
+/** Leva a luz e a cor média de um quadro até as de outro, sem mexer no preto, no branco nem na saturação. */
+export function igualarA(alvo: Lab, de: Lab): ColorFn {
+  const meio = (l: number) => Math.min(0.97, Math.max(0.03, l / 100)), g = Math.min(2.2, Math.max(0.45, Math.log(meio(alvo[0])) / Math.log(meio(de[0]))));
+  const peso = (l: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, l)) ** 0.8) ** 0.6, limite = (v: number) => Math.min(28, Math.max(-28, v)), centro = peso(meio(alvo[0]));
+  const da = limite(alvo[1] - de[1]) / Math.max(0.5, centro), db = limite(alvo[2] - de[2]) / Math.max(0.5, centro);
+  return (...c) => { const [l, a, b] = rgbToLab(...c), n = Math.min(1, Math.max(0, l / 100)) ** g, k = peso(n); return labToRgb(n * 100, a + da * k, b + db * k).map((v) => Math.min(1, Math.max(0, v))) as Rgb; };
 }

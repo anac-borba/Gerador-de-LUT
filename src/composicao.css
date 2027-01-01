@@ -19,3 +19,6 @@
 #cantos button:focus-visible::after{outline:2px solid #fff;outline-offset:3px}
 #telaCampos{display:grid;gap:10px}
 #telaCampos[hidden]{display:none}
+#mCampos[hidden],.campo[hidden]{display:none}
+#mCampos{margin-bottom:10px}
+#caminho .mascara{fill:#ffffff1f;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}

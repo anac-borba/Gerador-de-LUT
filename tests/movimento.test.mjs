@@ -41,3 +41,9 @@ test('apagar continua as listras por baixo do objeto, e a costura acompanha a lu
   const r = new Float32Array(W * H * 3).map((_, i) => limpo[Math.floor(i / 3) * 4 + (i % 3)] ), claro = limpo.map((v, i) => (i % 4 === 3 ? 255 : v + 30)), c = A.costurar(r, claro, buraco, W, H), k = 35 * W + 45;
   assert.ok(Math.abs(c[k * 3] - claro[k * 4]) < 3);
 });
+
+test('num giro rápido de propósito, a imagem não é ampliada além do limite nem mostra borda', () => {
+  const m = Array.from({ length: 140 }, (_, i) => ({ a: 1, b: 0, tx: (i > 50 && i < 80 ? 22 : 0) + 3 * Math.sin(i * 2.1), ty: 2 * Math.cos(i * 1.7) })), { correcoes, aumento } = S.estabilizar(m, 640, 360);
+  assert.ok(aumento <= 1.1501, String(aumento));
+  for (const c of correcoes) { const v = S.inverter(c); for (const [x, y] of [[0, 0], [640, 0], [640, 360], [0, 360]]) { const p = S.mover(v, { x, y }); assert.ok(p.x >= -1.5 && p.y >= -1.5 && p.x <= 641.5 && p.y <= 361.5, JSON.stringify(p)); } }
+});

@@ -58,7 +58,7 @@ export function medirMudanca(antes: Quadro, agora: Quadro, pontos: Ponto[]): { s
 }
 
 /** Tira o tremor do caminho da câmera e guarda o movimento de propósito. Devolve a correção de cada quadro e o aumento que esconde as bordas. */
-export function estabilizar(mudancas: Semelhanca[], W: number, H: number, suavidade = 18): { correcoes: Semelhanca[]; aumento: number } {
+export function estabilizar(mudancas: Semelhanca[], W: number, H: number, suavidade = 18, limite = 1.15): { correcoes: Semelhanca[]; aumento: number } {
   const cx = W / 2, cy = H / 2, caminho = [[0, 0, 0, 0]];
   for (const m of mudancas) { const c = mover(m, { x: cx, y: cy }), u = caminho[caminho.length - 1]; caminho.push([u[0] + c.x - cx, u[1] + c.y - cy, u[2] + Math.atan2(m.b, m.a), u[3] + Math.log(Math.hypot(m.a, m.b))]); }
   const n = caminho.length, raio = Math.round(suavidade * 2.5), suave = caminho.map((_, i) => {
@@ -72,8 +72,14 @@ export function estabilizar(mudancas: Semelhanca[], W: number, H: number, suavid
     }
     return s.map((v) => v / t);
   });
-  const correcoes = caminho.map((c, i) => { const d = suave[i].map((v, k) => v - c[k]), e = Math.exp(d[3]), a = e * Math.cos(d[2]), b = e * Math.sin(d[2]); return { a, b, tx: cx + d[0] - a * cx + b * cy, ty: cy + d[1] - b * cx - a * cy }; });
+  const desvios = suave.map((v, i) => v.map((x, k) => x - caminho[i][k]));
+  const corrigir = (d: number[], f: number): Semelhanca => { const e = Math.exp(d[3] * f), a = e * Math.cos(d[2] * f), b = e * Math.sin(d[2] * f); return { a, b, tx: cx + d[0] * f - a * cx + b * cy, ty: cy + d[1] * f - b * cx - a * cy }; };
+  const cabe = (c: Semelhanca, z: number) => { const v = inverter(c); return [[0, 0], [W, 0], [W, H], [0, H]].every(([x, y]) => { const p = mover(v, { x: cx + (x - cx) / z, y: cy + (y - cy) / z }); return p.x >= -0.5 && p.y >= -0.5 && p.x <= W + 0.5 && p.y <= H + 0.5; }); };
+  /** Onde a câmera andou de propósito e depressa, corrigir tudo pediria um corte enorme. Ali a correção diminui aos poucos. */
+  const forca = desvios.map((d) => { if (cabe(corrigir(d, 1), limite)) return 1; let a = 0, b = 1; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; if (cabe(corrigir(d, m), limite)) a = m; else b = m; } return a; });
+  const R = Math.max(3, Math.round(suavidade / 2)), menor = forca.map((_, i) => Math.min(...forca.slice(Math.max(0, i - R), i + R + 1))), firme = menor.map((_, i) => { const l = menor.slice(Math.max(0, i - R), i + R + 1); return l.reduce((x, y) => x + y, 0) / l.length; });
+  const correcoes = desvios.map((d, i) => corrigir(d, Math.min(firme[i], forca[i])));
   let aumento = 1;
-  for (const c of correcoes) { const v = inverter(c); for (let z = aumento; z < 1.6; z += 0.005) { const cabe = [[0, 0], [W, 0], [W, H], [0, H]].every(([x, y]) => { const p = mover(v, { x: cx + (x - cx) / z, y: cy + (y - cy) / z }); return p.x >= -0.5 && p.y >= -0.5 && p.x <= W + 0.5 && p.y <= H + 0.5; }); aumento = z; if (cabe) break; } }
+  for (const c of correcoes) while (aumento < limite && !cabe(c, aumento)) aumento = Math.min(limite, aumento + 0.005);
   return { correcoes: correcoes.map((c) => juntar({ a: aumento, b: 0, tx: cx * (1 - aumento), ty: cy * (1 - aumento) }, c)), aumento };
 }

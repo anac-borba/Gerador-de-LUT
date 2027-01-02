@@ -14,7 +14,7 @@ Mudanças só nas ferramentas do site. A biblioteca Cor Cinema continua na 2.8.1
 - **Igualar planos.** Leva a luz e a cor de cada plano até as de um plano guia e exporta uma LUT por plano.
 - **Script para o DaVinci Resolve** (`resolve/Lumiere.lua`): põe a LUT ou a CDL em cada clipe e cria os marcadores a partir do projeto. Testado com uma linha do tempo simulada, ainda não dentro do programa.
 - **Composição: máscara que acompanha a câmera**, para mudar a cor, desfocar ou apagar um objeto pequeno preso à cena.
-- **Composição: câmera tremida.** Mede o movimento de cada quadro, tira o tremor e mantém a panorâmica.
+- **Composição: câmera tremida.** Mede o movimento de cada quadro, tira o tremor e mantém a panorâmica. A ampliação para esconder as bordas nunca passa de 15%. Em dois vídeos gravados com câmera na mão, o tremor caiu pela metade ou mais.
 - No computador, o painel de ajustes rola sozinho, e a imagem fica sempre à vista.
 - **Central: andamento do filme.** Uma linha com todos os planos mostra o que está planejado, gravado, finalizado e aprovado. Dá para aprovar, pedir para refazer e escolher o take.
 - **Resposta na revisão.** Quem recebe o link de revisão aprova, pede para refazer ou comenta, e manda a resposta em outro link. Nada muda no projeto até você aceitar. Continua sem servidor.
